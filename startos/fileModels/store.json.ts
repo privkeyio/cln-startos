@@ -41,6 +41,9 @@ const shape = z.looseObject({
     })
     .optional()
     .catch(undefined),
+  // When Recovery: Finish completed. Status and Diagnostics stay available on
+  // such a node; everything else about the recovery is over.
+  recoveryFinishedAt: z.string().optional().catch(undefined),
   // One-shot from Recovery: Finish: main deletes the gossip store gathered on
   // the SHA256d chain at its next start.
   wipeGossip: z.boolean().optional().catch(undefined),

@@ -12,7 +12,7 @@ import {
 } from './chain'
 import { preRecoveryBackup } from './instance'
 import { audit, host } from './snapshot'
-import { CliError, withTools } from './tools'
+import { CliError, withChainsUnchecked } from './tools'
 
 /**
  * A node that arrives from the stock package brings a database the fork has
@@ -70,7 +70,8 @@ export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
   }
   if (!present) return { kind: 'normal', reason: 'no database' }
 
-  return withTools(effects, 'recovery-check', async (tools) => {
+  return withChainsUnchecked(effects, 'recovery-check', async (chains) => {
+    const tools = chains.sha256d
     let blocks: Awaited<ReturnType<typeof databaseBlocks>>
     try {
       // No lightningd exists yet, so a journal left by a kill may be replayed.

@@ -2,6 +2,7 @@ import { SubContainer, T } from '@start9labs/start-sdk'
 import { lightningNetwork } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
 import { sdk } from '../sdk'
+import { assertRecovery } from './phase'
 import {
   bitcoinBackend,
   bitcoinDataDir,
@@ -363,6 +364,21 @@ export function makeTools(sub: Sub, instance: Instance): Tools {
  * service: only the calls that reach a daemon fail without it.
  */
 export async function withChains<R>(
+  effects: T.Effects,
+  name: string,
+  fn: (chains: Chains) => Promise<R>,
+  /** `any` for the actions that only read: they also run after Finish. */
+  need: 'any' | 'running' = 'running',
+): Promise<R> {
+  await assertRecovery(need)
+  return withChainsUnchecked(effects, name, fn)
+}
+
+/**
+ * `withChains` without the check that this node has a recovery: only for the
+ * check on arrival, which is what decides whether it has one.
+ */
+export async function withChainsUnchecked<R>(
   effects: T.Effects,
   name: string,
   fn: (chains: Chains) => Promise<R>,
