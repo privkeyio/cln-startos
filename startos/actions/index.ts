@@ -18,6 +18,7 @@ import { recoveryDiagnostics } from './recovery/diagnostics'
 import { recoverySnapshot } from './recovery/snapshot'
 import { recoveryOffline } from './recovery/offline'
 import { recoveryCloseAll } from './recovery/closeAll'
+import { recoveryReplay } from './recovery/replay'
 
 export const actions = sdk.Actions.of()
   .addAction(config)
@@ -40,5 +41,6 @@ export const actions = sdk.Actions.of()
   .addAction(recoverySnapshot)
   .addAction(recoveryOffline)
   .addAction(recoveryCloseAll)
+  .addAction(recoveryReplay)
 
 // @TODO generate-lnlink
