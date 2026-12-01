@@ -89,7 +89,7 @@ Three models. One is the node's own configuration, one is the web UI's, and one 
 
 ### config
 
-**Enforced** — rewritten whenever the package writes the file: `network`, `bitcoin-datadir`, `bind-addr`, `grpc-port`, `grpc-host`, `rpc-file`, and `clnrest-protocol`. `bitcoin-rpcuser` and `bitcoin-rpcpassword` are modelled as "must be absent" and deleted if present, because authentication is by the cookie read through the mount.
+**Enforced** — rewritten whenever the package writes the file: `bitcoin-datadir`, `bind-addr`, `grpc-port`, `grpc-host`, `rpc-file`, and `clnrest-protocol`. `bitcoin-rpcuser` and `bitcoin-rpcpassword` are modelled as "must be absent" and deleted if present, because authentication is by the cookie read through the mount. `network` is kept as `bitcoin` or `regtest`, whichever the file says, and reset to `bitcoin` for anything else (see [Running on regtest](#running-on-regtest-development)).
 
 `clnrest-protocol` is the one enforced value that is an override rather than a constant: **upstream defaults CLNrest to HTTPS, and this package forces plaintext.** A Tor onion address already encrypts, and wallets reaching the node that way cannot validate a StartOS-issued certificate; LAN and clearnet callers still get TLS, terminated by StartOS at the edge. See [Network Access and Interfaces](#network-access-and-interfaces).
 
@@ -281,7 +281,7 @@ Four consequences worth knowing:
 
 ### Running on regtest (development)
 
-The package runs on mainnet and no action offers anything else. For development and tests it also follows a regtest Bitcoin service, when the config file says so. With the service stopped, add these lines to `config` on the `main` volume:
+The package runs on mainnet and no action offers anything else. For development and tests it also follows a regtest Bitcoin service, when the config file says so. With the service stopped, change `network=bitcoin` to `network=regtest` in `config` on the `main` volume, and add the other two lines:
 
 ```
 network=regtest
@@ -289,7 +289,9 @@ dev-blake2b-activation-height=<height>
 developer
 ```
 
-`dev-blake2b-activation-height` must match the Bitcoin service's test activation height, and lightningd accepts it only with `developer`. The three lines survive every action that rewrites the file. The node then keeps its wallet, database and gossip store under `regtest/` instead of `bitcoin/`, and Display Seed, Delete Gossip Store and backups follow. Remove the lines to return to the mainnet node, whose data is untouched.
+Change the existing line instead of adding a second one. If the file does end up with two, the last one wins, for the package as for lightningd. The package rewrites such a file to a single `network=` line before lightningd starts, and removes a bare `regtest`, `testnet`, `testnet4`, `signet` or `mainnet` line, so `network=` is the only way to choose.
+
+`dev-blake2b-activation-height` must match the Bitcoin service's test activation height, and lightningd accepts it only with `developer`. The three lines survive every action that rewrites the file. The node then keeps its wallet, database and gossip store under `regtest/` instead of `bitcoin/`, and Display Seed, Delete Gossip Store and backups follow. Set `network=bitcoin` again and remove the other two lines to return to the mainnet node, whose data is untouched.
 
 ## Limitations and Differences
 
