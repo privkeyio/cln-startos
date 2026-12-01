@@ -13,11 +13,16 @@ import {
 import { setTimeout as sleep } from 'node:timers/promises'
 import { dirname } from 'node:path'
 import { literal } from './actions/payments'
-import { clnConfig, normalizeNetwork } from './fileModels/config'
+import {
+  clnConfig,
+  lightningNetwork,
+  normalizeNetwork,
+} from './fileModels/config'
 import { storeJson } from './fileModels/store.json'
 import { vpnConfFile } from './fileModels/vpn.conf'
 import { i18n } from './i18n'
 import { settleRecoveryCheck } from './recovery/detect'
+import { assertNotHalfFinished, finishIfRequested } from './recovery/finish'
 import { createBlake2bInstance } from './recovery/instance'
 import { blake2bInstance, primaryInstance } from './recovery/tools'
 import { sdk } from './sdk'
@@ -62,6 +67,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   // One network, spelled one way, before anything reads it.
   await normalizeNetwork(effects)
+
+  // A Recovery: Finish requested while the service was up: the data is moved
+  // here, before anything below reads the store or starts a daemon. A move
+  // that was interrupted is completed the same way, and a node whose SHA256d
+  // data is archived without the recovery being marked finished does not
+  // start at all.
+  await finishIfRequested(effects)
+  await assertNotHalfFinished(await lightningNetwork())
 
   // A node that arrived from the stock package: nothing below may open its
   // database until it is known which chain it followed, and, if it stopped

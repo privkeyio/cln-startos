@@ -715,6 +715,29 @@ const dict = {
   'Core Lightning kept ${reserve} sat in this wallet as a change output: its reserve for fee-bumping while a channel with anchor outputs is unresolved. That output was made by the split transaction, so it is split too; it becomes spendable once every channel has been forgotten.': 672,
   '${amount} sat were NOT moved and are still spendable on both chains. Run this action again.': 673,
   'Wait for the transaction to confirm, then run Recovery: Status: Withdraw can then send the SHA256d coins.': 674,
+
+  // Recovery: Finish
+  'Recovery: Finish': 675,
+  "Ends the recovery once the SHA256d chain holds nothing of this node's: moves the BLAKE2b instance's data into place, archives the SHA256d data under recovery/sha256d, deletes the database copies (every copy is a risk and no longer of any value), and sets the node to run on the BLAKE2b chain alone, online, on the bitcoind service. Core Lightning is restarted for it by this action; if it is stopped, start it afterwards.": 676,
+  'Only finish once Recovery: Status says so. Afterwards the node reconnects to its peers on the BLAKE2b chain, and the SHA256d side is no longer watched.': 677,
+  'Finish Although Not Ready': 678,
+  'Finish even though the last Recovery: Status did not find every step done, or is older than six hours. The SHA256d wallet must still be empty.': 679,
+  'Keep the Database Copies': 680,
+  'Leave the pre-recovery backup, the snapshots and the archived SHA256d database in place instead of deleting them. hsm_secret, emergency.recover and the saved lists are kept either way.': 681,
+  'Nothing to finish': 682,
+  'Recovery mode is off.': 683,
+  'Refused: the BLAKE2b instance has not been started, so there is nothing to move into place. Run Recovery: Close All Channels first.': 684,
+  'Refused: Core Lightning is stopped and there is no Recovery: Status from the last six hours. Start Core Lightning and run Recovery: Finish again; or turn on "Finish Although Not Ready".': 685,
+  'Refused: not ready to finish: ${reasons}': 686,
+  'Finishing the recovery': 687,
+  'Every check passed. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.': 688,
+  'Readiness checked': 689,
+  'Refused: Core Lightning is still shutting down. Nothing was changed; run Recovery: Finish again in a minute.': 690,
+  'Recovery finished': 691,
+  'The node now runs on the BLAKE2b chain alone, following the bitcoind service. Start Core Lightning: it starts online, with an empty gossip store. The SHA256d data is archived under ${archive}.': 692,
+  Archived: 693,
+  'Database copies deleted': 694,
+  'Last Recovery: Status': 695,
 } as const
 
 /**
