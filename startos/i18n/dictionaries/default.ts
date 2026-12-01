@@ -651,6 +651,20 @@ const dict = {
   'SKIPPED: ${count} transaction(s) from after the split were not replayed: wallet withdrawals, and sweeps unless "Include Sweeps" is on.': 614,
   'Channel transactions': 615,
   Skipped: 616,
+
+  // Recovery: Repair Wallet
+  'Recovery: Repair Wallet': 617,
+  'Checks every output the BLAKE2b wallet has ever had against the BLAKE2b chain (dev-rescan-outputs) and corrects it: coins spent on SHA256d only become spendable again, coins that only exist on SHA256d disappear. Run it after the replayed closes have confirmed. It can be run again.': 618,
+  'On a large wallet it can take a long time; leave the window open.': 619,
+  'Repair Although Replays Are Pending': 620,
+  'Repair even though a channel close is still unreplayed or unconfirmed on the BLAKE2b chain. The outputs of such transactions are then marked spent, and this action must be run again after they confirm.': 621,
+  'Refused: the BLAKE2b instance is at height ${height} and its backend at ${tip}. Wait until it has caught up (the "BLAKE2b Chain" health check), then run this action again.': 622,
+  'WARNING: ${count} channel close(s) from the SHA256d chain are not in a BLAKE2b block yet: ${list}. Their outputs are marked spent by a repair done now. Run Recovery: Replay Closes, wait for confirmations, and repair again.': 623,
+  'WARNING: ${count} closed channel(s) still have their funding output unspent on the BLAKE2b chain. Run Recovery: Replay Closes first.': 624,
+  'Refused: replays are pending.': 625,
+  'To repair anyway, turn on "Repair Although Replays Are Pending".': 626,
+  'Wallet repaired': 627,
+  '${checked} output(s) checked against the BLAKE2b chain, ${changed} changed. Spendable balance on BLAKE2b: ${balance} sat (was ${was} sat).': 628,
 } as const
 
 /**

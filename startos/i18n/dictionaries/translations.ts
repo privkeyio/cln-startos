@@ -617,6 +617,20 @@ export default {
     614: 'OMITIDAS: ${count} transacción(es) posteriores a la separación no se reprodujeron: retiradas del monedero, y barridos salvo que «Incluir barridos» esté activado.',
     615: 'Transacciones de canal',
     616: 'Omitido',
+
+    // Recovery: Repair Wallet
+    617: 'Recuperación: Reparar monedero',
+    618: 'Comprueba contra la cadena BLAKE2b todas las salidas que el monedero BLAKE2b ha tenido alguna vez (dev-rescan-outputs) y lo corrige: las monedas gastadas solo en SHA256d vuelven a ser gastables, las monedas que solo existen en SHA256d desaparecen. Ejecútelo después de que se confirmen los cierres reproducidos. Puede ejecutarse de nuevo.',
+    619: 'En un monedero grande puede tardar mucho; deje la ventana abierta.',
+    620: 'Reparar aunque haya reproducciones pendientes',
+    621: 'Reparar aunque un cierre de canal siga sin reproducir o sin confirmar en la cadena BLAKE2b. Las salidas de esas transacciones se marcan entonces como gastadas, y esta acción debe ejecutarse de nuevo cuando se confirmen.',
+    622: 'Rechazado: la instancia BLAKE2b está en la altura ${height} y su backend en ${tip}. Espere a que se ponga al día (la comprobación de salud «Cadena BLAKE2b») y vuelva a ejecutar esta acción.',
+    623: 'AVISO: ${count} cierre(s) de canal de la cadena SHA256d aún no están en un bloque BLAKE2b: ${list}. Una reparación hecha ahora marca sus salidas como gastadas. Ejecute Recuperación: Reproducir cierres, espere las confirmaciones y repare de nuevo.',
+    624: 'AVISO: ${count} canal(es) cerrado(s) todavía tienen su salida de financiación sin gastar en la cadena BLAKE2b. Ejecute antes Recuperación: Reproducir cierres.',
+    625: 'Rechazado: hay reproducciones pendientes.',
+    626: 'Para reparar de todos modos, active "Reparar aunque haya reproducciones pendientes".',
+    627: 'Monedero reparado',
+    628: '${checked} salida(s) comprobadas contra la cadena BLAKE2b, ${changed} cambiadas. Saldo gastable en BLAKE2b: ${balance} sat (antes ${was} sat).',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1234,6 +1248,20 @@ export default {
     614: 'ÜBERSPRUNGEN: ${count} Transaktion(en) von nach der Trennung wurden nicht wiederholt: Wallet-Auszahlungen, und Einsammeltransaktionen, sofern „Einsammeltransaktionen einschließen“ nicht eingeschaltet ist.',
     615: 'Kanaltransaktionen',
     616: 'Übersprungen',
+
+    // Recovery: Repair Wallet
+    617: 'Wiederherstellung: Wallet reparieren',
+    618: 'Prüft jede Ausgabe, die die BLAKE2b-Wallet je hatte, gegen die BLAKE2b-Kette (dev-rescan-outputs) und korrigiert sie: nur auf SHA256d ausgegebene Coins werden wieder ausgebbar, Coins, die nur auf SHA256d existieren, verschwinden. Führen Sie es aus, nachdem die wiederholten Schließungen bestätigt sind. Es kann erneut ausgeführt werden.',
+    619: 'Bei einer großen Wallet kann es lange dauern; lassen Sie das Fenster offen.',
+    620: 'Reparieren, obwohl Wiederholungen ausstehen',
+    621: 'Reparieren, obwohl eine Kanalschließung auf der BLAKE2b-Kette noch nicht wiederholt oder bestätigt ist. Die Ausgaben solcher Transaktionen werden dann als ausgegeben markiert, und diese Aktion muss nach deren Bestätigung erneut ausgeführt werden.',
+    622: 'Abgelehnt: die BLAKE2b-Instanz ist auf Höhe ${height} und ihr Backend auf ${tip}. Warten Sie, bis sie aufgeholt hat (Gesundheitsprüfung „BLAKE2b-Kette“), und führen Sie diese Aktion dann erneut aus.',
+    623: 'WARNUNG: ${count} Kanalschließung(en) von der SHA256d-Kette sind noch in keinem BLAKE2b-Block: ${list}. Eine jetzt durchgeführte Reparatur markiert ihre Ausgaben als ausgegeben. Führen Sie Wiederherstellung: Schließungen wiederholen aus, warten Sie auf Bestätigungen und reparieren Sie erneut.',
+    624: 'WARNUNG: ${count} geschlossene(r) Kanal/Kanäle haben ihre Funding-Ausgabe auf der BLAKE2b-Kette noch unausgegeben. Führen Sie zuerst Wiederherstellung: Schließungen wiederholen aus.',
+    625: 'Abgelehnt: Wiederholungen stehen aus.',
+    626: 'Um trotzdem zu reparieren, aktivieren Sie "Reparieren, obwohl Wiederholungen ausstehen".',
+    627: 'Wallet repariert',
+    628: '${checked} Ausgabe(n) gegen die BLAKE2b-Kette geprüft, ${changed} geändert. Ausgebbares Guthaben auf BLAKE2b: ${balance} sat (vorher ${was} sat).',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1851,6 +1879,20 @@ export default {
     614: 'POMINIĘTO: ${count} transakcji sprzed rozdzielenia nie odtworzono: wypłaty z portfela oraz zbieranie wyjść, o ile nie włączono „Uwzględnij zbieranie wyjść”.',
     615: 'Transakcje kanałów',
     616: 'Pominięto',
+
+    // Recovery: Repair Wallet
+    617: 'Odzyskiwanie: Napraw portfel',
+    618: 'Sprawdza każde wyjście, jakie portfel BLAKE2b kiedykolwiek miał, względem łańcucha BLAKE2b (dev-rescan-outputs) i je poprawia: monety wydane tylko na SHA256d znów stają się wydawalne, monety istniejące tylko na SHA256d znikają. Uruchom po potwierdzeniu odtworzonych zamknięć. Można uruchamiać ponownie.',
+    619: 'Przy dużym portfelu może to trwać długo; zostaw okno otwarte.',
+    620: 'Napraw mimo oczekujących odtworzeń',
+    621: 'Napraw, mimo że jakieś zamknięcie kanału jest wciąż nieodtworzone lub niepotwierdzone na łańcuchu BLAKE2b. Wyjścia takich transakcji są wtedy oznaczane jako wydane, a tę akcję trzeba uruchomić ponownie po ich potwierdzeniu.',
+    622: 'Odrzucono: instancja BLAKE2b jest na wysokości ${height}, a jej backend na ${tip}. Poczekaj, aż nadrobi zaległości (kontrola stanu „Łańcuch BLAKE2b”), a potem uruchom tę akcję ponownie.',
+    623: 'OSTRZEŻENIE: ${count} zamknięć kanałów z łańcucha SHA256d nie ma jeszcze w bloku BLAKE2b: ${list}. Naprawa wykonana teraz oznaczy ich wyjścia jako wydane. Uruchom Odzyskiwanie: Odtwórz zamknięcia, poczekaj na potwierdzenia i napraw ponownie.',
+    624: 'OSTRZEŻENIE: ${count} zamkniętych kanałów ma wciąż niewydane wyjście finansujące na łańcuchu BLAKE2b. Najpierw uruchom Odzyskiwanie: Odtwórz zamknięcia.',
+    625: 'Odmowa: istnieją oczekujące odtworzenia.',
+    626: 'Aby mimo to naprawić, należy włączyć "Napraw mimo oczekujących odtworzeń".',
+    627: 'Portfel naprawiony',
+    628: '${checked} wyjść sprawdzonych względem łańcucha BLAKE2b, ${changed} zmienionych. Saldo do wydania na BLAKE2b: ${balance} sat (było ${was} sat).',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2468,5 +2510,19 @@ export default {
     614: "IGNORÉES : ${count} transaction(s) postérieures à la séparation n'ont pas été rejouées : retraits du portefeuille, et balayages sauf si « Inclure les balayages » est activé.",
     615: 'Transactions de canal',
     616: 'Ignoré',
+
+    // Recovery: Repair Wallet
+    617: 'Récupération : Réparer le portefeuille',
+    618: "Vérifie toutes les sorties que le portefeuille BLAKE2b a jamais eues contre la chaîne BLAKE2b (dev-rescan-outputs) et le corrige : les pièces dépensées seulement sur SHA256d redeviennent dépensables, les pièces qui n'existent que sur SHA256d disparaissent. Lancez-le après confirmation des fermetures rejouées. Il peut être relancé.",
+    619: 'Sur un gros portefeuille cela peut prendre longtemps ; laissez la fenêtre ouverte.',
+    620: 'Réparer bien que des rejeux soient en attente',
+    621: "Réparer bien qu'une fermeture de canal soit encore non rejouée ou non confirmée sur la chaîne BLAKE2b. Les sorties de ces transactions sont alors marquées dépensées, et cette action doit être relancée après leur confirmation.",
+    622: "Refusé : l'instance BLAKE2b est à la hauteur ${height} et son backend à ${tip}. Attendez qu'elle rattrape (le contrôle de santé « Chaîne BLAKE2b »), puis relancez cette action.",
+    623: 'ATTENTION : ${count} fermeture(s) de canal de la chaîne SHA256d ne sont pas encore dans un bloc BLAKE2b : ${list}. Une réparation faite maintenant marque leurs sorties dépensées. Lancez Récupération : Rejouer les fermetures, attendez les confirmations et réparez de nouveau.',
+    624: "ATTENTION : ${count} canal/canaux fermé(s) ont encore leur sortie de financement non dépensée sur la chaîne BLAKE2b. Lancez d'abord Récupération : Rejouer les fermetures.",
+    625: 'Refusé : des rejeux sont en attente.',
+    626: 'Pour réparer malgré tout, activez "Réparer bien que des rejeux soient en attente".',
+    627: 'Portefeuille réparé',
+    628: '${checked} sortie(s) vérifiée(s) contre la chaîne BLAKE2b, ${changed} modifiée(s). Solde dépensable sur BLAKE2b : ${balance} sat (était ${was} sat).',
   },
 } satisfies Record<string, LangDict>
