@@ -546,6 +546,15 @@ const dict = {
   'No split height is known for regtest. Set dev-blake2b-activation-height in the config file to use the Recovery actions.': 521,
   'Recovery is finished: this node runs on the BLAKE2b chain alone.': 522,
   'WRONG BACKEND: the SHA256d instance follows ${backend}, which is on the BLAKE2b chain. It needs a Bitcoin service that is still on the SHA256d chain.': 523,
+
+  // Recovery: Diagnostics
+  'Recovery: Export Diagnostics': 524,
+  'Writes one file with everything needed to look into a recovery problem: the Status report, the chain comparison, every channel and its close transactions, the wallet, the recovery log and the crash logs. Send it to the person helping you with the recovery. Changes nothing.': 525,
+  'With transaction ids and amounts included, whoever reads the file can see these coins and their history on the chain. Share it only with people you trust, or turn that option off. The file never contains your seed, hsm_secret, runes, passwords or VPN keys.': 526,
+  'Include Transaction IDs and Amounts': 527,
+  'On: the file shows transaction ids, addresses, short channel ids and amounts, which is usually what it takes to find the cause. Off: they are replaced by placeholders, and the crash log lines are left out.': 528,
+  'Download the file and send it to the person helping you with the recovery. It includes transaction ids, addresses and amounts.': 529,
+  'Download the file and send it to the person helping you with the recovery. Transaction ids, addresses, short channel ids and amounts are replaced by placeholders.': 530,
 } as const
 
 /**
