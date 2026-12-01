@@ -1,6 +1,8 @@
 import { IMPOSSIBLE, T, VersionInfo } from '@start9labs/start-sdk'
-import { rm } from 'fs/promises'
+import { access, readFile, rm } from 'fs/promises'
 import { removeDroppedPlugins } from '../fileModels/config'
+import { storeJson } from '../fileModels/store.json'
+import { audit } from '../recovery/snapshot'
 import { sdk } from '../sdk'
 
 //CLBOSS and the watchtower client are no longer shipped, so a config that loaded either
@@ -16,6 +18,56 @@ const removePluginsAndOldSocket = async ({
 }) => {
   await removeDroppedPlugins(effects)
   await rm(sdk.volumes.main.subpath('./bitcoin/lightning-rpc'), { force: true })
+}
+
+//Arriving from the recovery package (github.com/chrisguida/cln-startos, flavor `recovery`), which
+//did the same recovery this package now does itself, with the same files and the same store keys.
+//A recovery in progress carries on here where it was. A finished one left the volume in this
+//package's layout, with the SHA256d data archived under recovery/sha256d; it is marked finished
+//so that Recovery: Status stays available. StartOS keeps the recovery package installed when
+//this throws.
+const arriveFromRecovery = async ({ effects }: { effects: T.Effects }) => {
+  const main = (path: string) => sdk.volumes.main.subpath(path)
+  //bitcoinBackend is not in this package's store model: read the file as it is.
+  const store: Record<string, unknown> = await readFile(
+    main('./store.json'),
+    'utf-8',
+  ).then(
+    (s) => JSON.parse(s),
+    () => ({}),
+  )
+  const followsSha256d = store.bitcoinBackend === 'knots-prerdts'
+
+  if (store.recovery) {
+    //Here a recovery always runs its SHA256d instance on knots-prerdts. The recovery package
+    //let the user choose, and anything else was a misconfiguration its Status complained about.
+    if (!followsSha256d) {
+      throw new Error(
+        'This node is in a recovery but its Bitcoin Backend is not Knots (pre-RDTS). In the recovery package, set the Bitcoin Backend to Knots (pre-RDTS), check Recovery: Status, then install this package again.',
+      )
+    }
+  } else {
+    if (followsSha256d) {
+      throw new Error(
+        'This node follows the SHA256d chain (Bitcoin Backend is Knots pre-RDTS) outside a recovery. This package runs on the BLAKE2b chain.',
+      )
+    }
+    const archived = await access(main('./recovery/sha256d')).then(
+      () => true,
+      () => false,
+    )
+    if (archived && !store.recoveryFinishedAt) {
+      await storeJson.merge(effects, {
+        recoveryFinishedAt: new Date().toISOString(),
+      })
+    }
+  }
+  await audit('arrive-from-recovery-package', {
+    recovery: !!store.recovery,
+    blake2b: !!store.blake2b,
+    finish: store.finish ?? null,
+  })
+  await removePluginsAndOldSocket({ effects })
 }
 
 export const current = VersionInfo.of({
@@ -58,5 +110,10 @@ The watchtower and CLBOSS stay removed, since neither can follow BLAKE2b yet.
     //computes a different signature hash, so it cannot close them. lightning-downgrade refuses for
     //the same reason.
     down: IMPOSSIBLE,
+    other: {
+      ['>=#recovery:26.6.10:0']: {
+        up: arriveFromRecovery,
+      },
+    },
   },
 })
