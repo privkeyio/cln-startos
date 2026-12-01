@@ -577,6 +577,16 @@ const dict = {
 
   // Recovery: refusals
   'The recovery of this node is finished.': 548,
+
+  // Recovery: the BLAKE2b instance
+  'BLAKE2b Instance': 549,
+  'The BLAKE2b instance answers RPC': 550,
+  'The BLAKE2b instance is starting': 551,
+  'BLAKE2b Chain': 552,
+  'The BLAKE2b instance is not answering yet': 553,
+  'The BLAKE2b service (bitcoind) is not up to date with its network; the BLAKE2b instance is at height ${height} and waits for it.': 554,
+  'The BLAKE2b instance is at the tip of the BLAKE2b chain, height ${height}': 555,
+  'The BLAKE2b instance is reading the BLAKE2b chain: block ${height} of ${tip}. This takes a while after the first start.': 556,
 } as const
 
 /**

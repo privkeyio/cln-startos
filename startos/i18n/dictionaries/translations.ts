@@ -543,6 +543,16 @@ export default {
 
     // Recovery: refusals
     548: 'La recuperación de este nodo ha terminado.',
+
+    // Recovery: the BLAKE2b instance
+    549: 'Instancia BLAKE2b',
+    550: 'La instancia BLAKE2b responde al RPC',
+    551: 'La instancia BLAKE2b se está iniciando',
+    552: 'Cadena BLAKE2b',
+    553: 'La instancia BLAKE2b aún no responde',
+    554: 'El servicio BLAKE2b (bitcoind) no está al día con su red; la instancia BLAKE2b está en la altura ${height} y lo espera.',
+    555: 'La instancia BLAKE2b está en la punta de la cadena BLAKE2b, altura ${height}',
+    556: 'La instancia BLAKE2b está leyendo la cadena BLAKE2b: bloque ${height} de ${tip}. Esto tarda un rato tras el primer inicio.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1086,6 +1096,16 @@ export default {
 
     // Recovery: refusals
     548: 'Die Wiederherstellung dieses Knotens ist abgeschlossen.',
+
+    // Recovery: the BLAKE2b instance
+    549: 'BLAKE2b-Instanz',
+    550: 'Die BLAKE2b-Instanz antwortet auf RPC',
+    551: 'Die BLAKE2b-Instanz startet',
+    552: 'BLAKE2b-Kette',
+    553: 'Die BLAKE2b-Instanz antwortet noch nicht',
+    554: 'Der BLAKE2b-Dienst (bitcoind) ist mit seinem Netzwerk nicht auf dem neuesten Stand; die BLAKE2b-Instanz ist auf Höhe ${height} und wartet auf ihn.',
+    555: 'Die BLAKE2b-Instanz ist an der Spitze der BLAKE2b-Kette, Höhe ${height}',
+    556: 'Die BLAKE2b-Instanz liest die BLAKE2b-Kette: Block ${height} von ${tip}. Nach dem ersten Start dauert das eine Weile.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1629,6 +1649,16 @@ export default {
 
     // Recovery: refusals
     548: 'Odzyskiwanie tego węzła zostało zakończone.',
+
+    // Recovery: the BLAKE2b instance
+    549: 'Instancja BLAKE2b',
+    550: 'Instancja BLAKE2b odpowiada na RPC',
+    551: 'Instancja BLAKE2b się uruchamia',
+    552: 'Łańcuch BLAKE2b',
+    553: 'Instancja BLAKE2b jeszcze nie odpowiada',
+    554: 'Usługa BLAKE2b (bitcoind) nie nadąża za swoją siecią; instancja BLAKE2b jest na wysokości ${height} i na nią czeka.',
+    555: 'Instancja BLAKE2b jest na czubku łańcucha BLAKE2b, wysokość ${height}',
+    556: 'Instancja BLAKE2b czyta łańcuch BLAKE2b: blok ${height} z ${tip}. Po pierwszym uruchomieniu trwa to chwilę.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2172,5 +2202,15 @@ export default {
 
     // Recovery: refusals
     548: 'La récupération de ce nœud est terminée.',
+
+    // Recovery: the BLAKE2b instance
+    549: 'Instance BLAKE2b',
+    550: "L'instance BLAKE2b répond au RPC",
+    551: "L'instance BLAKE2b démarre",
+    552: 'Chaîne BLAKE2b',
+    553: "L'instance BLAKE2b ne répond pas encore",
+    554: "Le service BLAKE2b (bitcoind) n'est pas à jour avec son réseau ; l'instance BLAKE2b est à la hauteur ${height} et l'attend.",
+    555: "L'instance BLAKE2b est à la pointe de la chaîne BLAKE2b, hauteur ${height}",
+    556: "L'instance BLAKE2b lit la chaîne BLAKE2b : bloc ${height} sur ${tip}. Cela prend un moment après le premier démarrage.",
   },
 } satisfies Record<string, LangDict>
