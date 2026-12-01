@@ -390,6 +390,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -603,6 +605,36 @@ export default {
     602: 'El servicio BLAKE2b (bitcoind) no está al día con su red; la instancia BLAKE2b está en la altura ${height} y lo espera.',
     603: 'La instancia BLAKE2b está en la punta de la cadena BLAKE2b, altura ${height}',
     604: 'La instancia BLAKE2b está leyendo la cadena BLAKE2b: bloque ${height} de ${tip}. Esto tarda un rato tras el primer inicio.',
+
+    // Recovery: Close All Channels
+    605: 'La instancia BLAKE2b ya está en marcha.',
+    606: 'La instancia BLAKE2b aún no se ha iniciado: todavía se está negociando un cierre. Vuelva a ejecutar esta acción cuando Recuperación: Estado muestre todos los canales cerrándose.',
+    607: 'Todos los cierres están emitidos. Core Lightning se reinicia ahora con una segunda instancia: una copia de la base de datos ejecutada por la versión BLAKE2b contra la cadena BLAKE2b, sin conexión, leyendo esa cadena desde la altura ${height}. Sus comprobaciones de salud son «Instancia BLAKE2b» y «Cadena BLAKE2b»; ejecute Recuperación: Estado cuando la segunda esté en verde.',
+    608: 'Recuperación: Cerrar todos los canales',
+    609: 'Cierra todos los canales abiertos en la cadena SHA256d. Cada cierre se intenta primero de forma cooperativa; un par que no haya respondido dentro del tiempo de espera unilateral se cierra a la fuerza. Después se actualizan las listas de recovery/final y, cuando todos los cierres están emitidos, se inicia la instancia BLAKE2b. Ejecútela de nuevo sin nada que cerrar para guardar transacciones de cierre que una ejecución anterior no guardó, o para iniciar la instancia BLAKE2b.',
+    610: 'El cierre de canales no se puede deshacer. Un cierre unilateral bloquea su lado del canal durante el retardo CSV del par, y su comisión quedó fijada cuando se firmó la transacción de compromiso.',
+    611: 'Tiempo de espera para cierre unilateral',
+    612: 'Cuánto tiempo esperar a que cada par acepte un cierre cooperativo antes de cerrar unilateralmente. Esta acción se ejecuta hasta que todos los canales hayan respondido, por lo que puede tardar ese tiempo.',
+    613: 'Tasa de comisión mínima de cierre',
+    614: 'La tarifa mínima que este nodo acepta para un cierre cooperativo. La transacción de cierre debe pagar por sí sola al menos 1 sat por vbyte para poder reproducirse en la otra cadena; los valores inferiores a 1100 se rechazan.',
+    615: 'Cerrar con HTLC en curso',
+    616: 'Cerrar aunque todavía haya pagos en curso. Su resultado se liquida entonces en la cadena, lo que tarda más y cuesta más.',
+    617: 'Core Lightning no responde.',
+    618: 'Rechazado: hay ${count} HTLC en curso. Espere a que se liquiden o active "Cerrar con HTLC en curso".',
+    619: 'Nada que cerrar',
+    620: 'Este nodo no tiene canales abiertos.',
+    621: 'Se guardaron las transacciones de cierre de los canales que ya se estaban cerrando y se actualizaron las listas de recovery/final.',
+    622: 'Estado',
+    623: 'ID de transacción',
+    624: 'Transacción en bruto',
+    625: 'Sin respuesta dentro del tiempo que StartOS concede a una acción. El cierre no ha fallado: Core Lightning sigue trabajando en él. Ejecute esta acción de nuevo dentro de unos minutos para guardar su transacción de cierre.',
+    626: 'Error',
+    627: 'Tipo de cierre',
+    628: 'Comisión pagada',
+    629: 'Algunos cierres han fallado',
+    630: 'Canales en cierre',
+    631: '${closed} de ${total} canal(es) en cierre: ${unilateral} unilateralmente, ${failed} fallido(s). Rango de comisiones ofrecido: ${range}.',
+    632: 'Vuelva a ejecutar esta acción dentro de unos minutos: sin nada que cerrar, guarda las transacciones de cierre que esta ejecución no guardó e inicia la instancia BLAKE2b.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -993,6 +1025,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1206,6 +1240,36 @@ export default {
     602: 'Der BLAKE2b-Dienst (bitcoind) ist mit seinem Netzwerk nicht auf dem neuesten Stand; die BLAKE2b-Instanz ist auf Höhe ${height} und wartet auf ihn.',
     603: 'Die BLAKE2b-Instanz ist an der Spitze der BLAKE2b-Kette, Höhe ${height}',
     604: 'Die BLAKE2b-Instanz liest die BLAKE2b-Kette: Block ${height} von ${tip}. Nach dem ersten Start dauert das eine Weile.',
+
+    // Recovery: Close All Channels
+    605: 'Die BLAKE2b-Instanz läuft bereits.',
+    606: 'Die BLAKE2b-Instanz ist noch nicht gestartet: eine Schließung wird noch ausgehandelt. Führen Sie diese Aktion erneut aus, sobald Wiederherstellung: Status jeden Kanal als schließend anzeigt.',
+    607: 'Jede Schließung ist gesendet. Core Lightning startet jetzt mit einer zweiten Instanz neu: einer Kopie der Datenbank, die der BLAKE2b-Build gegen die BLAKE2b-Kette betreibt, offline, und die diese Kette ab Höhe ${height} liest. Ihre Gesundheitsprüfungen heißen „BLAKE2b-Instanz“ und „BLAKE2b-Kette“; führen Sie Wiederherstellung: Status aus, sobald Letztere grün ist.',
+    608: 'Wiederherstellung: Alle Kanäle schließen',
+    609: 'Schließt jeden offenen Kanal auf der SHA256d-Kette. Jede Schließung wird zuerst kooperativ versucht; ein Peer, der innerhalb der einseitigen Wartezeit nicht geantwortet hat, wird zwangsgeschlossen. Danach werden die Listen in recovery/final aufgefrischt, und sobald jede Schließung gesendet ist, wird die BLAKE2b-Instanz gestartet. Führen Sie die Aktion ohne etwas zu schließen erneut aus, um Schließungstransaktionen zu sichern, die ein früherer Lauf verpasst hat, oder um die BLAKE2b-Instanz zu starten.',
+    610: 'Das Schließen von Kanälen kann nicht rückgängig gemacht werden. Eine einseitige Schließung sperrt Ihre Seite des Kanals für die CSV-Verzögerung des Peers, und ihre Gebühr wurde beim Signieren der Commitment-Transaktion festgelegt.',
+    611: 'Timeout für einseitige Schließung',
+    612: 'Wie lange darauf gewartet wird, dass jeder Peer einer kooperativen Schließung zustimmt, bevor einseitig geschlossen wird. Diese Aktion läuft, bis jeder Kanal geantwortet hat, und kann daher so lange dauern.',
+    613: 'Niedrigste Gebührenrate für Schließungen',
+    614: 'Die niedrigste Gebührenrate, die dieser Node für eine kooperative Schließung akzeptiert. Die Schließungstransaktion muss für sich allein mindestens 1 sat pro vbyte zahlen, um auf der anderen Chain wiederholt werden zu können; Werte unter 1100 werden abgelehnt.',
+    615: 'Mit laufenden HTLCs schließen',
+    616: 'Schließen, obwohl noch Zahlungen unterwegs sind. Ihr Ergebnis wird dann on-chain abgewickelt, was länger dauert und mehr kostet.',
+    617: 'Core Lightning antwortet nicht.',
+    618: 'Abgelehnt: ${count} HTLC(s) laufen noch. Warten Sie, bis sie abgewickelt sind, oder aktivieren Sie "Mit laufenden HTLCs schließen".',
+    619: 'Nichts zu schließen',
+    620: 'Dieser Node hat keine offenen Kanäle.',
+    621: 'Die Schließtransaktionen der Kanäle, die bereits geschlossen werden, wurden gespeichert, und die Listen in recovery/final wurden aktualisiert.',
+    622: 'Zustand',
+    623: 'Transaktions-ID',
+    624: 'Rohtransaktion',
+    625: 'Keine Antwort innerhalb der Zeit, die StartOS einer Aktion gibt. Die Schließung ist nicht fehlgeschlagen: Core Lightning arbeitet noch daran. Führen Sie diese Aktion in einigen Minuten erneut aus, um ihre Schließtransaktion zu speichern.',
+    626: 'Fehler',
+    627: 'Schließungsart',
+    628: 'Gezahlte Gebühr',
+    629: 'Einige Schließungen sind fehlgeschlagen',
+    630: 'Kanäle werden geschlossen',
+    631: '${closed} von ${total} Kanal/Kanälen werden geschlossen: ${unilateral} einseitig, ${failed} fehlgeschlagen. Angebotener Gebührenbereich: ${range}.',
+    632: 'Führen Sie diese Aktion in ein paar Minuten erneut aus: ohne etwas zu schließen sichert sie jede Schließungstransaktion, die dieser Lauf verpasst hat, und startet die BLAKE2b-Instanz.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1596,6 +1660,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -1809,6 +1875,36 @@ export default {
     602: 'Usługa BLAKE2b (bitcoind) nie nadąża za swoją siecią; instancja BLAKE2b jest na wysokości ${height} i na nią czeka.',
     603: 'Instancja BLAKE2b jest na czubku łańcucha BLAKE2b, wysokość ${height}',
     604: 'Instancja BLAKE2b czyta łańcuch BLAKE2b: blok ${height} z ${tip}. Po pierwszym uruchomieniu trwa to chwilę.',
+
+    // Recovery: Close All Channels
+    605: 'Instancja BLAKE2b już działa.',
+    606: 'Instancja BLAKE2b nie została jeszcze uruchomiona: jedno zamknięcie jest wciąż negocjowane. Uruchom tę akcję ponownie, gdy Odzyskiwanie: Status pokaże, że wszystkie kanały się zamykają.',
+    607: 'Wszystkie zamknięcia zostały rozgłoszone. Core Lightning uruchamia się teraz ponownie z drugą instancją: kopią bazy danych prowadzoną przez wersję BLAKE2b na łańcuchu BLAKE2b, offline, czytającą ten łańcuch od wysokości ${height}. Jej kontrole stanu to „Instancja BLAKE2b” i „Łańcuch BLAKE2b”; uruchom Odzyskiwanie: Status, gdy ta druga będzie zielona.',
+    608: 'Odzyskiwanie: Zamknij wszystkie kanały',
+    609: 'Zamyka każdy otwarty kanał na łańcuchu SHA256d. Każde zamknięcie jest najpierw próbowane kooperacyjnie; peer, który nie odpowiedział w czasie oczekiwania na zamknięcie jednostronne, jest zamykany siłowo. Potem listy w recovery/final są odświeżane, a gdy wszystkie zamknięcia zostaną rozgłoszone, uruchamiana jest instancja BLAKE2b. Uruchom ją ponownie, gdy nie ma już nic do zamknięcia, aby zapisać transakcje zamknięcia pominięte przez wcześniejsze uruchomienie lub aby uruchomić instancję BLAKE2b.',
+    610: 'Zamknięcia kanałów nie można cofnąć. Zamknięcie jednostronne blokuje własną stronę kanału na czas opóźnienia CSV partnera, a jego opłata została ustalona w chwili podpisania transakcji zobowiązania.',
+    611: 'Limit czasu zamknięcia jednostronnego',
+    612: 'Czas oczekiwania na zgodę każdego partnera na zamknięcie kooperacyjne przed zamknięciem jednostronnym. Akcja działa do chwili, gdy odpowiedzą wszystkie kanały, więc może trwać właśnie tyle.',
+    613: 'Najniższa stawka opłaty za zamknięcie',
+    614: 'Najniższa stawka opłaty, jaką ten węzeł akceptuje przy zamknięciu kooperacyjnym. Transakcja zamykająca musi sama płacić co najmniej 1 sat na vbyte, aby można ją było odtworzyć na drugim łańcuchu; wartości poniżej 1100 są odrzucane.',
+    615: 'Zamknij z HTLC w toku',
+    616: 'Zamknięcie mimo płatności będących nadal w toku. Ich wynik jest wtedy rozliczany w łańcuchu, co trwa dłużej i kosztuje więcej.',
+    617: 'Core Lightning nie odpowiada.',
+    618: 'Odmowa: liczba HTLC w toku: ${count}. Należy poczekać na ich rozliczenie albo włączyć "Zamknij z HTLC w toku".',
+    619: 'Nie ma nic do zamknięcia',
+    620: 'Ten węzeł nie ma otwartych kanałów.',
+    621: 'Zapisano transakcje zamknięcia kanałów, które są już zamykane, i odświeżono listy w recovery/final.',
+    622: 'Stan',
+    623: 'ID transakcji',
+    624: 'Surowa transakcja',
+    625: 'Brak odpowiedzi w czasie, jaki StartOS daje akcji. Zamknięcie nie zakończyło się niepowodzeniem: Core Lightning nadal nad nim pracuje. Za kilka minut należy uruchomić tę akcję ponownie, aby zapisać jego transakcję zamknięcia.',
+    626: 'Błąd',
+    627: 'Typ zamknięcia',
+    628: 'Zapłacona opłata',
+    629: 'Niektóre zamknięcia nie powiodły się',
+    630: 'Zamykane kanały',
+    631: 'Zamykane kanały: ${closed} z ${total}; jednostronnie: ${unilateral}, niepowodzenia: ${failed}. Zaoferowany zakres opłat: ${range}.',
+    632: 'Uruchom tę akcję ponownie za kilka minut: gdy nie ma już nic do zamknięcia, zapisze transakcje zamknięcia pominięte w tym uruchomieniu i uruchomi instancję BLAKE2b.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2199,6 +2295,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2412,5 +2510,35 @@ export default {
     602: "Le service BLAKE2b (bitcoind) n'est pas à jour avec son réseau ; l'instance BLAKE2b est à la hauteur ${height} et l'attend.",
     603: "L'instance BLAKE2b est à la pointe de la chaîne BLAKE2b, hauteur ${height}",
     604: "L'instance BLAKE2b lit la chaîne BLAKE2b : bloc ${height} sur ${tip}. Cela prend un moment après le premier démarrage.",
+
+    // Recovery: Close All Channels
+    605: "L'instance BLAKE2b tourne déjà.",
+    606: "L'instance BLAKE2b n'est pas encore démarrée : une fermeture est encore en cours de négociation. Relancez cette action quand Récupération : État montre tous les canaux en fermeture.",
+    607: 'Toutes les fermetures sont diffusées. Core Lightning redémarre maintenant avec une seconde instance : une copie de la base de données exécutée par la version BLAKE2b sur la chaîne BLAKE2b, hors ligne, qui lit cette chaîne depuis la hauteur ${height}. Ses contrôles de santé sont « Instance BLAKE2b » et « Chaîne BLAKE2b » ; lancez Récupération : État quand ce dernier est vert.',
+    608: 'Récupération : Fermer tous les canaux',
+    609: "Ferme tous les canaux ouverts sur la chaîne SHA256d. Chaque fermeture est d'abord tentée de façon coopérative ; un pair qui n'a pas répondu dans le délai unilatéral est fermé de force. Ensuite les listes de recovery/final sont rafraîchies et, une fois toutes les fermetures diffusées, l'instance BLAKE2b est démarrée. Relancez-la sans rien à fermer pour enregistrer des transactions de fermeture qu'une exécution précédente a manquées, ou pour démarrer l'instance BLAKE2b.",
+    610: "La fermeture de canaux est irréversible. Une fermeture unilatérale bloque votre côté du canal pendant le délai CSV du pair, et ses frais ont été fixés lors de la signature de la transaction d'engagement.",
+    611: 'Délai avant fermeture unilatérale',
+    612: "Durée d'attente de l'accord de chaque pair pour une fermeture coopérative avant de fermer unilatéralement. Cette action s'exécute jusqu'à ce que chaque canal ait répondu ; elle peut donc durer aussi longtemps.",
+    613: 'Taux de frais de fermeture le plus bas',
+    614: "Le taux de frais le plus bas que ce nœud accepte pour une fermeture coopérative. La transaction de fermeture doit payer à elle seule au moins 1 sat par vbyte pour pouvoir être rejouée sur l'autre chaîne ; les valeurs inférieures à 1100 sont refusées.",
+    615: 'Fermer avec des HTLC en cours',
+    616: 'Fermer même si des paiements sont encore en cours. Leur issue est alors réglée sur la chaîne, ce qui prend plus de temps et coûte plus cher.',
+    617: 'Core Lightning ne répond pas.',
+    618: 'Refusé : ${count} HTLC en cours. Attendez qu\'ils soient réglés, ou activez "Fermer avec des HTLC en cours".',
+    619: 'Rien à fermer',
+    620: "Ce nœud n'a aucun canal ouvert.",
+    621: 'Les transactions de fermeture des canaux déjà en cours de fermeture ont été enregistrées et les listes de recovery/final ont été actualisées.',
+    622: 'État',
+    623: 'ID de transaction',
+    624: 'Transaction brute',
+    625: "Pas de réponse dans le temps que StartOS accorde à une action. La fermeture n'a pas échoué : Core Lightning y travaille encore. Exécutez de nouveau cette action dans quelques minutes pour enregistrer sa transaction de fermeture.",
+    626: 'Erreur',
+    627: 'Type de fermeture',
+    628: 'Frais payés',
+    629: 'Certaines fermetures ont échoué',
+    630: 'Canaux en cours de fermeture',
+    631: '${closed} canal/canaux sur ${total} en cours de fermeture : ${unilateral} unilatéralement, ${failed} en échec. Plage de frais proposée : ${range}.',
+    632: "Relancez cette action dans quelques minutes : sans rien à fermer, elle enregistre les transactions de fermeture manquées par cette exécution et démarre l'instance BLAKE2b.",
   },
 } satisfies Record<string, LangDict>

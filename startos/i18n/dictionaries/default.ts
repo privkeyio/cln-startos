@@ -427,6 +427,8 @@ const dict = {
   // Recovery: the check on arrival from the stock package
 
   // Recovery: the check on arrival from the stock package
+
+  // Recovery: the check on arrival from the stock package
   Recovery: 402,
   'Recovery check': 403,
   Starting: 404,
@@ -640,6 +642,36 @@ const dict = {
   'The BLAKE2b service (bitcoind) is not up to date with its network; the BLAKE2b instance is at height ${height} and waits for it.': 602,
   'The BLAKE2b instance is at the tip of the BLAKE2b chain, height ${height}': 603,
   'The BLAKE2b instance is reading the BLAKE2b chain: block ${height} of ${tip}. This takes a while after the first start.': 604,
+
+  // Recovery: Close All Channels
+  'The BLAKE2b instance is already running.': 605,
+  'The BLAKE2b instance is not started yet: a close is still being negotiated. Run this action again once Recovery: Status shows every channel closing.': 606,
+  'Every close is broadcast. Core Lightning restarts now with a second instance: a copy of the database run by the BLAKE2b build against the BLAKE2b chain, offline, reading that chain from height ${height}. Its health checks are "BLAKE2b Instance" and "BLAKE2b Chain"; run Recovery: Status once the latter is green.': 607,
+  'Recovery: Close All Channels': 608,
+  'Closes every open channel on the SHA256d chain. Each close is tried cooperatively first; a peer that has not answered within the unilateral timeout is force-closed. Afterwards the lists in recovery/final are refreshed, and once every close is broadcast the BLAKE2b instance is started. Run it again with nothing left to close to save close transactions an earlier run missed, or to start the BLAKE2b instance.': 609,
+  "Closing channels cannot be undone. A unilateral close locks your side of the channel for the peer's CSV delay, and its fee was fixed when the commitment was signed.": 610,
+  'Unilateral Timeout': 611,
+  'How long to wait for each peer to agree to a cooperative close before closing unilaterally. This action runs until every channel has answered, so it can take this long.': 612,
+  'Lowest Close Feerate': 613,
+  'The lowest feerate this node accepts for a cooperative close. The close transaction must pay at least 1 sat per vbyte by itself to be replayed on the other chain; values below 1100 are refused.': 614,
+  'Close With HTLCs In Flight': 615,
+  'Close even though payments are still in flight. Their outcome is then settled on chain, which takes longer and costs more.': 616,
+  'Core Lightning is not answering.': 617,
+  'Refused: ${count} HTLC(s) are in flight. Wait for them to settle, or turn on "Close With HTLCs In Flight".': 618,
+  'Nothing to close': 619,
+  'This node has no open channels.': 620,
+  'Close transactions of channels already closing were saved, and the lists in recovery/final were refreshed.': 621,
+  State: 622,
+  'Transaction ID': 623,
+  'Raw transaction': 624,
+  'No answer within the time StartOS gives an action. The close has not failed: Core Lightning is still working on it. Run this action again in a few minutes to save its close transaction.': 625,
+  Error: 626,
+  'Close type': 627,
+  'Fee paid': 628,
+  'Some closes failed': 629,
+  'Channels closing': 630,
+  '${closed} of ${total} channel(s) closing: ${unilateral} unilaterally, ${failed} failed. Feerange offered: ${range}.': 631,
+  'Run this action again in a few minutes: with nothing left to close it saves any close transaction this run missed and starts the BLAKE2b instance.': 632,
 } as const
 
 /**
