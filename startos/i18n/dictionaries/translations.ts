@@ -386,6 +386,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -567,6 +569,28 @@ export default {
     576: 'Activado: el archivo muestra identificadores de transacción, direcciones, identificadores cortos de canal e importes, que suelen ser necesarios para encontrar la causa. Desactivado: se sustituyen por marcadores y se omiten las líneas de los registros de fallos.',
     577: 'Descargue el archivo y envíelo a la persona que le ayuda con la recuperación. Incluye identificadores de transacción, direcciones e importes.',
     578: 'Descargue el archivo y envíelo a la persona que le ayuda con la recuperación. Los identificadores de transacción, las direcciones, los identificadores cortos de canal y los importes se sustituyen por marcadores.',
+
+    // Recovery: Snapshot and Offline Mode
+    579: 'Recuperación: Modo sin conexión',
+    580: 'Inicia Core Lightning con --offline: no se conecta a ningún par ni acepta ninguna conexión, por lo que los canales no pueden cambiar mientras trabaja en una recuperación. Continúa siguiendo al backend de Bitcoin y continúa difundiendo transacciones on-chain.',
+    581: 'Core Lightning se reinicia. Mientras está sin conexión no puede pagar, recibir pagos ni cerrar un canal de forma cooperativa.',
+    582: 'Sin conexión',
+    583: 'Mantener Core Lightning desconectado de todos los pares.',
+    584: 'El modo sin conexión está activado. Si Core Lightning está en ejecución, se reinicia ahora sin conexiones con pares.',
+    585: 'El modo sin conexión está desactivado. Si Core Lightning está en ejecución, se reinicia ahora y se vuelve a conectar a sus pares.',
+    586: 'Recuperación: Instantánea',
+    587: 'Escribe un directorio con marca de tiempo bajo recovery/ en el volumen de este servicio con copias de hsm_secret, emergency.recover, la configuración, una copia coherente de la base de datos y las listas de transacciones, canales y fondos. También actualiza recovery/final, desde donde la compilación BLAKE2b reproduce los cierres. Tome una antes de cerrar canales y una última después de que todos los cierres se hayan resuelto por completo.',
+    588: 'La instantánea contiene la clave secreta del nodo. Permanece en este volumen y se incluye en las copias de seguridad de este servicio. La copia de la base de datos ocupa tanto como la base de datos.',
+    589: 'Instantánea escrita',
+    590: 'Instantánea escrita en ${dir} en el volumen principal, y recovery/final actualizado.',
+    591: 'Instantánea escrita en ${dir} en el volumen principal. Core Lightning no está en ejecución, por lo que faltan las listas de transacciones, canales y fondos, y recovery/final no se ha actualizado: inícielo y tome otra instantánea.',
+    592: 'Directorio',
+    593: 'Archivos',
+    594: 'Faltante',
+    595: 'Transacciones guardadas',
+
+    // Recovery: refusals
+    596: 'La recuperación de este nodo ha terminado.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -953,6 +977,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1134,6 +1160,28 @@ export default {
     576: 'An: Die Datei zeigt Transaktions-IDs, Adressen, kurze Kanal-IDs und Beträge, was meist nötig ist, um die Ursache zu finden. Aus: Sie werden durch Platzhalter ersetzt, und die Zeilen der Absturzprotokolle entfallen.',
     577: 'Laden Sie die Datei herunter und senden Sie sie an die Person, die Ihnen bei der Wiederherstellung hilft. Sie enthält Transaktions-IDs, Adressen und Beträge.',
     578: 'Laden Sie die Datei herunter und senden Sie sie an die Person, die Ihnen bei der Wiederherstellung hilft. Transaktions-IDs, Adressen, kurze Kanal-IDs und Beträge sind durch Platzhalter ersetzt.',
+
+    // Recovery: Snapshot and Offline Mode
+    579: 'Wiederherstellung: Offline-Modus',
+    580: 'Startet Core Lightning mit --offline: Es verbindet sich mit keinem Peer und nimmt keine Verbindung an, sodass sich Kanäle nicht ändern können, während Sie an einer Wiederherstellung arbeiten. Es folgt weiterhin dem Bitcoin-Backend und sendet weiterhin On-Chain-Transaktionen.',
+    581: 'Core Lightning wird neu gestartet. Solange es offline ist, kann es nicht zahlen, keine Zahlungen empfangen und keinen Kanal kooperativ schließen.',
+    582: 'Offline',
+    583: 'Core Lightning von allen Peers getrennt halten.',
+    584: 'Der Offline-Modus ist an. Falls Core Lightning läuft, wird es jetzt ohne Peer-Verbindungen neu gestartet.',
+    585: 'Der Offline-Modus ist aus. Falls Core Lightning läuft, wird es jetzt neu gestartet und verbindet sich wieder mit seinen Peers.',
+    586: 'Wiederherstellung: Snapshot',
+    587: 'Schreibt ein Verzeichnis mit Zeitstempel unter recovery/ auf dem Volume dieses Dienstes mit Kopien von hsm_secret, emergency.recover, der Konfiguration, einer konsistenten Kopie der Datenbank sowie den Listen der Transaktionen, Kanäle und Guthaben. Aktualisiert außerdem recovery/final, aus dem der BLAKE2b-Build Schließungen wiederholt. Erstellen Sie einen Snapshot, bevor Sie Kanäle schließen, und einen letzten, nachdem jede Schließung vollständig abgewickelt ist.',
+    588: 'Der Snapshot enthält den geheimen Schlüssel des Nodes. Er bleibt auf diesem Volume und ist in den Backups dieses Dienstes enthalten. Die Datenbankkopie ist so groß wie die Datenbank.',
+    589: 'Snapshot geschrieben',
+    590: 'Snapshot nach ${dir} auf dem Hauptvolume geschrieben und recovery/final aktualisiert.',
+    591: 'Snapshot nach ${dir} auf dem Hauptvolume geschrieben. Core Lightning läuft nicht, daher fehlen die Listen der Transaktionen, Kanäle und Guthaben, und recovery/final wurde nicht aktualisiert: Starten Sie es und erstellen Sie einen weiteren Snapshot.',
+    592: 'Verzeichnis',
+    593: 'Dateien',
+    594: 'Fehlend',
+    595: 'Gespeicherte Transaktionen',
+
+    // Recovery: refusals
+    596: 'Die Wiederherstellung dieses Knotens ist abgeschlossen.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1520,6 +1568,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -1701,6 +1751,28 @@ export default {
     576: 'Włączone: plik pokazuje identyfikatory transakcji, adresy, krótkie identyfikatory kanałów i kwoty, co zwykle jest potrzebne do znalezienia przyczyny. Wyłączone: zastępowane są symbolami zastępczymi, a wiersze dzienników awarii są pomijane.',
     577: 'Pobierz plik i wyślij go osobie, która pomaga w odzyskiwaniu. Zawiera identyfikatory transakcji, adresy i kwoty.',
     578: 'Pobierz plik i wyślij go osobie, która pomaga w odzyskiwaniu. Identyfikatory transakcji, adresy, krótkie identyfikatory kanałów i kwoty są zastąpione symbolami zastępczymi.',
+
+    // Recovery: Snapshot and Offline Mode
+    579: 'Odzyskiwanie: Tryb offline',
+    580: 'Uruchamia Core Lightning z opcją --offline: nie łączy się z żadnym węzłem partnerskim (peer) i nie przyjmuje żadnych połączeń, więc kanały nie mogą się zmienić podczas pracy nad odzyskiwaniem. Nadal podąża za backendem Bitcoin i nadal rozgłasza transakcje on-chain.',
+    581: 'Core Lightning uruchamia się ponownie. W trybie offline nie może płacić, otrzymywać płatności ani kooperacyjnie zamykać kanałów.',
+    582: 'Offline',
+    583: 'Utrzymuje Core Lightning bez połączenia z jakimikolwiek węzłami partnerskimi.',
+    584: 'Tryb offline jest włączony. Jeśli Core Lightning jest uruchomiony, zostanie teraz uruchomiony ponownie bez połączeń z węzłami partnerskimi.',
+    585: 'Tryb offline jest wyłączony. Jeśli Core Lightning jest uruchomiony, zostanie teraz uruchomiony ponownie i połączy się z węzłami partnerskimi.',
+    586: 'Odzyskiwanie: Migawka',
+    587: 'Zapisuje katalog ze znacznikiem czasu w recovery/ na woluminie tej usługi, zawierający kopie hsm_secret, emergency.recover, konfiguracji, spójną kopię bazy danych oraz listy transakcji, kanałów i środków. Odświeża także recovery/final, z którego kompilacja BLAKE2b odtwarza zamknięcia. Jedną migawkę należy wykonać przed zamknięciem kanałów, a ostatnią po pełnym rozliczeniu każdego zamknięcia.',
+    588: 'Migawka zawiera tajny klucz węzła. Pozostaje na tym woluminie i jest uwzględniana w kopiach zapasowych tej usługi. Kopia bazy danych ma taki sam rozmiar jak baza danych.',
+    589: 'Migawka zapisana',
+    590: 'Migawka zapisana w ${dir} na woluminie głównym, a recovery/final odświeżono.',
+    591: 'Migawka zapisana w ${dir} na woluminie głównym. Core Lightning nie działa, więc brakuje list transakcji, kanałów i środków, a recovery/final nie zostało odświeżone: należy go uruchomić i wykonać kolejną migawkę.',
+    592: 'Katalog',
+    593: 'Pliki',
+    594: 'Brakujące',
+    595: 'Zapisane transakcje',
+
+    // Recovery: refusals
+    596: 'Odzyskiwanie tego węzła zostało zakończone.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2087,6 +2159,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2268,5 +2342,27 @@ export default {
     576: 'Activé : le fichier montre les identifiants de transaction, les adresses, les identifiants courts de canal et les montants, ce qui est généralement nécessaire pour trouver la cause. Désactivé : ils sont remplacés par des marqueurs, et les lignes des journaux de plantage sont omises.',
     577: 'Téléchargez le fichier et envoyez-le à la personne qui vous aide pour la récupération. Il contient des identifiants de transaction, des adresses et des montants.',
     578: 'Téléchargez le fichier et envoyez-le à la personne qui vous aide pour la récupération. Les identifiants de transaction, les adresses, les identifiants courts de canal et les montants sont remplacés par des marqueurs.',
+
+    // Recovery: Snapshot and Offline Mode
+    579: 'Récupération : Mode hors ligne',
+    580: "Démarre Core Lightning avec --offline : il ne se connecte à aucun pair et n'accepte aucune connexion, de sorte que les canaux ne peuvent pas changer pendant que vous travaillez sur une récupération. Il continue de suivre le backend Bitcoin et de diffuser les transactions on-chain.",
+    581: 'Core Lightning redémarre. Hors ligne, il ne peut ni payer, ni être payé, ni fermer un canal de manière coopérative.',
+    582: 'Hors ligne',
+    583: 'Maintenir Core Lightning déconnecté de tous les pairs.',
+    584: "Le mode hors ligne est activé. Si Core Lightning est en cours d'exécution, il redémarre maintenant sans connexion à des pairs.",
+    585: "Le mode hors ligne est désactivé. Si Core Lightning est en cours d'exécution, il redémarre maintenant et se reconnecte à ses pairs.",
+    586: 'Récupération : Instantané',
+    587: 'Écrit un répertoire horodaté sous recovery/ sur le volume de ce service, avec des copies de hsm_secret, emergency.recover, la configuration, une copie cohérente de la base de données et les listes des transactions, des canaux et des fonds. Actualise aussi recovery/final, à partir duquel le build BLAKE2b rejoue les fermetures. Prenez-en un avant de fermer des canaux, et un dernier après la résolution complète de chaque fermeture.',
+    588: "L'instantané contient la clé secrète du nœud. Il reste sur ce volume et est inclus dans les sauvegardes de ce service. La copie de la base de données est aussi volumineuse que la base de données.",
+    589: 'Instantané écrit',
+    590: 'Instantané écrit dans ${dir} sur le volume principal, et recovery/final actualisé.',
+    591: "Instantané écrit dans ${dir} sur le volume principal. Core Lightning n'est pas en cours d'exécution ; les listes des transactions, des canaux et des fonds sont donc absentes et recovery/final n'a pas été actualisé : démarrez-le et prenez un autre instantané.",
+    592: 'Répertoire',
+    593: 'Fichiers',
+    594: 'Manquant',
+    595: 'Transactions enregistrées',
+
+    // Recovery: refusals
+    596: 'La récupération de ce nœud est terminée.',
   },
 } satisfies Record<string, LangDict>

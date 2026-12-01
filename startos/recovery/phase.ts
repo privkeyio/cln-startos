@@ -39,14 +39,19 @@ export async function recoveryVisibility(
 
 /**
  * A hidden action can still be called by its id, so every Recovery action
- * also refuses here on a node that has no recovery.
+ * also refuses here on a node that has no recovery. `running` is for the
+ * actions that change something: they refuse once it is finished, too.
  */
-export async function assertRecovery() {
-  if ((await recoveryPhase()) === 'none') {
+export async function assertRecovery(need: 'any' | 'running' = 'any') {
+  const phase = await recoveryPhase()
+  if (phase === 'none') {
     throw new Error(
       i18n(
         'The Recovery actions are only for a node that followed the SHA256d chain. This node has no recovery.',
       ),
     )
+  }
+  if (need === 'running' && phase !== 'running') {
+    throw new Error(i18n('The recovery of this node is finished.'))
   }
 }
