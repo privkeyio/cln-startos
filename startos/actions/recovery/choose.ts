@@ -1,5 +1,6 @@
 import { storeJson } from '../../fileModels/store.json'
 import { i18n } from '../../i18n'
+import { enterRecovery } from '../../recovery/detect'
 import { audit } from '../../recovery/snapshot'
 import { sdk } from '../../sdk'
 
@@ -35,7 +36,7 @@ export const recoveryStart = sdk.Action.withoutInput(
 
   async ({ effects }) => {
     await refuseUnlessAsked()
-    await storeJson.merge(effects, { recovery: true, recoveryCheck: undefined })
+    await enterRecovery(effects)
     await audit('recovery-start', { chosen: true })
     return {
       version: '1',

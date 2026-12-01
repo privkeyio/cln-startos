@@ -1,5 +1,4 @@
 import { FileHelper } from '@start9labs/start-sdk'
-import { manifest as bitcoinManifest } from 'bitcoin-core-startos/startos/manifest'
 import { createHash } from 'node:crypto'
 import {
   access,
@@ -23,6 +22,7 @@ import { sdk } from './sdk'
 import {
   bitcoinDataDir,
   bitcoindRpcBridge,
+  blake2bPrefix,
   cliJson,
   clnrestPort,
   commandoEnv,
@@ -30,10 +30,12 @@ import {
   grpcCertFiles,
   grpcPort,
   mainMounts,
+  mountsWithBitcoin,
   paymentsRestrictions,
   paymentsRuneFile,
   paymentsRuneSource,
   rootDir,
+  sha256dPrefix,
   uiPort,
   wsPort,
 } from './utils'
@@ -94,12 +96,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
   if (!store) {
     throw new Error('no store.json')
   }
-  // The primary instance cannot run a recovery yet: starting the fork on this
-  // database would upgrade it and end the recovery before it began.
-  if (store.recovery) {
-    throw new Error(
-      'Not starting: this node is in recovery, and this build cannot run one yet.',
-    )
+  // During a recovery the node's own data is run by the SHA256d build, against
+  // the Bitcoin service that still follows that chain. The fork must not open
+  // this database until Recovery: Finish has put the BLAKE2b one in its place.
+  const prefix = store.recovery ? sha256dPrefix : blake2bPrefix
+
+  // One-shot from Recovery: Finish: the gossip store gathered on the SHA256d
+  // chain is useless on BLAKE2b. The file is gone once this returns, so the
+  // flag is cleared here; the store watch below ignores this key.
+  if (store.wipeGossip) {
+    await rm(sdk.volumes.main.subpath(`./${network}/gossip_store`), {
+      force: true,
+    })
+    await storeJson.merge(effects, { wipeGossip: undefined })
   }
 
   const lightningdArgs: string[] = ['--database-upgrade=true']
@@ -124,6 +133,28 @@ export const main = sdk.setupMain(async ({ effects }) => {
     lightningdArgs.push(`--rescan=${store.rescan}`)
   }
 
+  // Unlike rescan this is a standing setting, toggled by Recovery: Offline Mode.
+  if (store.offline) {
+    lightningdArgs.push('--offline')
+  }
+
+  // Regtest after a recovery: entering one moved the test activation height
+  // from the config file to the store, because the SHA256d build refuses the
+  // option. The fork still needs it, so it goes on its command line.
+  if (
+    !store.recovery &&
+    network === 'regtest' &&
+    store.blake2bActivationHeight &&
+    !(conf?.raw as Record<string, unknown> | undefined)?.[
+      'dev-blake2b-activation-height'
+    ]
+  ) {
+    lightningdArgs.push(
+      '--developer',
+      `--dev-blake2b-activation-height=${store.blake2bActivationHeight}`,
+    )
+  }
+
   // `rescan` and `restore` are one-shot request flags (rescan set by the
   // Rescan Blockchain action, restore by the post-restore hook in backups.ts).
   // They are deliberately NOT cleared here: a session where lightningd never
@@ -146,20 +177,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const lightningSub = sdk.SubContainer.of(
     effects,
     { imageId: 'lightning' },
-    mainMounts.mountDependency<typeof bitcoinManifest>({
-      dependencyId: 'bitcoind',
-      mountpoint: bitcoinDataDir,
-      subpath: null,
-      readonly: true,
-      volumeId: 'main',
-    }),
+    mountsWithBitcoin(store.recovery),
     'lightning-sub',
   )
 
   const lightningGetinfo = async () => {
     for (let attempt = 1; ; attempt++) {
       const res = await lightningSub.exec([
-        'lightning-cli',
+        `${prefix}/bin/lightning-cli`,
         `--lightning-dir=${rootDir}`,
         'getinfo',
       ])
@@ -201,7 +226,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       subcontainer: lightningSub,
       exec: {
         command: [
-          'lightningd',
+          `${prefix}/bin/lightningd`,
           `--lightning-dir=${rootDir}`,
           `--conf=${rootDir}/config`,
           ...lightningdArgs,
@@ -289,6 +314,22 @@ export const main = sdk.setupMain(async ({ effects }) => {
             await rm(tmp, { force: true })
             await write(tmp)
             await rename(tmp, dst)
+          }
+
+          // During a recovery this node is on the SHA256d chain with its
+          // channels being closed: nothing is handed to dependent services,
+          // and what an earlier start handed out is taken back.
+          if (store.recovery) {
+            for (const path of [
+              sdk.volumes.public.subpath('./admin/.commando-env'),
+              paymentsRuneFile,
+              ...grpcCertFiles.map((file) =>
+                sdk.volumes.public.subpath(`./grpc/${file}`),
+              ),
+            ]) {
+              await rm(path, { force: true })
+            }
+            return null
           }
 
           await exportFile(
@@ -497,6 +538,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
           JSON.stringify(next?.customExternalHosts) &&
         JSON.stringify(prev?.clearnetVpn) ===
           JSON.stringify(next?.clearnetVpn) &&
+        prev?.offline === next?.offline &&
+        prev?.recovery === next?.recovery &&
         (next?.rescan === undefined || prev?.rescan === next?.rescan) &&
         (next?.restore === undefined || prev?.restore === next?.restore),
     )

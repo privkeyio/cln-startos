@@ -1,10 +1,11 @@
 import { stat } from 'fs/promises'
 import { T } from '@start9labs/start-sdk'
-import { lightningNetwork } from '../fileModels/config'
+import { clnConfig, lightningNetwork } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import {
   databaseBlocks,
+  regtestActivationHeight,
   sameBlock,
   sha256dHeaderBytes,
   splitHeights,
@@ -158,6 +159,28 @@ export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
   })
 }
 
+/**
+ * Puts the node into recovery. On regtest the test activation height moves
+ * from the config file to the store first: the SHA256d build refuses the
+ * option, and the fork gets it back on its command line afterwards.
+ */
+export async function enterRecovery(effects: T.Effects) {
+  if ((await lightningNetwork()) === 'regtest') {
+    const height = await regtestActivationHeight()
+    const form = await clnConfig.read().once()
+    if (height) {
+      await storeJson.merge(effects, { blake2bActivationHeight: height })
+      await clnConfig.merge(effects, {
+        raw: {
+          ...(form?.raw ?? {}),
+          'dev-blake2b-activation-height': undefined,
+        },
+      })
+    }
+  }
+  await storeJson.merge(effects, { recovery: true, recoveryCheck: undefined })
+}
+
 export const askMessage = () =>
   i18n(
     'Not started. This node stopped before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.',
@@ -183,7 +206,7 @@ export async function settleRecoveryCheck(
     return null
   }
   if (verdict.kind === 'recovery') {
-    await storeJson.merge(effects, { recovery: true, recoveryCheck: undefined })
+    await enterRecovery(effects)
     return null
   }
   await storeJson.merge(effects, { recoveryCheck: 'ask' })
