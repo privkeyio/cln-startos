@@ -20,7 +20,16 @@ export const { createBackup, restoreInit } = sdk.setupBackups(
 
     return sdk.Backups.ofVolumes('main')
       .setOptions({
-        exclude: [...exclude, 'data/app/application-cln.log'],
+        exclude: [
+          ...exclude,
+          'data/app/application-cln.log',
+          // What a recovery leaves under recovery/ (the safety copy, the
+          // snapshots, the BLAKE2b instance, the archived SHA256d node):
+          // channel state that must never come back from a backup. The
+          // secrets and the reports beside them are kept.
+          'recovery/**/*.sqlite3*',
+          'recovery/**/gossip_store',
+        ],
       })
       .setPostRestore(async (effects) => {
         // CLN's chanbackup plugin keeps emergency.recover describing the
