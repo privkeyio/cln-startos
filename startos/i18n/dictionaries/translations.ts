@@ -398,6 +398,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -716,6 +718,29 @@ export default {
     699: 'Monedas enviadas',
     700: 'Monedas retenidas (sin gastar en BLAKE2b)',
     701: 'Restante en el monedero',
+
+    // Recovery: Split Coins
+    702: 'Recuperación: Separar monedas',
+    703: 'Mueve todo el saldo en cadena de la instancia BLAKE2b en una sola transacción válida únicamente en la cadena BLAKE2b, de modo que las monedas de las dos cadenas ya no puedan gastarse con una misma transacción. La transacción se construye y se firma primero, y solo se envía cuando se comprueba que cada entrada lleva el hash de firma exclusivo de BLAKE2b; de lo contrario no se envía nada. Después, Withdraw puede enviar las monedas SHA256d.',
+    704: 'Ejecútelo cuando Recuperación: Estado muestre el monedero BLAKE2b de acuerdo con su cadena. Esto gasta todo el saldo en cadena confirmado de la instancia BLAKE2b.',
+    705: 'Dirección de destino (opcional)',
+    706: 'A dónde enviar las monedas en la cadena BLAKE2b. Déjelo vacío para enviarlas a direcciones nuevas de este nodo.',
+    707: 'Nada que dividir',
+    708: 'El monedero BLAKE2b no tiene ninguna salida confirmada y sin reservar.',
+    709: 'La construcción de la transacción falló y no se gastó nada: ${error}',
+    710: 'La firma de la transacción falló y no se gastó nada: ${error}. Si la instancia BLAKE2b se detuvo, se negó a firmar: revise sus registros antes de volver a intentarlo.',
+    711: 'La transacción firmada no pudo comprobarse, así que no se envió y sus entradas se liberaron: ${error}',
+    712: 'Monedas movidas',
+    713: 'Tipos de hash de firma',
+    714: 'Split detenido antes de la difusión',
+    715: 'DETENIDO: la transacción firmada ${txid} no lleva el hash de firma exclusivo de BLAKE2b en todas sus entradas (tipos: ${types}). Sería válida también en la otra cadena, así que NO se envió y sus entradas se liberaron. No se gastó nada.',
+    716: 'La difusión de la transacción falló y sus entradas se liberaron: ${error}',
+    717: 'Sin dividir',
+    718: 'Separación difundida',
+    719: 'Split ${txid} difundido: ${count} moneda(s) por ${amount} sat movidas en una sola transacción, cada entrada firmada solo para la cadena BLAKE2b (comprobado antes de enviar).',
+    720: 'Core Lightning conservó ${reserve} sat en este monedero como salida de cambio: su reserva para aumentar comisiones mientras haya un canal con salidas de anclaje sin resolver. Esa salida fue creada por la transacción de división, por lo que también está dividida; será gastable cuando todos los canales hayan sido olvidados.',
+    721: '${amount} sat NO se movieron y siguen siendo gastables en ambas cadenas. Ejecute esta acción de nuevo.',
+    722: 'Espere a que la transacción se confirme y luego ejecute Recovery: Status: Withdraw podrá entonces enviar las monedas SHA256d.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1114,6 +1139,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1432,6 +1459,29 @@ export default {
     699: 'Gesendete Coins',
     700: 'Zurückgehaltene Coins (auf BLAKE2b unausgegeben)',
     701: 'Verbleibt im Wallet',
+
+    // Recovery: Split Coins
+    702: 'Wiederherstellung: Coins aufteilen',
+    703: 'Bewegt das gesamte On-Chain-Guthaben der BLAKE2b-Instanz in einer Transaktion, die nur auf der BLAKE2b-Chain gültig ist, sodass die Coins der beiden Chains nicht mehr mit einer Transaktion ausgegeben werden können. Die Transaktion wird zuerst gebaut und signiert und erst gesendet, wenn jeder Input nachweislich den nur für BLAKE2b gültigen Signatur-Hash trägt; andernfalls wird nichts gesendet. Danach kann Withdraw die SHA256d-Coins senden.',
+    704: 'Führen Sie es aus, sobald Wiederherstellung: Status die BLAKE2b-Wallet in Übereinstimmung mit ihrer Kette zeigt. Dies gibt das gesamte bestätigte On-Chain-Guthaben der BLAKE2b-Instanz aus.',
+    705: 'Zieladresse (optional)',
+    706: 'Wohin die Coins auf der BLAKE2b-Chain gesendet werden sollen. Leer lassen, um sie an neue Adressen dieses Nodes zu senden.',
+    707: 'Nichts aufzuspalten',
+    708: 'Die BLAKE2b-Wallet hat keine bestätigte, nicht reservierte Ausgabe.',
+    709: 'Das Bauen der Transaktion schlug fehl, und nichts wurde ausgegeben: ${error}',
+    710: 'Das Signieren der Transaktion schlug fehl, und nichts wurde ausgegeben: ${error}. Wenn die BLAKE2b-Instanz gestoppt hat, hat sie das Signieren verweigert: prüfen Sie ihre Logs, bevor Sie es erneut versuchen.',
+    711: 'Die signierte Transaktion konnte nicht geprüft werden, daher wurde sie nicht gesendet und ihre Inputs wurden freigegeben: ${error}',
+    712: 'Bewegte Coins',
+    713: 'Signatur-Hash-Typen',
+    714: 'Split vor dem Senden gestoppt',
+    715: 'GESTOPPT: die signierte Transaktion ${txid} trägt nicht auf jedem Input den nur für BLAKE2b gültigen Signatur-Hash (Typen: ${types}). Sie wäre auch auf der anderen Chain gültig, daher wurde sie NICHT gesendet und ihre Inputs wurden freigegeben. Nichts wurde ausgegeben.',
+    716: 'Das Senden der Transaktion schlug fehl, und ihre Inputs wurden freigegeben: ${error}',
+    717: 'Nicht aufgespalten',
+    718: 'Aufteilung gesendet',
+    719: 'Split ${txid} gesendet: ${count} Coin(s) im Wert von ${amount} sat in einer Transaktion bewegt, jeder Input nur für die BLAKE2b-Chain signiert (vor dem Senden geprüft).',
+    720: 'Core Lightning hat ${reserve} sat als Wechselgeld-Output in dieser Wallet behalten: seine Reserve für Gebührenerhöhungen, solange ein Kanal mit Anchor-Outputs nicht abgewickelt ist. Dieser Output wurde von der Aufspaltungstransaktion erzeugt und ist daher ebenfalls aufgespalten; er wird ausgebbar, sobald alle Kanäle vergessen wurden.',
+    721: '${amount} sat wurden NICHT verschoben und sind weiterhin auf beiden Chains ausgebbar. Führen Sie diese Aktion erneut aus.',
+    722: 'Warten Sie, bis die Transaktion bestätigt ist, und führen Sie dann Recovery: Status aus: Withdraw kann dann die SHA256d-Coins senden.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1830,6 +1880,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -2148,6 +2200,29 @@ export default {
     699: 'Wysłane monety',
     700: 'Monety wstrzymane (niewydane na BLAKE2b)',
     701: 'Pozostaje w portfelu',
+
+    // Recovery: Split Coins
+    702: 'Odzyskiwanie: Rozdziel monety',
+    703: 'Przenosi całe saldo on-chain instancji BLAKE2b w jednej transakcji ważnej wyłącznie na łańcuchu BLAKE2b, tak aby monet z obu łańcuchów nie dało się już wydać jedną transakcją. Transakcja jest najpierw budowana i podpisywana, a wysyłana dopiero wtedy, gdy każde wejście ma potwierdzony hash podpisu właściwy tylko dla BLAKE2b; w przeciwnym razie nic nie jest wysyłane. Potem Withdraw może wysłać monety SHA256d.',
+    704: 'Uruchom, gdy Odzyskiwanie: Status pokaże zgodność portfela BLAKE2b z jego łańcuchem. To wydaje całe potwierdzone saldo on-chain instancji BLAKE2b.',
+    705: 'Adres docelowy (opcjonalnie)',
+    706: 'Dokąd wysłać monety na łańcuchu BLAKE2b. Pozostawienie pustego pola powoduje wysłanie ich na nowe adresy tego węzła.',
+    707: 'Nie ma nic do podziału',
+    708: 'Portfel BLAKE2b nie ma żadnego potwierdzonego, niezarezerwowanego wyjścia.',
+    709: 'Budowanie transakcji nie powiodło się i nic nie zostało wydane: ${error}',
+    710: 'Podpisywanie transakcji nie powiodło się i nic nie zostało wydane: ${error}. Jeśli instancja BLAKE2b się zatrzymała, odmówiła podpisania: sprawdź jej logi, zanim spróbujesz ponownie.',
+    711: 'Podpisanej transakcji nie dało się sprawdzić, więc nie została wysłana, a jej wejścia zwolniono: ${error}',
+    712: 'Przeniesione monety',
+    713: 'Typy skrótu podpisu',
+    714: 'Split zatrzymany przed rozgłoszeniem',
+    715: 'ZATRZYMANO: podpisana transakcja ${txid} nie ma na każdym wejściu hasha podpisu właściwego tylko dla BLAKE2b (typy: ${types}). Byłaby ważna także na drugim łańcuchu, więc NIE została wysłana, a jej wejścia zwolniono. Nic nie zostało wydane.',
+    716: 'Rozgłoszenie transakcji nie powiodło się, a jej wejścia zwolniono: ${error}',
+    717: 'Pozostało niepodzielone',
+    718: 'Rozdzielenie rozgłoszone',
+    719: 'Split ${txid} rozgłoszony: ${count} monet(y) o wartości ${amount} sat przeniesione w jednej transakcji, każde wejście podpisane tylko dla łańcucha BLAKE2b (sprawdzone przed wysłaniem).',
+    720: 'Core Lightning zachował ${reserve} sat w tym portfelu jako wyjście reszty: jest to jego rezerwa na podbijanie opłat, dopóki kanał z wyjściami kotwiczącymi pozostaje nierozliczony. To wyjście zostało utworzone przez transakcję podziału, więc również jest podzielone; stanie się możliwe do wydania, gdy wszystkie kanały zostaną zapomniane.',
+    721: '${amount} sat NIE zostało przeniesione i nadal można je wydać w obu łańcuchach. Należy uruchomić tę akcję ponownie.',
+    722: 'Poczekaj na potwierdzenie transakcji, a potem uruchom Recovery: Status: Withdraw będzie mógł wtedy wysłać monety SHA256d.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2546,6 +2621,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2864,5 +2941,28 @@ export default {
     699: 'Pièces envoyées',
     700: 'Pièces retenues (non dépensées sur BLAKE2b)',
     701: 'Restant dans le portefeuille',
+
+    // Recovery: Split Coins
+    702: 'Récupération : Séparer les pièces',
+    703: "Déplace tout le solde on-chain de l'instance BLAKE2b en une seule transaction valide uniquement sur la chaîne BLAKE2b, afin que les pièces des deux chaînes ne puissent plus être dépensées par une même transaction. La transaction est d'abord construite et signée, et n'est envoyée qu'une fois chaque entrée vérifiée comme portant le hash de signature propre à BLAKE2b ; sinon rien n'est envoyé. Ensuite, Withdraw peut envoyer les pièces SHA256d.",
+    704: "Lancez-le quand Récupération : État montre le portefeuille BLAKE2b en accord avec sa chaîne. Ceci dépense tout le solde on-chain confirmé de l'instance BLAKE2b.",
+    705: 'Adresse de destination (facultatif)',
+    706: 'Où envoyer les pièces sur la chaîne BLAKE2b. Laissez vide pour les envoyer vers de nouvelles adresses de ce nœud.',
+    707: 'Rien à scinder',
+    708: "Le portefeuille BLAKE2b n'a aucune sortie confirmée et non réservée.",
+    709: "La construction de la transaction a échoué et rien n'a été dépensé : ${error}",
+    710: "La signature de la transaction a échoué et rien n'a été dépensé : ${error}. Si l'instance BLAKE2b s'est arrêtée, elle a refusé de signer : consultez ses journaux avant de réessayer.",
+    711: "La transaction signée n'a pas pu être vérifiée ; elle n'a donc pas été envoyée et ses entrées ont été libérées : ${error}",
+    712: 'Pièces déplacées',
+    713: 'Types de hash de signature',
+    714: 'Split arrêté avant la diffusion',
+    715: "ARRÊTÉ : la transaction signée ${txid} ne porte pas le hash de signature propre à BLAKE2b sur chaque entrée (types : ${types}). Elle serait valide aussi sur l'autre chaîne ; elle n'a donc PAS été envoyée et ses entrées ont été libérées. Rien n'a été dépensé.",
+    716: 'La diffusion de la transaction a échoué et ses entrées ont été libérées : ${error}',
+    717: 'Resté non scindé',
+    718: 'Séparation diffusée',
+    719: "Split ${txid} diffusé : ${count} pièce(s) d'une valeur de ${amount} sat déplacées en une seule transaction, chaque entrée signée pour la chaîne BLAKE2b uniquement (vérifié avant l'envoi).",
+    720: "Core Lightning a conservé ${reserve} sat dans ce portefeuille sous forme de sortie de monnaie : sa réserve pour l'augmentation des frais tant qu'un canal avec sorties d'ancrage n'est pas résolu. Cette sortie a été créée par la transaction de scission, elle est donc scindée elle aussi ; elle deviendra dépensable une fois tous les canaux oubliés.",
+    721: "${amount} sat n'ont PAS été déplacés et restent dépensables sur les deux chaînes. Exécutez de nouveau cette action.",
+    722: 'Attendez la confirmation de la transaction, puis lancez Recovery: Status : Withdraw pourra alors envoyer les pièces SHA256d.',
   },
 } satisfies Record<string, LangDict>

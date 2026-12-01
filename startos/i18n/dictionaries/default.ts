@@ -435,6 +435,8 @@ const dict = {
   // Recovery: the check on arrival from the stock package
 
   // Recovery: the check on arrival from the stock package
+
+  // Recovery: the check on arrival from the stock package
   Recovery: 402,
   'Recovery check': 403,
   Starting: 404,
@@ -753,6 +755,29 @@ const dict = {
   'Coins sent': 699,
   'Coins held back (unspent on BLAKE2b)': 700,
   'Remaining in the wallet': 701,
+
+  // Recovery: Split Coins
+  'Recovery: Split Coins': 702,
+  "Moves the BLAKE2b instance's whole on-chain balance in one transaction that is valid on the BLAKE2b chain only, so that the coins on the two chains can no longer be spent by one transaction. The transaction is built and signed first, and sent only once every input is seen to carry the BLAKE2b-only signature hash; otherwise nothing is sent. Afterwards Withdraw can send the SHA256d coins.": 703,
+  'Run it once Recovery: Status shows the BLAKE2b wallet in agreement with its chain. This spends the whole confirmed on-chain balance of the BLAKE2b instance.': 704,
+  'Destination Address (optional)': 705,
+  'Where to send the coins on the BLAKE2b chain. Leave empty to send them to fresh addresses of this node.': 706,
+  'Nothing to split': 707,
+  'The BLAKE2b wallet has no confirmed, unreserved output.': 708,
+  'Building the transaction failed, and nothing was spent: ${error}': 709,
+  'Signing the transaction failed, and nothing was spent: ${error}. If the BLAKE2b instance stopped, it refused to sign: check its logs before trying again.': 710,
+  'The signed transaction could not be checked, so it was not sent and its inputs were released: ${error}': 711,
+  'Coins moved': 712,
+  'Signature hash types': 713,
+  'Split stopped before broadcast': 714,
+  'STOPPED: the signed transaction ${txid} does not carry the BLAKE2b-only signature hash on every input (types: ${types}). It would be valid on the other chain as well, so it was NOT sent and its inputs were released. Nothing was spent.': 715,
+  'Broadcasting the transaction failed, and its inputs were released: ${error}': 716,
+  'Left unsplit': 717,
+  'Split broadcast': 718,
+  'Split ${txid} broadcast: ${count} coin(s) worth ${amount} sat moved in one transaction, every input signed for the BLAKE2b chain only (checked before sending).': 719,
+  'Core Lightning kept ${reserve} sat in this wallet as a change output: its reserve for fee-bumping while a channel with anchor outputs is unresolved. That output was made by the split transaction, so it is split too; it becomes spendable once every channel has been forgotten.': 720,
+  '${amount} sat were NOT moved and are still spendable on both chains. Run this action again.': 721,
+  'Wait for the transaction to confirm, then run Recovery: Status: Withdraw can then send the SHA256d coins.': 722,
 } as const
 
 /**
