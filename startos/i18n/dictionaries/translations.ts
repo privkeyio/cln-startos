@@ -396,6 +396,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -687,6 +689,33 @@ export default {
     674: 'Para reparar de todos modos, active "Reparar aunque haya reproducciones pendientes".',
     675: 'Monedero reparado',
     676: '${checked} salida(s) comprobadas contra la cadena BLAKE2b, ${changed} cambiadas. Saldo gastable en BLAKE2b: ${balance} sat (antes ${was} sat).',
+
+    // Recovery: Withdraw
+    677: 'Recuperación: Retirar a un monedero SHA256d',
+    678: 'Envía el saldo en cadena de la cadena SHA256d a una dirección y guarda la transacción en bruto en recovery/final. Solo se envían las monedas gastadas o desconocidas en la cadena BLAKE2b: una moneda que siga sin gastar allí se movería en ambas cadenas con la misma transacción, así que espera a Recuperación: Separar monedas.',
+    679: 'Use una dirección de un monedero cuyas claves tenga usted, nunca una dirección de depósito de un exchange o de custodia. La transacción se firma a la manera antigua, así que si la comprobación BLAKE2b fallara alguna vez, cualquiera podría copiarla a esa cadena.',
+    680: 'Dirección de destino',
+    681: 'Una dirección de un monedero cuyas claves usted posee. Las monedas llegan allí en esta cadena, y también en la otra cadena si la transacción se repite.',
+    682: 'Poseo las claves de esta dirección',
+    683: 'Obligatorio. La transacción podrá reproducirse en la otra cadena, por lo que la dirección debe estar bajo su propia custodia.',
+    684: 'Retirar con canales sin resolver',
+    685: 'Retirar aunque un canal siga abierto o su cierre no esté totalmente resuelto. Los fondos que siguen en canales no se incluyen, y pueden quedar retenidos 25 000 sat.',
+    686: 'Rechazado: confirme que posee las claves de la dirección de destino. La transacción puede reproducirse en la otra cadena.',
+    687: 'Rechazado: ${count} canal(es) están abiertos o no están totalmente resueltos (${states}). Espere o active "Retirar con canales sin resolver".',
+    688: 'Rechazado: la instancia BLAKE2b no se ha iniciado, así que no se puede comprobar qué monedas existen todavía en la cadena BLAKE2b. Ejecute antes Recuperación: Cerrar todos los canales.',
+    689: 'Rechazado: el lado BLAKE2b aún no está asentado: ${reasons} Hasta que todos los cierres estén en la cadena BLAKE2b y resueltos allí, una moneda que parece solo SHA256d puede aparecer todavía allí y hacer copiable esta retirada. Ejecute Recuperación: Estado para el paso siguiente.',
+    690: 'Rechazado: ${reasons} Hasta que esté en la punta de la cadena BLAKE2b, no puede decir qué monedas siguen existiendo allí. No se envió nada.',
+    691: 'Rechazado: no se pudo preguntar a la cadena BLAKE2b qué monedas existen todavía allí (${error}). No se envió nada.',
+    692: 'Rechazado: la separación de ${count} moneda(s) por valor de ${amount} sat aún no tiene ${blocks} bloques de profundidad en la cadena BLAKE2b. Espera más bloques BLAKE2b, ejecuta Recovery: Status y luego retira. No se envió nada.',
+    693: 'Rechazado: todas las monedas gastables (${count}, ${amount} sat) siguen sin gastar en la cadena BLAKE2b. Ejecute antes Recuperación: Separar monedas, espere a que se confirme y luego retire.',
+    694: 'El monedero no tiene ninguna salida confirmada y sin reservar.',
+    695: 'Retirada difundida',
+    696: 'Retirada ${txid} difundida a ${destination}. La transacción en bruto se ha guardado como ${file}.',
+    697: 'RETENIDAS: ${count} moneda(s) por ${amount} sat siguen sin gastar en la cadena BLAKE2b y no se enviaron. Ejecute Recuperación: Separar monedas, espere a que se confirme y retire de nuevo.',
+    698: 'Quedan ${amount} sat en el monedero. Core Lightning retiene ${reserve} sat para aumentar comisiones mientras haya un canal con salidas de anclaje sin resolver; vuelva a retirar cuando todos los canales hayan sido olvidados.',
+    699: 'Monedas enviadas',
+    700: 'Monedas retenidas (sin gastar en BLAKE2b)',
+    701: 'Restante en el monedero',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1083,6 +1112,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1374,6 +1405,33 @@ export default {
     674: 'Um trotzdem zu reparieren, aktivieren Sie "Reparieren, obwohl Wiederholungen ausstehen".',
     675: 'Wallet repariert',
     676: '${checked} Ausgabe(n) gegen die BLAKE2b-Kette geprüft, ${changed} geändert. Ausgebbares Guthaben auf BLAKE2b: ${balance} sat (vorher ${was} sat).',
+
+    // Recovery: Withdraw
+    677: 'Wiederherstellung: Auf SHA256d-Wallet auszahlen',
+    678: 'Sendet das On-Chain-Guthaben auf der SHA256d-Kette an eine Adresse und speichert die Rohtransaktion in recovery/final. Nur Coins, die auf der BLAKE2b-Kette ausgegeben oder unbekannt sind, werden gesendet: ein dort noch unausgegebener Coin würde von der einen Transaktion auf beiden Ketten bewegt, also wartet er auf Wiederherstellung: Coins trennen.',
+    679: 'Verwenden Sie eine Adresse einer Wallet, deren Schlüssel Sie halten, nie eine Einzahlungsadresse einer Börse oder eines Verwahrers. Die Transaktion wird auf die alte Art signiert; wäre die BLAKE2b-Prüfung je falsch, könnte sie von jedem auf diese Kette kopiert werden.',
+    680: 'Zieladresse',
+    681: 'Eine Adresse einer Wallet, deren Schlüssel Sie besitzen. Die Coins kommen dort auf dieser Chain an und, falls die Transaktion wiederholt wird, auch auf der anderen Chain.',
+    682: 'Ich besitze die Schlüssel dieser Adresse',
+    683: 'Erforderlich. Die Transaktion wird auf der anderen Chain wiederholbar sein, daher muss die Adresse in Eigenverwahrung sein.',
+    684: 'Mit nicht abgewickelten Kanälen auszahlen',
+    685: 'Auszahlen, obwohl ein Kanal noch offen ist oder seine Schließung nicht vollständig abgewickelt ist. Guthaben, das sich noch in Kanälen befindet, ist nicht enthalten, und 25.000 sat können zurückbehalten werden.',
+    686: 'Abgelehnt: Bestätigen Sie, dass Sie die Schlüssel der Zieladresse besitzen. Die Transaktion kann auf der anderen Chain wiederholt werden.',
+    687: 'Abgelehnt: ${count} Kanal/Kanäle sind offen oder nicht vollständig abgewickelt (${states}). Warten Sie, oder aktivieren Sie "Mit nicht abgewickelten Kanälen auszahlen".',
+    688: 'Abgelehnt: die BLAKE2b-Instanz wurde nicht gestartet, es lässt sich also nicht prüfen, welche Coins noch auf der BLAKE2b-Kette existieren. Führen Sie zuerst Wiederherstellung: Alle Kanäle schließen aus.',
+    689: 'Abgelehnt: die BLAKE2b-Seite ist noch nicht abgeschlossen: ${reasons} Bis jede Schließung auf der BLAKE2b-Kette und dort aufgelöst ist, kann ein Coin, der nur nach SHA256d aussieht, dort noch auftauchen und diese Auszahlung kopierbar machen. Führen Sie Wiederherstellung: Status für den nächsten Schritt aus.',
+    690: 'Abgelehnt: ${reasons} Solange er nicht an der Spitze der BLAKE2b-Chain ist, kann er nicht sagen, welche Coins dort noch existieren. Es wurde nichts gesendet.',
+    691: 'Abgelehnt: die BLAKE2b-Kette konnte nicht gefragt werden, welche Coins dort noch existieren (${error}). Nichts wurde gesendet.',
+    692: 'Abgelehnt: Der Split von ${count} Coin(s) im Wert von ${amount} sat ist auf der BLAKE2b-Chain noch nicht ${blocks} Blöcke tief. Warte auf weitere BLAKE2b-Blöcke, führe Recovery: Status aus und hebe dann ab. Es wurde nichts gesendet.',
+    693: 'Abgelehnt: jeder ausgebbare Coin (${count}, ${amount} sat) ist auf der BLAKE2b-Kette noch unausgegeben. Führen Sie zuerst Wiederherstellung: Coins trennen aus, warten Sie auf die Bestätigung und zahlen Sie dann aus.',
+    694: 'Das Wallet hat keinen bestätigten, nicht reservierten Output.',
+    695: 'Auszahlung gesendet',
+    696: 'Auszahlung ${txid} an ${destination} gesendet. Die Rohtransaktion ist als ${file} gespeichert.',
+    697: 'ZURÜCKGEHALTEN: ${count} Coin(s) im Wert von ${amount} sat sind auf der BLAKE2b-Kette noch unausgegeben und wurden nicht gesendet. Führen Sie Wiederherstellung: Coins trennen aus, warten Sie auf die Bestätigung und zahlen Sie erneut aus.',
+    698: '${amount} sat verbleiben in der Wallet. Core Lightning hält ${reserve} sat für Gebührenerhöhungen zurück, solange ein Kanal mit Anchor-Outputs nicht abgewickelt ist; heben Sie erneut ab, sobald alle Kanäle vergessen wurden.',
+    699: 'Gesendete Coins',
+    700: 'Zurückgehaltene Coins (auf BLAKE2b unausgegeben)',
+    701: 'Verbleibt im Wallet',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1770,6 +1828,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -2061,6 +2121,33 @@ export default {
     674: 'Aby mimo to naprawić, należy włączyć "Napraw mimo oczekujących odtworzeń".',
     675: 'Portfel naprawiony',
     676: '${checked} wyjść sprawdzonych względem łańcucha BLAKE2b, ${changed} zmienionych. Saldo do wydania na BLAKE2b: ${balance} sat (było ${was} sat).',
+
+    // Recovery: Withdraw
+    677: 'Odzyskiwanie: Wypłać do portfela SHA256d',
+    678: 'Wysyła saldo on-chain na łańcuchu SHA256d na jeden adres i zapisuje surową transakcję w recovery/final. Wysyłane są tylko monety wydane lub nieznane na łańcuchu BLAKE2b: moneta wciąż tam niewydana zostałaby przeniesiona jedną transakcją na obu łańcuchach, więc czeka na Odzyskiwanie: Rozdziel monety.',
+    679: 'Użyj adresu portfela, którego klucze posiadasz, nigdy adresu depozytowego giełdy ani usługi powierniczej. Transakcja jest podpisana po staremu, więc gdyby kontrola BLAKE2b kiedykolwiek zawiodła, każdy mógłby ją skopiować na tamten łańcuch.',
+    680: 'Adres docelowy',
+    681: 'Adres portfela, do którego kluczy ma się dostęp. Monety trafią tam w tym łańcuchu, a także w drugim łańcuchu, jeśli transakcja zostanie powtórzona.',
+    682: 'Mam klucze do tego adresu',
+    683: 'Wymagane. Transakcję będzie można odtworzyć na drugim łańcuchu, dlatego adres musi być pod własną kontrolą (self-custody).',
+    684: 'Wypłać mimo nierozliczonych kanałów',
+    685: 'Wypłata mimo tego, że kanał jest nadal otwarty lub jego zamknięcie nie zostało w pełni rozliczone. Środki pozostające w kanałach nie są uwzględniane, a 25 000 sat może zostać wstrzymane.',
+    686: 'Odmowa: należy potwierdzić posiadanie kluczy adresu docelowego. Transakcja może zostać odtworzona na drugim łańcuchu.',
+    687: 'Odmowa: kanały otwarte lub nie w pełni rozliczone: ${count} (${states}). Należy poczekać albo włączyć "Wypłać mimo nierozliczonych kanałów".',
+    688: 'Odrzucono: instancja BLAKE2b nie została uruchomiona, więc nie da się sprawdzić, które monety wciąż istnieją na łańcuchu BLAKE2b. Najpierw uruchom Odzyskiwanie: Zamknij wszystkie kanały.',
+    689: 'Odrzucono: strona BLAKE2b nie jest jeszcze ustabilizowana: ${reasons} Dopóki każde zamknięcie nie znajdzie się na łańcuchu BLAKE2b i nie zostanie tam rozwiązane, moneta wyglądająca na tylko-SHA256d może się tam jeszcze pojawić i uczynić tę wypłatę kopiowalną. Uruchom Odzyskiwanie: Status, aby poznać następny krok.',
+    690: 'Odmowa: ${reasons} Dopóki nie znajdzie się na szczycie łańcucha BLAKE2b, nie może stwierdzić, które monety nadal tam istnieją. Nic nie wysłano.',
+    691: 'Odrzucono: nie udało się zapytać łańcucha BLAKE2b, które monety wciąż tam istnieją (${error}). Niczego nie wysłano.',
+    692: 'Odmowa: podział ${count} monet(y) o wartości ${amount} sat nie ma jeszcze głębokości ${blocks} bloków na łańcuchu BLAKE2b. Poczekaj na kolejne bloki BLAKE2b, uruchom Recovery: Status, a potem wypłać. Nic nie wysłano.',
+    693: 'Odrzucono: każda wydawalna moneta (${count}, ${amount} sat) jest wciąż niewydana na łańcuchu BLAKE2b. Najpierw uruchom Odzyskiwanie: Rozdziel monety, poczekaj na potwierdzenie, a potem wypłać.',
+    694: 'Portfel nie ma żadnego potwierdzonego, niezarezerwowanego wyjścia.',
+    695: 'Wypłata rozgłoszona',
+    696: 'Wypłata ${txid} rozgłoszona na adres ${destination}. Surowa transakcja została zapisana jako ${file}.',
+    697: 'WSTRZYMANO: ${count} monet o wartości ${amount} sat jest wciąż niewydanych na łańcuchu BLAKE2b i nie zostało wysłanych. Uruchom Odzyskiwanie: Rozdziel monety, poczekaj na potwierdzenie i wypłać ponownie.',
+    698: 'W portfelu pozostaje ${amount} sat. Core Lightning zatrzymuje ${reserve} sat na podbijanie opłat, dopóki kanał z wyjściami kotwiczącymi pozostaje nierozliczony; wypłatę należy powtórzyć, gdy wszystkie kanały zostaną zapomniane.',
+    699: 'Wysłane monety',
+    700: 'Monety wstrzymane (niewydane na BLAKE2b)',
+    701: 'Pozostaje w portfelu',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2457,6 +2544,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2748,5 +2837,32 @@ export default {
     674: 'Pour réparer malgré tout, activez "Réparer bien que des rejeux soient en attente".',
     675: 'Portefeuille réparé',
     676: '${checked} sortie(s) vérifiée(s) contre la chaîne BLAKE2b, ${changed} modifiée(s). Solde dépensable sur BLAKE2b : ${balance} sat (était ${was} sat).',
+
+    // Recovery: Withdraw
+    677: 'Récupération : Retirer vers un portefeuille SHA256d',
+    678: 'Envoie le solde on-chain de la chaîne SHA256d à une adresse et enregistre la transaction brute dans recovery/final. Seules les pièces dépensées ou inconnues sur la chaîne BLAKE2b sont envoyées : une pièce encore non dépensée là-bas serait déplacée sur les deux chaînes par la même transaction, elle attend donc Récupération : Séparer les pièces.',
+    679: "Utilisez une adresse d'un portefeuille dont vous détenez les clés, jamais une adresse de dépôt d'un exchange ou d'un dépositaire. La transaction est signée à l'ancienne, donc si la vérification BLAKE2b se trompait un jour, n'importe qui pourrait la copier sur cette chaîne.",
+    680: 'Adresse de destination',
+    681: "Une adresse d'un portefeuille dont vous détenez les clés. Les fonds y arrivent sur cette chaîne, et aussi sur l'autre chaîne si la transaction est rejouée.",
+    682: 'Je détiens les clés de cette adresse',
+    683: "Obligatoire. La transaction pourra être rejouée sur l'autre chaîne ; l'adresse doit donc être en auto-conservation.",
+    684: 'Retirer avec des canaux non résolus',
+    685: "Retirer bien qu'un canal soit encore ouvert ou que sa fermeture ne soit pas entièrement résolue. Les fonds encore dans des canaux ne sont pas inclus, et 25 000 sat peuvent être retenus.",
+    686: "Refusé : confirmez que vous détenez les clés de l'adresse de destination. La transaction peut être rejouée sur l'autre chaîne.",
+    687: 'Refusé : ${count} canal/canaux sont ouverts ou pas entièrement résolus (${states}). Attendez, ou activez "Retirer avec des canaux non résolus".',
+    688: "Refusé : l'instance BLAKE2b n'a pas été démarrée, il est donc impossible de vérifier quelles pièces existent encore sur la chaîne BLAKE2b. Lancez d'abord Récupération : Fermer tous les canaux.",
+    689: "Refusé : le côté BLAKE2b n'est pas encore réglé : ${reasons} Tant que chaque fermeture n'est pas sur la chaîne BLAKE2b et résolue là-bas, une pièce qui semble SHA256d seulement peut encore y apparaître et rendre ce retrait copiable. Lancez Récupération : État pour l'étape suivante.",
+    690: "Refusé : ${reasons} Tant qu'il n'est pas à la pointe de la chaîne BLAKE2b, il ne peut pas dire quelles pièces y existent encore. Rien n'a été envoyé.",
+    691: "Refusé : impossible de demander à la chaîne BLAKE2b quelles pièces y existent encore (${error}). Rien n'a été envoyé.",
+    692: "Refusé : la séparation de ${count} pièce(s) valant ${amount} sat n'a pas encore ${blocks} blocs de profondeur sur la chaîne BLAKE2b. Attendez d'autres blocs BLAKE2b, exécutez Recovery: Status, puis retirez. Rien n'a été envoyé.",
+    693: "Refusé : toutes les pièces dépensables (${count}, ${amount} sat) sont encore non dépensées sur la chaîne BLAKE2b. Lancez d'abord Récupération : Séparer les pièces, attendez sa confirmation, puis retirez.",
+    694: "Le portefeuille n'a aucune sortie confirmée et non réservée.",
+    695: 'Retrait diffusé',
+    696: 'Retrait ${txid} diffusé vers ${destination}. La transaction brute est enregistrée sous ${file}.',
+    697: "RETENUES : ${count} pièce(s) d'une valeur de ${amount} sat sont encore non dépensées sur la chaîne BLAKE2b et n'ont pas été envoyées. Lancez Récupération : Séparer les pièces, attendez sa confirmation, puis retirez de nouveau.",
+    698: "${amount} sat restent dans le portefeuille. Core Lightning retient ${reserve} sat pour l'augmentation des frais tant qu'un canal avec sorties d'ancrage n'est pas résolu ; effectuez un nouveau retrait une fois tous les canaux oubliés.",
+    699: 'Pièces envoyées',
+    700: 'Pièces retenues (non dépensées sur BLAKE2b)',
+    701: 'Restant dans le portefeuille',
   },
 } satisfies Record<string, LangDict>
