@@ -425,6 +425,8 @@ const dict = {
   // Recovery: the check on arrival from the stock package
 
   // Recovery: the check on arrival from the stock package
+
+  // Recovery: the check on arrival from the stock package
   Recovery: 402,
   'Recovery check': 403,
   Starting: 404,
@@ -628,6 +630,16 @@ const dict = {
 
   // Recovery: refusals
   'The recovery of this node is finished.': 596,
+
+  // Recovery: the BLAKE2b instance
+  'BLAKE2b Instance': 597,
+  'The BLAKE2b instance answers RPC': 598,
+  'The BLAKE2b instance is starting': 599,
+  'BLAKE2b Chain': 600,
+  'The BLAKE2b instance is not answering yet': 601,
+  'The BLAKE2b service (bitcoind) is not up to date with its network; the BLAKE2b instance is at height ${height} and waits for it.': 602,
+  'The BLAKE2b instance is at the tip of the BLAKE2b chain, height ${height}': 603,
+  'The BLAKE2b instance is reading the BLAKE2b chain: block ${height} of ${tip}. This takes a while after the first start.': 604,
 } as const
 
 /**

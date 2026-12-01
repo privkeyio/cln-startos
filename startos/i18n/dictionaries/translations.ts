@@ -388,6 +388,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -591,6 +593,16 @@ export default {
 
     // Recovery: refusals
     596: 'La recuperación de este nodo ha terminado.',
+
+    // Recovery: the BLAKE2b instance
+    597: 'Instancia BLAKE2b',
+    598: 'La instancia BLAKE2b responde al RPC',
+    599: 'La instancia BLAKE2b se está iniciando',
+    600: 'Cadena BLAKE2b',
+    601: 'La instancia BLAKE2b aún no responde',
+    602: 'El servicio BLAKE2b (bitcoind) no está al día con su red; la instancia BLAKE2b está en la altura ${height} y lo espera.',
+    603: 'La instancia BLAKE2b está en la punta de la cadena BLAKE2b, altura ${height}',
+    604: 'La instancia BLAKE2b está leyendo la cadena BLAKE2b: bloque ${height} de ${tip}. Esto tarda un rato tras el primer inicio.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -979,6 +991,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1182,6 +1196,16 @@ export default {
 
     // Recovery: refusals
     596: 'Die Wiederherstellung dieses Knotens ist abgeschlossen.',
+
+    // Recovery: the BLAKE2b instance
+    597: 'BLAKE2b-Instanz',
+    598: 'Die BLAKE2b-Instanz antwortet auf RPC',
+    599: 'Die BLAKE2b-Instanz startet',
+    600: 'BLAKE2b-Kette',
+    601: 'Die BLAKE2b-Instanz antwortet noch nicht',
+    602: 'Der BLAKE2b-Dienst (bitcoind) ist mit seinem Netzwerk nicht auf dem neuesten Stand; die BLAKE2b-Instanz ist auf Höhe ${height} und wartet auf ihn.',
+    603: 'Die BLAKE2b-Instanz ist an der Spitze der BLAKE2b-Kette, Höhe ${height}',
+    604: 'Die BLAKE2b-Instanz liest die BLAKE2b-Kette: Block ${height} von ${tip}. Nach dem ersten Start dauert das eine Weile.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1570,6 +1594,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -1773,6 +1799,16 @@ export default {
 
     // Recovery: refusals
     596: 'Odzyskiwanie tego węzła zostało zakończone.',
+
+    // Recovery: the BLAKE2b instance
+    597: 'Instancja BLAKE2b',
+    598: 'Instancja BLAKE2b odpowiada na RPC',
+    599: 'Instancja BLAKE2b się uruchamia',
+    600: 'Łańcuch BLAKE2b',
+    601: 'Instancja BLAKE2b jeszcze nie odpowiada',
+    602: 'Usługa BLAKE2b (bitcoind) nie nadąża za swoją siecią; instancja BLAKE2b jest na wysokości ${height} i na nią czeka.',
+    603: 'Instancja BLAKE2b jest na czubku łańcucha BLAKE2b, wysokość ${height}',
+    604: 'Instancja BLAKE2b czyta łańcuch BLAKE2b: blok ${height} z ${tip}. Po pierwszym uruchomieniu trwa to chwilę.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2161,6 +2197,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2364,5 +2402,15 @@ export default {
 
     // Recovery: refusals
     596: 'La récupération de ce nœud est terminée.',
+
+    // Recovery: the BLAKE2b instance
+    597: 'Instance BLAKE2b',
+    598: "L'instance BLAKE2b répond au RPC",
+    599: "L'instance BLAKE2b démarre",
+    600: 'Chaîne BLAKE2b',
+    601: "L'instance BLAKE2b ne répond pas encore",
+    602: "Le service BLAKE2b (bitcoind) n'est pas à jour avec son réseau ; l'instance BLAKE2b est à la hauteur ${height} et l'attend.",
+    603: "L'instance BLAKE2b est à la pointe de la chaîne BLAKE2b, hauteur ${height}",
+    604: "L'instance BLAKE2b lit la chaîne BLAKE2b : bloc ${height} sur ${tip}. Cela prend un moment après le premier démarrage.",
   },
 } satisfies Record<string, LangDict>
