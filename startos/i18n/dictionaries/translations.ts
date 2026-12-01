@@ -400,6 +400,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -741,6 +743,29 @@ export default {
     720: 'Core Lightning conservó ${reserve} sat en este monedero como salida de cambio: su reserva para aumentar comisiones mientras haya un canal con salidas de anclaje sin resolver. Esa salida fue creada por la transacción de división, por lo que también está dividida; será gastable cuando todos los canales hayan sido olvidados.',
     721: '${amount} sat NO se movieron y siguen siendo gastables en ambas cadenas. Ejecute esta acción de nuevo.',
     722: 'Espere a que la transacción se confirme y luego ejecute Recovery: Status: Withdraw podrá entonces enviar las monedas SHA256d.',
+
+    // Recovery: Finish
+    723: 'Recuperación: Finalizar',
+    724: 'Termina la recuperación cuando la cadena SHA256d ya no contiene nada de este nodo: pone en su sitio los datos de la instancia BLAKE2b, archiva los datos SHA256d en recovery/sha256d, borra las copias de la base de datos (cada copia es un riesgo y ya no tiene valor) y deja el nodo funcionando solo en la cadena BLAKE2b, en línea, con el servicio bitcoind. Esta acción reinicia Core Lightning para ello; si está detenido, inícielo después.',
+    725: 'Finalice solo cuando Recuperación: Estado lo indique. Después el nodo se reconecta a sus pares en la cadena BLAKE2b y el lado SHA256d deja de vigilarse.',
+    726: 'Finalizar aunque no esté listo',
+    727: 'Finalizar aunque el último Recuperación: Estado no haya encontrado todos los pasos hechos, o tenga más de seis horas. El monedero SHA256d debe estar vacío de todos modos.',
+    728: 'Conservar las copias de la base de datos',
+    729: 'Dejar en su sitio la copia previa a la recuperación, las instantáneas y la base de datos SHA256d archivada en lugar de borrarlas. hsm_secret, emergency.recover y las listas guardadas se conservan en cualquier caso.',
+    730: 'Nada que finalizar',
+    731: 'El modo de recuperación está desactivado.',
+    732: 'Rechazado: la instancia BLAKE2b no se ha iniciado, así que no hay nada que colocar en su sitio. Ejecute antes Recuperación: Cerrar todos los canales.',
+    733: 'Rechazado: Core Lightning está detenido y no hay ningún Recuperación: Estado de las últimas seis horas. Inicie Core Lightning y ejecute Recuperación: Finalizar de nuevo; o active "Finalizar aunque no esté listo".',
+    734: 'Rechazado: no está listo para terminar: ${reasons}',
+    735: 'Terminando la recuperación',
+    736: 'Todas las comprobaciones han pasado. Core Lightning se está reiniciando ahora: pasa a la cadena BLAKE2b antes de volver a arrancar, y no tiene que hacer nada más. Ejecute Recuperación: Estado dentro de unos minutos; dice "Recovery is finished" cuando el cambio está hecho, e indica el motivo si no se pudo hacer.',
+    737: 'Disponibilidad comprobada',
+    738: 'Rechazado: Core Lightning todavía se está apagando. No se ha cambiado nada; ejecute Recuperación: Finalizar de nuevo dentro de un minuto.',
+    739: 'Recuperación finalizada',
+    740: 'El nodo funciona ahora solo en la cadena BLAKE2b, siguiendo el servicio bitcoind. Inicie Core Lightning: arranca en línea, con un almacén de gossip vacío. Los datos SHA256d están archivados en ${archive}.',
+    741: 'Archivado',
+    742: 'Copias de la base de datos borradas',
+    743: 'Último Recuperación: Estado',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1141,6 +1166,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1482,6 +1509,29 @@ export default {
     720: 'Core Lightning hat ${reserve} sat als Wechselgeld-Output in dieser Wallet behalten: seine Reserve für Gebührenerhöhungen, solange ein Kanal mit Anchor-Outputs nicht abgewickelt ist. Dieser Output wurde von der Aufspaltungstransaktion erzeugt und ist daher ebenfalls aufgespalten; er wird ausgebbar, sobald alle Kanäle vergessen wurden.',
     721: '${amount} sat wurden NICHT verschoben und sind weiterhin auf beiden Chains ausgebbar. Führen Sie diese Aktion erneut aus.',
     722: 'Warten Sie, bis die Transaktion bestätigt ist, und führen Sie dann Recovery: Status aus: Withdraw kann dann die SHA256d-Coins senden.',
+
+    // Recovery: Finish
+    723: 'Wiederherstellung: Abschließen',
+    724: 'Beendet die Wiederherstellung, sobald die SHA256d-Chain nichts mehr von diesem Node enthält: verschiebt die Daten der BLAKE2b-Instanz an ihren Platz, archiviert die SHA256d-Daten unter recovery/sha256d, löscht die Datenbankkopien (jede Kopie ist ein Risiko und hat keinen Wert mehr) und lässt den Node nur noch auf der BLAKE2b-Chain laufen, online, mit dem Dienst bitcoind. Diese Aktion startet Core Lightning dafür neu; ist es gestoppt, starten Sie es danach.',
+    725: 'Schließen Sie erst ab, wenn Wiederherstellung: Status es sagt. Danach verbindet sich der Knoten wieder mit seinen Peers auf der BLAKE2b-Kette, und die SHA256d-Seite wird nicht mehr überwacht.',
+    726: 'Abschließen, obwohl nicht bereit',
+    727: 'Abschließen, obwohl der letzte Wiederherstellung: Status nicht jeden Schritt erledigt fand oder älter als sechs Stunden ist. Die SHA256d-Wallet muss trotzdem leer sein.',
+    728: 'Datenbankkopien behalten',
+    729: 'Die Sicherung von vor der Wiederherstellung, die Snapshots und die archivierte SHA256d-Datenbank an Ort und Stelle lassen, statt sie zu löschen. hsm_secret, emergency.recover und die gespeicherten Listen bleiben in jedem Fall erhalten.',
+    730: 'Nichts abzuschließen',
+    731: 'Der Wiederherstellungsmodus ist ausgeschaltet.',
+    732: 'Abgelehnt: die BLAKE2b-Instanz wurde nicht gestartet, es gibt also nichts an seinen Platz zu setzen. Führen Sie zuerst Wiederherstellung: Alle Kanäle schließen aus.',
+    733: 'Abgelehnt: Core Lightning ist gestoppt und es gibt kein Wiederherstellung: Status aus den letzten sechs Stunden. Starten Sie Core Lightning und führen Sie Wiederherstellung: Abschließen erneut aus; oder schalten Sie "Abschließen, obwohl nicht bereit" ein.',
+    734: 'Abgelehnt: noch nicht bereit zum Abschließen: ${reasons}',
+    735: 'Wiederherstellung wird abgeschlossen',
+    736: 'Alle Prüfungen bestanden. Core Lightning startet jetzt neu: Es wechselt auf die BLAKE2b-Chain, bevor es wieder startet, und Sie müssen nichts weiter tun. Führen Sie in einigen Minuten Wiederherstellung: Status aus; es meldet "Recovery is finished", sobald der Wechsel erfolgt ist, und nennt den Grund, falls er nicht möglich war.',
+    737: 'Bereitschaft geprüft',
+    738: 'Abgelehnt: Core Lightning fährt noch herunter. Es wurde nichts geändert; führen Sie Wiederherstellung: Abschließen in einer Minute erneut aus.',
+    739: 'Wiederherstellung abgeschlossen',
+    740: 'Der Knoten läuft jetzt allein auf der BLAKE2b-Kette und folgt dem Dienst bitcoind. Starten Sie Core Lightning: es startet online, mit leerem Gossip-Speicher. Die SHA256d-Daten sind unter ${archive} archiviert.',
+    741: 'Archiviert',
+    742: 'Gelöschte Datenbankkopien',
+    743: 'Letzter Wiederherstellung: Status',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1882,6 +1932,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -2223,6 +2275,29 @@ export default {
     720: 'Core Lightning zachował ${reserve} sat w tym portfelu jako wyjście reszty: jest to jego rezerwa na podbijanie opłat, dopóki kanał z wyjściami kotwiczącymi pozostaje nierozliczony. To wyjście zostało utworzone przez transakcję podziału, więc również jest podzielone; stanie się możliwe do wydania, gdy wszystkie kanały zostaną zapomniane.',
     721: '${amount} sat NIE zostało przeniesione i nadal można je wydać w obu łańcuchach. Należy uruchomić tę akcję ponownie.',
     722: 'Poczekaj na potwierdzenie transakcji, a potem uruchom Recovery: Status: Withdraw będzie mógł wtedy wysłać monety SHA256d.',
+
+    // Recovery: Finish
+    723: 'Odzyskiwanie: Zakończ',
+    724: 'Kończy odzyskiwanie, gdy łańcuch SHA256d nie zawiera już niczego z tego węzła: przenosi dane instancji BLAKE2b na miejsce, archiwizuje dane SHA256d w recovery/sha256d, usuwa kopie bazy danych (każda kopia to ryzyko i nie ma już wartości) i ustawia węzeł do pracy wyłącznie na łańcuchu BLAKE2b, online, z usługą bitcoind. Ta akcja sama restartuje Core Lightning; jeśli jest zatrzymany, uruchom go potem.',
+    725: 'Zakończ dopiero wtedy, gdy Odzyskiwanie: Status tak wskaże. Potem węzeł łączy się ponownie ze swoimi peerami na łańcuchu BLAKE2b, a strona SHA256d nie jest już obserwowana.',
+    726: 'Zakończ mimo braku gotowości',
+    727: 'Zakończ, mimo że ostatni Odzyskiwanie: Status nie uznał wszystkich kroków za wykonane lub jest starszy niż sześć godzin. Portfel SHA256d i tak musi być pusty.',
+    728: 'Zachowaj kopie bazy danych',
+    729: 'Pozostaw kopię sprzed odzyskiwania, migawki i zarchiwizowaną bazę danych SHA256d zamiast je usuwać. hsm_secret, emergency.recover i zapisane listy są zachowywane w każdym przypadku.',
+    730: 'Nie ma nic do zakończenia',
+    731: 'Tryb odzyskiwania jest wyłączony.',
+    732: 'Odrzucono: instancja BLAKE2b nie została uruchomiona, więc nie ma nic do przeniesienia na miejsce. Najpierw uruchom Odzyskiwanie: Zamknij wszystkie kanały.',
+    733: 'Odmowa: Core Lightning jest zatrzymany i nie ma Odzyskiwanie: Stan z ostatnich sześciu godzin. Uruchom Core Lightning i ponownie wykonaj Odzyskiwanie: Zakończ; albo włącz "Zakończ mimo braku gotowości".',
+    734: 'Odmowa: nie można jeszcze zakończyć: ${reasons}',
+    735: 'Kończenie odzyskiwania',
+    736: 'Wszystkie sprawdzenia zakończone pomyślnie. Core Lightning właśnie się restartuje: przed ponownym uruchomieniem przechodzi na łańcuch BLAKE2b i nic więcej nie trzeba robić. Za kilka minut uruchom Odzyskiwanie: Stan; po przeniesieniu pokaże "Recovery is finished", a jeśli się nie udało, poda przyczynę.',
+    737: 'Gotowość sprawdzona',
+    738: 'Odmowa: Core Lightning jeszcze się zamyka. Nic nie zmieniono; za minutę ponownie uruchom Odzyskiwanie: Zakończ.',
+    739: 'Odzyskiwanie zakończone',
+    740: 'Węzeł działa teraz wyłącznie na łańcuchu BLAKE2b, podążając za usługą bitcoind. Uruchom Core Lightning: startuje online, z pustym magazynem gossip. Dane SHA256d są zarchiwizowane w ${archive}.',
+    741: 'Zarchiwizowano',
+    742: 'Usunięte kopie bazy danych',
+    743: 'Ostatni Odzyskiwanie: Status',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2623,6 +2698,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2964,5 +3041,28 @@ export default {
     720: "Core Lightning a conservé ${reserve} sat dans ce portefeuille sous forme de sortie de monnaie : sa réserve pour l'augmentation des frais tant qu'un canal avec sorties d'ancrage n'est pas résolu. Cette sortie a été créée par la transaction de scission, elle est donc scindée elle aussi ; elle deviendra dépensable une fois tous les canaux oubliés.",
     721: "${amount} sat n'ont PAS été déplacés et restent dépensables sur les deux chaînes. Exécutez de nouveau cette action.",
     722: 'Attendez la confirmation de la transaction, puis lancez Recovery: Status : Withdraw pourra alors envoyer les pièces SHA256d.',
+
+    // Recovery: Finish
+    723: 'Récupération : Terminer',
+    724: "Termine la récupération une fois que la chaîne SHA256d ne contient plus rien de ce nœud : met en place les données de l'instance BLAKE2b, archive les données SHA256d sous recovery/sha256d, supprime les copies de la base de données (chaque copie est un risque et n'a plus de valeur) et fait fonctionner le nœud sur la seule chaîne BLAKE2b, en ligne, avec le service bitcoind. Cette action redémarre Core Lightning pour cela ; s'il est arrêté, démarrez-le ensuite.",
+    725: "Ne terminez que lorsque Récupération : État le dit. Ensuite le nœud se reconnecte à ses pairs sur la chaîne BLAKE2b, et le côté SHA256d n'est plus surveillé.",
+    726: 'Terminer bien que non prêt',
+    727: "Terminer bien que le dernier Récupération : État n'ait pas trouvé toutes les étapes faites, ou date de plus de six heures. Le portefeuille SHA256d doit quand même être vide.",
+    728: 'Conserver les copies de la base de données',
+    729: "Laisser en place la sauvegarde d'avant la récupération, les instantanés et la base de données SHA256d archivée au lieu de les supprimer. hsm_secret, emergency.recover et les listes enregistrées sont conservés dans tous les cas.",
+    730: 'Rien à terminer',
+    731: 'Le mode de récupération est désactivé.',
+    732: "Refusé : l'instance BLAKE2b n'a pas été démarrée, il n'y a donc rien à mettre en place. Lancez d'abord Récupération : Fermer tous les canaux.",
+    733: 'Refusé : Core Lightning est arrêté et il n\'y a aucun Récupération : État des six dernières heures. Démarrez Core Lightning et relancez Récupération : Terminer ; ou activez "Terminer bien que non prêt".',
+    734: 'Refusé : pas prêt à terminer : ${reasons}',
+    735: 'Fin de la récupération en cours',
+    736: "Toutes les vérifications ont réussi. Core Lightning redémarre maintenant : il passe sur la chaîne BLAKE2b avant de démarrer à nouveau, et vous n'avez rien d'autre à faire. Lancez Récupération : État dans quelques minutes ; il indique \"Recovery is finished\" une fois le passage effectué, et donne la raison s'il n'a pas pu se faire.",
+    737: 'État vérifié',
+    738: "Refusé : Core Lightning est encore en cours d'arrêt. Rien n'a été modifié ; relancez Récupération : Terminer dans une minute.",
+    739: 'Récupération terminée',
+    740: 'Le nœud tourne maintenant sur la chaîne BLAKE2b seule, en suivant le service bitcoind. Démarrez Core Lightning : il démarre en ligne, avec un magasin de gossip vide. Les données SHA256d sont archivées sous ${archive}.',
+    741: 'Archivé',
+    742: 'Copies de la base de données supprimées',
+    743: 'Dernier Récupération : État',
   },
 } satisfies Record<string, LangDict>
