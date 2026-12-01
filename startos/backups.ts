@@ -1,6 +1,6 @@
 import { copyFile } from 'fs/promises'
 import { rescanBlockchain } from './actions/rescanBlockchain'
-import { lightningNetwork, networks } from './fileModels/config'
+import { networks } from './fileModels/config'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -29,11 +29,14 @@ export const { createBackup, restoreInit } = sdk.setupBackups(
         // Snapshot the restored copy first: it is the last file that can
         // rebuild recovery stubs for the pre-backup channels (lightning-cli
         // emergencyrecover / recoverchannel), and this copy is never touched.
-        const scb = `/media/startos/volumes/main/${await lightningNetwork()}/emergency.recover`
-        await copyFile(
-          scb,
-          `${scb}.restored-${new Date().toISOString().slice(0, 10)}`,
-        ).catch(() => {})
+        // Every network's copy, not only the one in use: a node restored on
+        // regtest and later switched back to mainnet would otherwise have its
+        // mainnet file rewritten before anything kept it.
+        const stamp = new Date().toISOString().slice(0, 10)
+        for (const network of networks) {
+          const scb = `/media/startos/volumes/main/${network}/emergency.recover`
+          await copyFile(scb, `${scb}.restored-${stamp}`).catch(() => {})
+        }
 
         await storeJson.merge(effects, { restore: true })
 
