@@ -1,6 +1,7 @@
 import { IMPOSSIBLE, T, VersionInfo } from '@start9labs/start-sdk'
 import { readFile, writeFile } from 'fs/promises'
 import { removeDroppedPlugins } from '../fileModels/config'
+import { markRecoveryCheck } from '../recovery/detect'
 import { commandoEnv } from '../utils'
 
 //CLBOSS and the watchtower client are no longer shipped, so a config that loaded either
@@ -58,11 +59,21 @@ The watchtower and CLBOSS stay removed, since neither can follow BLAKE2b yet.
     other: {
       //Arriving from the unflavored build, or from the header-only flavor. Both are Core Lightning
       //v26.06.7; lightningd upgrades the wallet database on its first start.
+      //
+      //The fork has not opened this database yet, and once it has, the SHA256d build cannot.
+      //So each of these edges also takes a safety copy and marks the node for the check main
+      //runs before its first start (recovery/detect.ts).
       ['^26 && <26.6.8:3']: {
-        up: removePluginsAndOldInvoiceRune,
+        up: async (arg) => {
+          await removePluginsAndOldInvoiceRune(arg)
+          await markRecoveryCheck(arg)
+        },
       },
       ['^26 && >=26.6.8:3 && <26.6.11:0']: {
-        up: removePlugins,
+        up: async (arg) => {
+          await removePlugins(arg)
+          await markRecoveryCheck(arg)
+        },
       },
       //A bare version key is a caret range that also contains this version, so update edges from
       //blake versions come from up above, not from keys here.

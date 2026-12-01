@@ -18,6 +18,7 @@ import { clnConfig, normalizeNetwork } from './fileModels/config'
 import { storeJson } from './fileModels/store.json'
 import { vpnConfFile } from './fileModels/vpn.conf'
 import { i18n } from './i18n'
+import { settleRecoveryCheck } from './recovery/detect'
 import { sdk } from './sdk'
 import {
   bitcoinDataDir,
@@ -56,6 +57,26 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // One network, spelled one way, before anything reads it.
   await normalizeNetwork(effects)
 
+  // A node that arrived from the stock package: nothing below may open its
+  // database until it is known which chain it followed, and, if it stopped
+  // before the split, until the user has chosen. The watch restarts main once
+  // that is settled; until then only this check runs.
+  await storeJson.read((s) => s.recoveryCheck ?? null).const(effects)
+  const held = await settleRecoveryCheck(effects)
+  if (held) {
+    console.info(held)
+    return sdk.Daemons.of(effects).addHealthCheck('recovery-check', {
+      ready: {
+        display: i18n('Recovery check'),
+        fn: async () => ({
+          result: 'loading',
+          message: (await settleRecoveryCheck(effects)) ?? i18n('Starting'),
+        }),
+      },
+      requires: [],
+    })
+  }
+
   // watch cln config for changes
   const conf = await clnConfig.read().const(effects)
   const network = conf?.raw?.network ?? 'bitcoin'
@@ -72,6 +93,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const store = await storeJson.read().once()
   if (!store) {
     throw new Error('no store.json')
+  }
+  // The primary instance cannot run a recovery yet: starting the fork on this
+  // database would upgrade it and end the recovery before it began.
+  if (store.recovery) {
+    throw new Error(
+      'Not starting: this node is in recovery, and this build cannot run one yet.',
+    )
   }
 
   const lightningdArgs: string[] = ['--database-upgrade=true']

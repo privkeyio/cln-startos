@@ -11,6 +11,11 @@ const shape = z.looseObject({
   // the node's database, both Bitcoin services are required, and the Recovery
   // actions are offered. Cleared by Recovery: Finish.
   recovery: z.boolean().catch(false),
+  // Set by the update from the stock package, whose database the fork has not
+  // opened yet. `pending`: main has still to look at which chain the database
+  // followed. `ask`: it stopped before the split, and the node stays stopped
+  // until the user starts a recovery or skips it. Absent on every other node.
+  recoveryCheck: z.enum(['pending', 'ask']).optional().catch(undefined),
   // Regtest only: the height at which the test chain activates BLAKE2b. The
   // SHA256d build refuses `dev-blake2b-activation-height` in the config file,
   // so during a recovery on regtest the height is kept here instead.

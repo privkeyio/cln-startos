@@ -12,6 +12,7 @@ import { displaySeed } from './displaySeed'
 import { clearnetVpn } from './clearnetVpn'
 import { payInvoice } from './payInvoice'
 import { receivePayment } from './receivePayment'
+import { recoverySkip, recoveryStart } from './recovery/choose'
 
 export const actions = sdk.Actions.of()
   .addAction(config)
@@ -27,5 +28,7 @@ export const actions = sdk.Actions.of()
   .addAction(clearnetVpn)
   .addAction(payInvoice)
   .addAction(receivePayment)
+  .addAction(recoveryStart)
+  .addAction(recoverySkip)
 
 // @TODO generate-lnlink

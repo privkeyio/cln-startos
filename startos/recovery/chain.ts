@@ -84,7 +84,7 @@ export type ChainComparison = {
  * Rows written by older Core Lightning versions hold the hash in internal
  * byte order, the reverse of what bitcoind shows: the same block either way.
  */
-const sameBlock = (database: string, backend: string) =>
+export const sameBlock = (database: string, backend: string) =>
   database === backend ||
   Buffer.from(database, 'hex').reverse().toString('hex') === backend
 

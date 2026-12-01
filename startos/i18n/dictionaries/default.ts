@@ -372,6 +372,28 @@ const dict = {
   'Restrictions must be a JSON array of arrays of strings, with at least one string in each, such as [["method=getinfo"]].': 351,
   'Created a read-only rune.': 352,
   'Created a rune limited to the restrictions you entered.': 353,
+
+  // Recovery: the check on arrival from the stock package
+  Recovery: 354,
+  'Recovery check': 355,
+  Starting: 356,
+  'There is no recovery choice to make on this node.': 357,
+  'Recovery: Start': 358,
+  'Claim the coins and channel balances this node has on the SHA256d chain before it moves to BLAKE2b. Core Lightning then runs on SHA256d until Recovery: Finish, and needs the Bitcoin Knots (pre-RDTS) service as well.': 359,
+  'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Services that depend on Core Lightning are cut off for that time.': 360,
+  'Recovery started. Install and sync Bitcoin Knots (pre-RDTS), start Core Lightning, then run Recovery: Status.': 361,
+  'Recovery: Skip': 362,
+  'Go straight to BLAKE2b and leave whatever this node has on the SHA256d chain where it is.': 363,
+  'This cannot be undone. At its next start Core Lightning upgrades the database, and the Recovery actions can never run on this node again. Its coins and channels on the SHA256d chain can then only be reached with other tools.': 364,
+  'Recovery skipped. Core Lightning starts on BLAKE2b at its next start.': 365,
+  'The BLAKE2b test activation height is not set, so the split height is unknown.': 366,
+  "Core Lightning's database could not be read.": 367,
+  "Core Lightning's database could not be read: ${error}": 368,
+  'The Bitcoin service is still syncing: block ${blocks} of ${headers}.': 369,
+  'The Bitcoin service is not answering: ${error}': 370,
+  'The Bitcoin service is not on the BLAKE2b chain. Core Lightning needs one that is.': 371,
+  'Not started. This node stopped before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.': 372,
+  'Not started yet. ${reason}': 373,
 } as const
 
 /**
