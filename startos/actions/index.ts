@@ -15,6 +15,7 @@ import { decodeInvoiceAction } from './decodeInvoice'
 import { payInvoice } from './payInvoice'
 import { receivePayment } from './receivePayment'
 import { recoverySkip, recoveryStart } from './recovery/choose'
+import { recoveryStatus } from './recovery/status'
 
 export const actions = sdk.Actions.of()
   .addAction(config)
@@ -34,5 +35,6 @@ export const actions = sdk.Actions.of()
   .addAction(receivePayment)
   .addAction(recoveryStart)
   .addAction(recoverySkip)
+  .addAction(recoveryStatus)
 
 // @TODO generate-lnlink
