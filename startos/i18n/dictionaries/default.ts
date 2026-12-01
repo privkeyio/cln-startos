@@ -429,6 +429,8 @@ const dict = {
   // Recovery: the check on arrival from the stock package
 
   // Recovery: the check on arrival from the stock package
+
+  // Recovery: the check on arrival from the stock package
   Recovery: 402,
   'Recovery check': 403,
   Starting: 404,
@@ -672,6 +674,40 @@ const dict = {
   'Channels closing': 630,
   '${closed} of ${total} channel(s) closing: ${unilateral} unilaterally, ${failed} failed. Feerange offered: ${range}.': 631,
   'Run this action again in a few minutes: with nothing left to close it saves any close transaction this run missed and starts the BLAKE2b instance.': 632,
+
+  // Recovery: Replay Closes
+  'Already in a block on the BLAKE2b chain.': 633,
+  'Already in the mempool of the BLAKE2b service; waiting for a block.': 634,
+  'Broadcast (${fee}). Waiting for a block.': 635,
+  'Dry run: would be accepted (${fee}).': 636,
+  'Not yet: its relative locktime (CSV delay) has not passed. Wait ${blocks} block(s) and run this action again.': 637,
+  'Not yet: it spends a transaction above that is not on the BLAKE2b chain yet. Run this action again afterwards.': 638,
+  'Not yet: its locktime is height ${height}. Run this action again once the chain has reached it.': 639,
+  'REFUSED BY THE BACKEND: its fee is below the relay floor of 1 sat per vbyte (${detail}). It cannot be replayed as it is.': 640,
+  'Cannot be replayed: its inputs are spent by another transaction on the BLAKE2b chain, or unknown to it (${detail}).': 641,
+  'Rejected by the backend: ${detail}.': 642,
+  'Recovery: Replay Closes': 643,
+  'Rebroadcasts on the BLAKE2b chain the channel closes that happened on the SHA256d chain after the split, from the lists saved under recovery/. Only a transaction whose every input is a channel funding output is replayed; the sweeps of the close outputs are left to the BLAKE2b instance, which makes its own, signed for that chain only. The BLAKE2b instance must be running, so that it is watching when a close lands.': 644,
+  'A replayed close pays the channel peer on the BLAKE2b chain too, exactly as it did on SHA256d. Start with a dry run.': 645,
+  'Dry Run': 646,
+  'Only test each transaction against the backend and report. Turn off to broadcast.': 647,
+  'Include Sweeps': 648,
+  'Also replay the transactions that spend the outputs of the closes (sweeps, HTLC transactions). Normally the BLAKE2b instance makes its own; use this only if it cannot, and never after a withdrawal made outside this package that spends only close outputs: that cannot be told from a sweep, and replaying it would pay its SHA256d destination on BLAKE2b.': 649,
+  'Refused: the BLAKE2b instance has not been started. Run Recovery: Close All Channels first.': 650,
+  'Refused: the BLAKE2b instance is not answering, so it would not be watching when a replayed close lands. Wait for the "BLAKE2b Instance" health check, or do a dry run.': 651,
+  'No split height is known for regtest. Set the BLAKE2b Test Activation Height in General Settings to use the Recovery actions.': 652,
+  Result: 653,
+  Spends: 654,
+  'Height on the SHA256d chain': 655,
+  '${total} channel transaction(s) to replay from ${sources}: ${done} on the BLAKE2b chain or broadcast, ${acceptable} would be accepted, ${waiting} must wait, ${failed} cannot be replayed. ${shared} below the split are on both chains already.': 656,
+  'Nothing was broadcast. Run again with Dry Run off to broadcast.': 657,
+  'Some transactions must wait. Run this action again later, until none is left waiting.': 658,
+  'Wait until every transaction above is in a block, then run Recovery: Status.': 659,
+  'Replay: dry run': 660,
+  Replay: 661,
+  'SKIPPED: ${count} transaction(s) from after the split were not replayed: wallet withdrawals, and sweeps unless "Include Sweeps" is on.': 662,
+  'Channel transactions': 663,
+  Skipped: 664,
 } as const
 
 /**

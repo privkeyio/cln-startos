@@ -392,6 +392,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
@@ -635,6 +637,40 @@ export default {
     630: 'Canales en cierre',
     631: '${closed} de ${total} canal(es) en cierre: ${unilateral} unilateralmente, ${failed} fallido(s). Rango de comisiones ofrecido: ${range}.',
     632: 'Vuelva a ejecutar esta acción dentro de unos minutos: sin nada que cerrar, guarda las transacciones de cierre que esta ejecución no guardó e inicia la instancia BLAKE2b.',
+
+    // Recovery: Replay Closes
+    633: 'Ya está en un bloque de la cadena BLAKE2b.',
+    634: 'Ya está en la mempool del servicio BLAKE2b; esperando un bloque.',
+    635: 'Difundida (${fee}). Esperando un bloque.',
+    636: 'Simulación: sería aceptada (${fee}).',
+    637: 'Todavía no: su locktime relativo (retardo CSV) no ha transcurrido. Espere ${blocks} bloque(s) y ejecute esta acción de nuevo.',
+    638: 'Todavía no: gasta una transacción de arriba que aún no está en la cadena BLAKE2b. Vuelva a ejecutar esta acción después.',
+    639: 'Todavía no: su locktime es la altura ${height}. Ejecute esta acción de nuevo cuando la cadena la haya alcanzado.',
+    640: 'RECHAZADA POR EL BACKEND: su comisión está por debajo del mínimo de retransmisión de 1 sat por vbyte (${detail}). No se puede repetir tal como está.',
+    641: 'No se puede reproducir: sus entradas las gasta otra transacción en la cadena BLAKE2b, o esta no las conoce (${detail}).',
+    642: 'Rechazado por el backend: ${detail}.',
+    643: 'Recuperación: Reproducir cierres',
+    644: 'Vuelve a emitir en la cadena BLAKE2b los cierres de canal que ocurrieron en la cadena SHA256d tras la separación, a partir de las listas guardadas en recovery/. Solo se reproduce una transacción cuyas entradas sean todas salidas de financiación de canal; los barridos de las salidas de los cierres se dejan a la instancia BLAKE2b, que hace los suyos, firmados solo para esa cadena. La instancia BLAKE2b debe estar en marcha, para que esté vigilando cuando llegue un cierre.',
+    645: 'Un cierre reproducido paga al par del canal también en la cadena BLAKE2b, exactamente como lo hizo en SHA256d. Empiece con una ejecución de prueba.',
+    646: 'Simulación',
+    647: 'Solo probar cada transacción contra el backend e informar. Desactive para difundir.',
+    648: 'Incluir barridos',
+    649: 'Reproducir también las transacciones que gastan las salidas de los cierres (barridos, transacciones HTLC). Normalmente la instancia BLAKE2b hace las suyas; úselo solo si no puede, y nunca tras una retirada hecha fuera de este paquete que gaste solo salidas de cierre: no se distingue de un barrido, y reproducirla pagaría su destino SHA256d en BLAKE2b.',
+    650: 'Rechazado: la instancia BLAKE2b no se ha iniciado. Ejecute antes Recuperación: Cerrar todos los canales.',
+    651: 'Rechazado: la instancia BLAKE2b no responde, así que no estaría vigilando cuando llegue un cierre reproducido. Espere a la comprobación de salud «Instancia BLAKE2b», o haga una ejecución de prueba.',
+    652: 'No se conoce ninguna altura de división para regtest. Establezca la Altura de activación de prueba de BLAKE2b en Configuración general para usar las acciones de Recuperación.',
+    653: 'Resultado',
+    654: 'Gastos',
+    655: 'Altura en la cadena SHA256d',
+    656: '${total} transacción(es) de canal por reproducir de ${sources}: ${done} en la cadena BLAKE2b o emitidas, ${acceptable} serían aceptadas, ${waiting} deben esperar, ${failed} no se pueden reproducir. ${shared} por debajo de la separación ya están en ambas cadenas.',
+    657: 'No se difundió nada. Ejecute de nuevo con Simulación desactivada para difundir.',
+    658: 'Algunas transacciones deben esperar. Ejecute esta acción de nuevo más tarde, hasta que no quede ninguna en espera.',
+    659: 'Espere a que todas las transacciones de arriba estén en un bloque y luego ejecute Recuperación: Estado.',
+    660: 'Reproducción: simulación',
+    661: 'Reproducción',
+    662: 'OMITIDAS: ${count} transacción(es) posteriores a la separación no se reprodujeron: retiradas del monedero, y barridos salvo que «Incluir barridos» esté activado.',
+    663: 'Transacciones de canal',
+    664: 'Omitido',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1027,6 +1063,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
@@ -1270,6 +1308,40 @@ export default {
     630: 'Kanäle werden geschlossen',
     631: '${closed} von ${total} Kanal/Kanälen werden geschlossen: ${unilateral} einseitig, ${failed} fehlgeschlagen. Angebotener Gebührenbereich: ${range}.',
     632: 'Führen Sie diese Aktion in ein paar Minuten erneut aus: ohne etwas zu schließen sichert sie jede Schließungstransaktion, die dieser Lauf verpasst hat, und startet die BLAKE2b-Instanz.',
+
+    // Recovery: Replay Closes
+    633: 'Bereits in einem Block der BLAKE2b-Kette.',
+    634: 'Bereits im Mempool des BLAKE2b-Dienstes; wartet auf einen Block.',
+    635: 'Gesendet (${fee}). Wartet auf einen Block.',
+    636: 'Probelauf: würde akzeptiert (${fee}).',
+    637: 'Noch nicht: Ihre relative Locktime (CSV-Verzögerung) ist noch nicht abgelaufen. Warten Sie ${blocks} Block/Blöcke und führen Sie diese Aktion erneut aus.',
+    638: 'Noch nicht: sie gibt eine Transaktion von oben aus, die noch nicht auf der BLAKE2b-Kette ist. Führen Sie diese Aktion danach erneut aus.',
+    639: 'Noch nicht: Ihre Locktime ist die Höhe ${height}. Führen Sie diese Aktion erneut aus, sobald die Chain sie erreicht hat.',
+    640: 'VOM BACKEND ABGELEHNT: Ihre Gebühr liegt unter der Weiterleitungsuntergrenze von 1 sat pro vbyte (${detail}). Sie kann in dieser Form nicht wiederholt werden.',
+    641: 'Kann nicht wiederholt werden: ihre Eingaben sind auf der BLAKE2b-Kette von einer anderen Transaktion ausgegeben oder ihr unbekannt (${detail}).',
+    642: 'Vom Backend abgelehnt: ${detail}.',
+    643: 'Wiederherstellung: Schließungen wiederholen',
+    644: 'Sendet auf der BLAKE2b-Kette die Kanalschließungen erneut, die nach der Trennung auf der SHA256d-Kette stattfanden, aus den unter recovery/ gespeicherten Listen. Nur eine Transaktion, deren Eingaben alle Funding-Ausgaben von Kanälen sind, wird wiederholt; das Einsammeln der Schließungsausgaben bleibt der BLAKE2b-Instanz überlassen, die ihre eigenen Transaktionen macht, nur für diese Kette signiert. Die BLAKE2b-Instanz muss laufen, damit sie zusieht, wenn eine Schließung landet.',
+    645: 'Eine wiederholte Schließung bezahlt den Kanal-Peer auch auf der BLAKE2b-Kette, genau wie auf SHA256d. Beginnen Sie mit einem Probelauf.',
+    646: 'Probelauf',
+    647: 'Jede Transaktion nur gegen das Backend testen und das Ergebnis melden. Zum Senden ausschalten.',
+    648: 'Einsammeltransaktionen einschließen',
+    649: 'Auch die Transaktionen wiederholen, die die Ausgaben der Schließungen ausgeben (Einsammeln, HTLC-Transaktionen). Normalerweise macht die BLAKE2b-Instanz ihre eigenen; nur verwenden, wenn sie das nicht kann, und nie nach einer außerhalb dieses Pakets gemachten Auszahlung, die nur Schließungsausgaben ausgibt: sie ist von einer Einsammeltransaktion nicht zu unterscheiden, und ihre Wiederholung würde ihr SHA256d-Ziel auf BLAKE2b bezahlen.',
+    650: 'Abgelehnt: die BLAKE2b-Instanz wurde nicht gestartet. Führen Sie zuerst Wiederherstellung: Alle Kanäle schließen aus.',
+    651: 'Abgelehnt: die BLAKE2b-Instanz antwortet nicht, sie würde also nicht zusehen, wenn eine wiederholte Schließung landet. Warten Sie auf die Gesundheitsprüfung „BLAKE2b-Instanz“, oder machen Sie einen Probelauf.',
+    652: 'Für regtest ist keine Aufspaltungshöhe bekannt. Legen Sie die BLAKE2b-Testaktivierungshöhe in Allgemeine Einstellungen fest, um die Aktionen der Wiederherstellung zu verwenden.',
+    653: 'Ergebnis',
+    654: 'Ausgaben',
+    655: 'Höhe auf der SHA256d-Kette',
+    656: '${total} Kanaltransaktion(en) aus ${sources} zu wiederholen: ${done} auf der BLAKE2b-Kette oder gesendet, ${acceptable} würden angenommen, ${waiting} müssen warten, ${failed} können nicht wiederholt werden. ${shared} unterhalb der Trennung sind bereits auf beiden Ketten.',
+    657: 'Es wurde nichts gesendet. Führen Sie die Aktion erneut mit deaktiviertem Probelauf aus, um zu senden.',
+    658: 'Einige Transaktionen müssen warten. Führen Sie diese Aktion später erneut aus, bis keine mehr wartet.',
+    659: 'Warten Sie, bis jede Transaktion oben in einem Block ist, und führen Sie dann Wiederherstellung: Status aus.',
+    660: 'Wiederholung: Probelauf',
+    661: 'Wiederholung',
+    662: 'ÜBERSPRUNGEN: ${count} Transaktion(en) von nach der Trennung wurden nicht wiederholt: Wallet-Auszahlungen, und Einsammeltransaktionen, sofern „Einsammeltransaktionen einschließen“ nicht eingeschaltet ist.',
+    663: 'Kanaltransaktionen',
+    664: 'Übersprungen',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1662,6 +1734,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
@@ -1905,6 +1979,40 @@ export default {
     630: 'Zamykane kanały',
     631: 'Zamykane kanały: ${closed} z ${total}; jednostronnie: ${unilateral}, niepowodzenia: ${failed}. Zaoferowany zakres opłat: ${range}.',
     632: 'Uruchom tę akcję ponownie za kilka minut: gdy nie ma już nic do zamknięcia, zapisze transakcje zamknięcia pominięte w tym uruchomieniu i uruchomi instancję BLAKE2b.',
+
+    // Recovery: Replay Closes
+    633: 'Już w bloku na łańcuchu BLAKE2b.',
+    634: 'Już w mempoolu usługi BLAKE2b; czeka na blok.',
+    635: 'Rozgłoszono (${fee}). Oczekiwanie na blok.',
+    636: 'Przebieg próbny: zostałaby zaakceptowana (${fee}).',
+    637: 'Jeszcze nie: jej względny locktime (opóźnienie CSV) jeszcze nie upłynął. Należy odczekać następującą liczbę bloków: ${blocks}, a potem uruchomić tę akcję ponownie.',
+    638: 'Jeszcze nie: wydaje transakcję powyżej, której nie ma jeszcze na łańcuchu BLAKE2b. Uruchom tę akcję ponownie później.',
+    639: 'Jeszcze nie: jej locktime to wysokość ${height}. Należy uruchomić tę akcję ponownie, gdy łańcuch ją osiągnie.',
+    640: 'ODRZUCONA PRZEZ BACKEND: jej opłata jest niższa od minimalnego progu przekazywania wynoszącego 1 sat za vbyte (${detail}). W obecnej postaci nie można jej powtórzyć.',
+    641: 'Nie można odtworzyć: jej wejścia są wydane przez inną transakcję na łańcuchu BLAKE2b albo są mu nieznane (${detail}).',
+    642: 'Odrzucone przez backend: ${detail}.',
+    643: 'Odzyskiwanie: Odtwórz zamknięcia',
+    644: 'Rozgłasza ponownie na łańcuchu BLAKE2b zamknięcia kanałów, które po rozdzieleniu nastąpiły na łańcuchu SHA256d, z list zapisanych w recovery/. Odtwarzana jest tylko transakcja, której każde wejście jest wyjściem finansującym kanał; zbieranie wyjść zamknięć zostawia się instancji BLAKE2b, która robi własne, podpisane tylko dla tego łańcucha. Instancja BLAKE2b musi działać, aby obserwować, gdy zamknięcie trafi na łańcuch.',
+    645: 'Odtworzone zamknięcie płaci peerowi kanału także na łańcuchu BLAKE2b, dokładnie tak jak na SHA256d. Zacznij od próbnego uruchomienia.',
+    646: 'Przebieg próbny',
+    647: 'Tylko testuje każdą transakcję względem backendu i zgłasza wynik. Aby rozgłosić, należy wyłączyć.',
+    648: 'Uwzględnij zbieranie wyjść',
+    649: 'Odtwórz także transakcje wydające wyjścia zamknięć (zbieranie, transakcje HTLC). Zwykle instancja BLAKE2b robi własne; użyj tylko wtedy, gdy nie może, i nigdy po wypłacie wykonanej poza tym pakietem, która wydaje wyłącznie wyjścia zamknięć: nie da się jej odróżnić od zbierania, a jej odtworzenie zapłaciłoby na BLAKE2b na jej adres docelowy z SHA256d.',
+    650: 'Odrzucono: instancja BLAKE2b nie została uruchomiona. Najpierw uruchom Odzyskiwanie: Zamknij wszystkie kanały.',
+    651: 'Odrzucono: instancja BLAKE2b nie odpowiada, więc nie obserwowałaby, gdy odtworzone zamknięcie trafi na łańcuch. Poczekaj na kontrolę stanu „Instancja BLAKE2b” albo wykonaj próbne uruchomienie.',
+    652: 'Dla regtest nie jest znana wysokość podziału. Aby korzystać z akcji Odzyskiwanie, należy ustawić Testową wysokość aktywacji BLAKE2b w sekcji Ustawienia ogólne.',
+    653: 'Wynik',
+    654: 'Wydania',
+    655: 'Wysokość na łańcuchu SHA256d',
+    656: '${total} transakcji kanałowych do odtworzenia z ${sources}: ${done} na łańcuchu BLAKE2b lub rozgłoszonych, ${acceptable} zostałoby przyjętych, ${waiting} musi czekać, ${failed} nie da się odtworzyć. ${shared} sprzed rozdzielenia jest już na obu łańcuchach.',
+    657: 'Niczego nie rozgłoszono. Aby rozgłosić, należy uruchomić ponownie z wyłączoną opcją Przebieg próbny.',
+    658: 'Niektóre transakcje muszą poczekać. Tę akcję należy uruchomić ponownie później, aż żadna nie będzie oczekiwać.',
+    659: 'Poczekaj, aż każda transakcja powyżej znajdzie się w bloku, a potem uruchom Odzyskiwanie: Status.',
+    660: 'Odtwarzanie: przebieg próbny',
+    661: 'Odtwarzanie',
+    662: 'POMINIĘTO: ${count} transakcji sprzed rozdzielenia nie odtworzono: wypłaty z portfela oraz zbieranie wyjść, o ile nie włączono „Uwzględnij zbieranie wyjść”.',
+    663: 'Transakcje kanałów',
+    664: 'Pominięto',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2297,6 +2405,8 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
@@ -2540,5 +2650,39 @@ export default {
     630: 'Canaux en cours de fermeture',
     631: '${closed} canal/canaux sur ${total} en cours de fermeture : ${unilateral} unilatéralement, ${failed} en échec. Plage de frais proposée : ${range}.',
     632: "Relancez cette action dans quelques minutes : sans rien à fermer, elle enregistre les transactions de fermeture manquées par cette exécution et démarre l'instance BLAKE2b.",
+
+    // Recovery: Replay Closes
+    633: 'Déjà dans un bloc de la chaîne BLAKE2b.',
+    634: "Déjà dans le mempool du service BLAKE2b ; en attente d'un bloc.",
+    635: "Diffusée (${fee}). En attente d'un bloc.",
+    636: 'Simulation : serait acceptée (${fee}).',
+    637: "Pas encore : son locktime relatif (délai CSV) n'est pas écoulé. Attendez ${blocks} bloc(s) et exécutez de nouveau cette action.",
+    638: "Pas encore : elle dépense une transaction ci-dessus qui n'est pas encore sur la chaîne BLAKE2b. Relancez cette action ensuite.",
+    639: "Pas encore : son locktime est la hauteur ${height}. Exécutez de nouveau cette action une fois que la chaîne l'aura atteinte.",
+    640: 'REFUSÉE PAR LE BACKEND : ses frais sont inférieurs au plancher de relais de 1 sat par vbyte (${detail}). Elle ne peut pas être rejouée telle quelle.',
+    641: 'Impossible à rejouer : ses entrées sont dépensées par une autre transaction sur la chaîne BLAKE2b, ou lui sont inconnues (${detail}).',
+    642: 'Rejeté par le backend : ${detail}.',
+    643: 'Récupération : Rejouer les fermetures',
+    644: "Rediffuse sur la chaîne BLAKE2b les fermetures de canal survenues sur la chaîne SHA256d après la séparation, à partir des listes enregistrées sous recovery/. Seule une transaction dont chaque entrée est une sortie de financement de canal est rejouée ; les balayages des sorties des fermetures sont laissés à l'instance BLAKE2b, qui fait les siens, signés pour cette chaîne seulement. L'instance BLAKE2b doit tourner, afin de surveiller quand une fermeture arrive.",
+    645: 'Une fermeture rejouée paie le pair du canal aussi sur la chaîne BLAKE2b, exactement comme sur SHA256d. Commencez par un essai à blanc.',
+    646: 'Simulation',
+    647: 'Tester seulement chaque transaction auprès du backend et en rendre compte. Désactivez pour diffuser.',
+    648: 'Inclure les balayages',
+    649: "Rejouer aussi les transactions qui dépensent les sorties des fermetures (balayages, transactions HTLC). Normalement l'instance BLAKE2b fait les siennes ; n'utilisez ceci que si elle ne le peut pas, et jamais après un retrait fait hors de ce paquet qui ne dépense que des sorties de fermeture : il ne se distingue pas d'un balayage, et le rejouer paierait sa destination SHA256d sur BLAKE2b.",
+    650: "Refusé : l'instance BLAKE2b n'a pas été démarrée. Lancez d'abord Récupération : Fermer tous les canaux.",
+    651: "Refusé : l'instance BLAKE2b ne répond pas, elle ne surveillerait donc pas quand une fermeture rejouée arrive. Attendez le contrôle de santé « Instance BLAKE2b », ou faites un essai à blanc.",
+    652: "Aucune hauteur de scission n'est connue pour regtest. Définissez la Hauteur d'activation de test BLAKE2b dans Paramètres généraux pour utiliser les actions de Récupération.",
+    653: 'Résultat',
+    654: 'Dépenses',
+    655: 'Hauteur sur la chaîne SHA256d',
+    656: '${total} transaction(s) de canal à rejouer depuis ${sources} : ${done} sur la chaîne BLAKE2b ou diffusées, ${acceptable} seraient acceptées, ${waiting} doivent attendre, ${failed} ne peuvent pas être rejouées. ${shared} sous la séparation sont déjà sur les deux chaînes.',
+    657: "Rien n'a été diffusé. Exécutez de nouveau avec Simulation désactivée pour diffuser.",
+    658: "Certaines transactions doivent attendre. Relancez cette action plus tard, jusqu'à ce qu'aucune ne reste en attente.",
+    659: 'Attendez que chaque transaction ci-dessus soit dans un bloc, puis lancez Récupération : État.',
+    660: 'Rejeu : essai à blanc',
+    661: 'Rejeu',
+    662: "IGNORÉES : ${count} transaction(s) postérieures à la séparation n'ont pas été rejouées : retraits du portefeuille, et balayages sauf si « Inclure les balayages » est activé.",
+    663: 'Transactions de canal',
+    664: 'Ignoré',
   },
 } satisfies Record<string, LangDict>
