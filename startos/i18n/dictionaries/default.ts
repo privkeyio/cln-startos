@@ -555,6 +555,28 @@ const dict = {
   'On: the file shows transaction ids, addresses, short channel ids and amounts, which is usually what it takes to find the cause. Off: they are replaced by placeholders, and the crash log lines are left out.': 528,
   'Download the file and send it to the person helping you with the recovery. It includes transaction ids, addresses and amounts.': 529,
   'Download the file and send it to the person helping you with the recovery. Transaction ids, addresses, short channel ids and amounts are replaced by placeholders.': 530,
+
+  // Recovery: Snapshot and Offline Mode
+  'Recovery: Offline Mode': 531,
+  'Starts Core Lightning with --offline: it connects to no peer and accepts no connection, so channels cannot change while you work on a recovery. It still follows the Bitcoin backend and still broadcasts on-chain transactions.': 532,
+  'Core Lightning restarts. While offline it cannot pay, be paid, or close a channel cooperatively.': 533,
+  Offline: 534,
+  'Keep Core Lightning disconnected from all peers.': 535,
+  'Offline mode is on. If Core Lightning is running it restarts now without peer connections.': 536,
+  'Offline mode is off. If Core Lightning is running it restarts now and reconnects to its peers.': 537,
+  'Recovery: Snapshot': 538,
+  "Writes a timestamped directory under recovery/ on this service's volume with copies of hsm_secret, emergency.recover, the config, a consistent copy of the database, and the lists of transactions, channels and funds. Also refreshes recovery/final, which the BLAKE2b build replays closes from. Take one before closing channels, and a last one after every close has fully resolved.": 539,
+  "The snapshot contains the node's secret key. It stays on this volume and is included in backups of this service. The database copy is as large as the database.": 540,
+  'Snapshot written': 541,
+  'Snapshot written to ${dir} on the main volume, and recovery/final refreshed.': 542,
+  'Snapshot written to ${dir} on the main volume. Core Lightning is not running, so the lists of transactions, channels and funds are missing and recovery/final was not refreshed: start it and take another snapshot.': 543,
+  Directory: 544,
+  Files: 545,
+  Missing: 546,
+  'Transactions saved': 547,
+
+  // Recovery: refusals
+  'The recovery of this node is finished.': 548,
 } as const
 
 /**
