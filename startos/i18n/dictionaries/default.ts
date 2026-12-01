@@ -665,6 +665,33 @@ const dict = {
   'To repair anyway, turn on "Repair Although Replays Are Pending".': 626,
   'Wallet repaired': 627,
   '${checked} output(s) checked against the BLAKE2b chain, ${changed} changed. Spendable balance on BLAKE2b: ${balance} sat (was ${was} sat).': 628,
+
+  // Recovery: Withdraw
+  'Recovery: Withdraw to SHA256d Wallet': 629,
+  'Sends the on-chain balance on the SHA256d chain to one address, and saves the raw transaction in recovery/final. Only coins that are spent or unknown on the BLAKE2b chain are sent: a coin still unspent there would be moved on both chains by the one transaction, so it waits for Recovery: Split Coins.': 630,
+  'Use an address of a wallet whose keys you hold, never an exchange or custodial deposit address. The transaction is signed the old way, so if the BLAKE2b check were ever wrong it could be copied to that chain by anybody.': 631,
+  'Destination Address': 632,
+  'An address of a wallet whose keys you hold. The coins arrive there on this chain, and on the other chain too if the transaction is replayed.': 633,
+  'I hold the keys of this address': 634,
+  'Required. The transaction will be replayable on the other chain, so the address must be self-custodied.': 635,
+  'Withdraw With Unresolved Channels': 636,
+  'Withdraw although a channel is still open or its close is not fully resolved. Funds still in channels are not included, and 25,000 sat may be held back.': 637,
+  'Refused: confirm that you hold the keys of the destination address. The transaction can be replayed on the other chain.': 638,
+  'Refused: ${count} channel(s) are open or not fully resolved (${states}). Wait, or turn on "Withdraw With Unresolved Channels".': 639,
+  'Refused: the BLAKE2b instance has not been started, so it cannot be checked which coins still exist on the BLAKE2b chain. Run Recovery: Close All Channels first.': 640,
+  'Refused: the BLAKE2b side is not settled yet: ${reasons} Until every close is on the BLAKE2b chain and resolved there, a coin that looks SHA256d-only can still appear there and make this withdrawal copyable. Run Recovery: Status for the next step.': 641,
+  'Refused: ${reasons} Until it is at the tip of the BLAKE2b chain, it cannot say which coins still exist there. Nothing was sent.': 642,
+  'Refused: the BLAKE2b chain could not be asked which coins still exist there (${error}). Nothing was sent.': 643,
+  'Refused: the split of ${count} coin(s) worth ${amount} sat is not ${blocks} blocks deep on the BLAKE2b chain yet. Wait for more BLAKE2b blocks, run Recovery: Status, then withdraw. Nothing was sent.': 644,
+  'Refused: every spendable coin (${count}, ${amount} sat) is still unspent on the BLAKE2b chain. Run Recovery: Split Coins first, wait for it to confirm, then withdraw.': 645,
+  'The wallet has no confirmed, unreserved output.': 646,
+  'Withdrawal broadcast': 647,
+  'Withdrawal ${txid} broadcast to ${destination}. The raw transaction is saved as ${file}.': 648,
+  'HELD BACK: ${count} coin(s) worth ${amount} sat are still unspent on the BLAKE2b chain and were not sent. Run Recovery: Split Coins, wait for it to confirm, then withdraw again.': 649,
+  '${amount} sat remain in the wallet. Core Lightning holds back ${reserve} sat for fee-bumping while a channel with anchor outputs is unresolved; withdraw again once every channel has been forgotten.': 650,
+  'Coins sent': 651,
+  'Coins held back (unspent on BLAKE2b)': 652,
+  'Remaining in the wallet': 653,
 } as const
 
 /**
