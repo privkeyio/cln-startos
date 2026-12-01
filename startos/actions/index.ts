@@ -14,6 +14,7 @@ import { clearnetVpn } from './clearnetVpn'
 import { decodeInvoiceAction } from './decodeInvoice'
 import { payInvoice } from './payInvoice'
 import { receivePayment } from './receivePayment'
+import { recoverySkip, recoveryStart } from './recovery/choose'
 
 export const actions = sdk.Actions.of()
   .addAction(config)
@@ -31,5 +32,7 @@ export const actions = sdk.Actions.of()
   .addAction(decodeInvoiceAction)
   .addAction(payInvoice)
   .addAction(receivePayment)
+  .addAction(recoveryStart)
+  .addAction(recoverySkip)
 
 // @TODO generate-lnlink

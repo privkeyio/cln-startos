@@ -417,6 +417,28 @@ const dict = {
   Websocket: 399,
   "Core Lightning's websocket endpoint, for remote apps that use its websocket transport.": 400,
   '30 days': 401,
+
+  // Recovery: the check on arrival from the stock package
+  Recovery: 402,
+  'Recovery check': 403,
+  Starting: 404,
+  'There is no recovery choice to make on this node.': 405,
+  'Recovery: Start': 406,
+  'Claim the coins and channel balances this node has on the SHA256d chain before it moves to BLAKE2b. Core Lightning then runs on SHA256d until Recovery: Finish, and needs the Bitcoin Knots (pre-RDTS) service as well.': 407,
+  'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Services that depend on Core Lightning are cut off for that time.': 408,
+  'Recovery started. Install and sync Bitcoin Knots (pre-RDTS), start Core Lightning, then run Recovery: Status.': 409,
+  'Recovery: Skip': 410,
+  'Go straight to BLAKE2b and leave whatever this node has on the SHA256d chain where it is.': 411,
+  'This cannot be undone. At its next start Core Lightning upgrades the database, and the Recovery actions can never run on this node again. Its coins and channels on the SHA256d chain can then only be reached with other tools.': 412,
+  'Recovery skipped. Core Lightning starts on BLAKE2b at its next start.': 413,
+  'The BLAKE2b test activation height is not set, so the split height is unknown.': 414,
+  "Core Lightning's database could not be read.": 415,
+  "Core Lightning's database could not be read: ${error}": 416,
+  'The Bitcoin service is still syncing: block ${blocks} of ${headers}.': 417,
+  'The Bitcoin service is not answering: ${error}': 418,
+  'The Bitcoin service is not on the BLAKE2b chain. Core Lightning needs one that is.': 419,
+  'Not started. This node stopped before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.': 420,
+  'Not started yet. ${reason}': 421,
 } as const
 
 /**
