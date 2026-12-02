@@ -8,24 +8,25 @@ RUN apt-get update -qq && \
     curl && \
     rm -rf /var/lib/apt/lists/*
 
-# sling - download prebuilt binary
-FROM base AS sling
-ARG TARGETARCH
-ARG SLING_VERSION=v4.3.1
-ARG SLING_SHA256_AMD64=71dd089d5c1544e7dacc17318fdc70db6802c80db9f5ae8496f19f0ab6a758d5
-ARG SLING_SHA256_ARM64=eef6ee5f6fbe6960b2b999969773f39caba6a4e3818cc7020ba32c1e4f4bb1b4
-RUN apt-get update -qq && apt-get install -qq -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+# sling, built from source against our fork's cln-rpc.
+#
+# The upstream binary uses the crates.io cln-rpc, which can't parse the
+# `unified_sigs/even` channel type BLAKE2b channels report, so it fails on
+# every listpeerchannels.  Our cln-rpc is the same 0.7.0 with that variant.
+FROM rust:1.88.0-bookworm AS sling
+ARG SLING_COMMIT=1f02eb9c1aa720f92ac839a4d0f425ad82eab1e4
+ARG CLN_TAG=v26.06.10-blake2b.2
+ARG CLN_COMMIT=66936757dea16af7cb53203dae4e8367b175ee59
 RUN set -eu; \
-    case "$TARGETARCH" in \
-      amd64) SHA="$SLING_SHA256_AMD64"; SLING_ARCH=x86_64 ;; \
-      arm64) SHA="$SLING_SHA256_ARM64"; SLING_ARCH=aarch64 ;; \
-      *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
-    esac; \
-    TARBALL="sling-${SLING_VERSION}-${SLING_ARCH}-linux-gnu.tar.gz"; \
-    curl -fsSLO "https://github.com/daywalker90/sling/releases/download/${SLING_VERSION}/${TARBALL}"; \
-    echo "${SHA}  ${TARBALL}" | sha256sum -c -; \
-    tar -xzf "$TARBALL" -C /usr/local/bin/; \
-    rm "$TARBALL"
+    git clone --quiet https://github.com/daywalker90/sling /src/sling; \
+    git -C /src/sling checkout --quiet "$SLING_COMMIT"; \
+    git clone --quiet --depth 1 --branch "$CLN_TAG" https://github.com/privkeyio/lightning /src/lightning; \
+    test "$(git -C /src/lightning rev-parse HEAD)" = "$CLN_COMMIT"; \
+    printf '\n[patch.crates-io]\ncln-rpc = { path = "/src/lightning/cln-rpc" }\n' >> /src/sling/Cargo.toml; \
+    cd /src/sling; \
+    cargo update --quiet -p cln-rpc; \
+    cargo build --quiet --release --locked; \
+    install -m 755 target/release/sling /usr/local/bin/sling
 
 # lightningd, from the signed release tarballs.
 #
