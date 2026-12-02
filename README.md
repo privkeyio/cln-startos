@@ -48,7 +48,7 @@ Two images. The node's is built here: a signed release tarball is unpacked onto 
 | Architectures | x86_64, aarch64 — both images declare `emulateMissing: true`                                                        |
 | Entrypoint    | `lightningd` with an explicit config path; the UI runs its own server                                               |
 
-The final stage also installs `wireguard-tools`, `iptables` and `iproute2` for the tunnel the hidden Clearnet VPN action brings up, and the manifest sets `virtualNetworking` so the container can create its interface. One plugin is dropped into the plugin directory at build time: **sling** (rebalancing), an upstream release binary pinned by `SLING_VERSION` and its sha256 in the `Dockerfile`. Nothing is fetched at runtime, so the image is self-contained.
+The final stage also installs `wireguard-tools`, `iptables` and `iproute2` for the tunnel the hidden Clearnet VPN action brings up, and the manifest sets `virtualNetworking` so the container can create its interface. One plugin is dropped into the plugin directory at build time: **sling** (rebalancing), built from the upstream commit pinned by `SLING_COMMIT` against the `cln-rpc` crate of the pinned `privkeyio/lightning` release, because the upstream binary can't parse the `unified_sigs/even` channel type BLAKE2b channels report. Nothing is fetched at runtime, so the image is self-contained.
 
 | Subcontainer          | Purpose                                                   |
 | --------------------- | --------------------------------------------------------- |
