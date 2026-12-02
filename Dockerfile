@@ -19,19 +19,26 @@ RUN apt-get update -qq && \
 # The upstream binary uses the crates.io cln-rpc, which can't parse the
 # `unified_sigs/even` channel type BLAKE2b channels report, so it fails on
 # every listpeerchannels.  Our cln-rpc is the same 0.7.0 with that variant.
-FROM rust:1.88.0-bookworm AS sling
+FROM rust:1.88.0-bookworm@sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0 AS sling
 ARG SLING_COMMIT=1f02eb9c1aa720f92ac839a4d0f425ad82eab1e4
 ARG CLN_REPO
 ARG CLN_VERSION
 ARG CLN_COMMIT
 RUN set -eu; \
     git clone --quiet https://github.com/daywalker90/sling /src/sling; \
-    git -C /src/sling checkout --quiet "$SLING_COMMIT"; \
+    git -C /src/sling checkout --quiet "${SLING_COMMIT}^{commit}"; \
+    test "$(git -C /src/sling rev-parse HEAD)" = "$SLING_COMMIT"; \
     git clone --quiet --depth 1 --branch "$CLN_VERSION" "https://github.com/${CLN_REPO}" /src/lightning; \
     test "$(git -C /src/lightning rev-parse HEAD)" = "$CLN_COMMIT"; \
     printf '\n[patch.crates-io]\ncln-rpc = { path = "/src/lightning/cln-rpc" }\n' >> /src/sling/Cargo.toml; \
     cd /src/sling; \
     cargo update --quiet -p cln-rpc; \
+    lockdiff="$(git diff -U0 Cargo.lock)"; \
+    printf '%s\n' "$lockdiff" | grep -q '^-source = "registry' \
+      || { echo 'cln-rpc patch did not apply' >&2; exit 1; }; \
+    if printf '%s\n' "$lockdiff" | grep -q '^+[^+]'; then \
+      echo 'cln-rpc patch added Cargo.lock entries' >&2; exit 1; \
+    fi; \
     cargo build --quiet --release --locked; \
     install -m 755 target/release/sling /usr/local/bin/sling
 
