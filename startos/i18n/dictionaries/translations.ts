@@ -402,13 +402,15 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Recuperación',
     403: 'Comprobación de recuperación',
     404: 'Iniciando',
     405: 'En este nodo no hay ninguna decisión de recuperación que tomar.',
     406: 'Recuperación: Iniciar',
     407: 'Reclame las monedas y los saldos de canal que este nodo tiene en la cadena SHA256d antes de que pase a BLAKE2b. Core Lightning funciona entonces en SHA256d hasta Recuperación: Finalizar, y necesita además el servicio Bitcoin Knots (pre-RDTS).',
-    408: 'Hasta que termine la recuperación, este nodo sigue la cadena SHA256d y no está en la red BLAKE2b. Los servicios que dependen de Core Lightning quedan desconectados durante ese tiempo.',
+    408: 'Hasta que termine la recuperación, este nodo sigue la cadena SHA256d y no está en la red BLAKE2b. Detenga durante ese tiempo los servicios que dependen de Core Lightning: pagarían y facturarían en la cadena equivocada.',
     409: 'Recuperación iniciada. Instale y sincronice Bitcoin Knots (pre-RDTS), inicie Core Lightning y luego ejecute Recuperación: Estado.',
     410: 'Recuperación: Omitir',
     411: 'Pase directamente a BLAKE2b y deje donde está lo que este nodo tenga en la cadena SHA256d.',
@@ -666,7 +668,6 @@ export default {
     649: 'Reproducir también las transacciones que gastan las salidas de los cierres (barridos, transacciones HTLC). Normalmente la instancia BLAKE2b hace las suyas; úselo solo si no puede, y nunca tras una retirada hecha fuera de este paquete que gaste solo salidas de cierre: no se distingue de un barrido, y reproducirla pagaría su destino SHA256d en BLAKE2b.',
     650: 'Rechazado: la instancia BLAKE2b no se ha iniciado. Ejecute antes Recuperación: Cerrar todos los canales.',
     651: 'Rechazado: la instancia BLAKE2b no responde, así que no estaría vigilando cuando llegue un cierre reproducido. Espere a la comprobación de salud «Instancia BLAKE2b», o haga una ejecución de prueba.',
-    652: 'No se conoce ninguna altura de división para regtest. Establezca la Altura de activación de prueba de BLAKE2b en Configuración general para usar las acciones de Recuperación.',
     653: 'Resultado',
     654: 'Gastos',
     655: 'Altura en la cadena SHA256d',
@@ -1168,13 +1169,15 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Wiederherstellung',
     403: 'Wiederherstellungsprüfung',
     404: 'Wird gestartet',
     405: 'Auf diesem Knoten steht keine Wiederherstellungsentscheidung an.',
     406: 'Wiederherstellung: Starten',
     407: 'Holen Sie die Coins und Kanalguthaben, die dieser Knoten auf der SHA256d-Kette hat, bevor er zu BLAKE2b wechselt. Core Lightning läuft dann bis Wiederherstellung: Abschließen auf SHA256d und braucht zusätzlich den Dienst Bitcoin Knots (pre-RDTS).',
-    408: 'Bis die Wiederherstellung abgeschlossen ist, folgt dieser Knoten der SHA256d-Kette und ist nicht im BLAKE2b-Netzwerk. Dienste, die von Core Lightning abhängen, sind so lange getrennt.',
+    408: 'Bis die Wiederherstellung abgeschlossen ist, folgt dieser Knoten der SHA256d-Kette und ist nicht im BLAKE2b-Netzwerk. Halten Sie die Dienste, die von Core Lightning abhängen, so lange an: Sie würden auf der falschen Kette zahlen und Rechnungen stellen.',
     409: 'Wiederherstellung gestartet. Installieren und synchronisieren Sie Bitcoin Knots (pre-RDTS), starten Sie Core Lightning und führen Sie dann Wiederherstellung: Status aus.',
     410: 'Wiederherstellung: Überspringen',
     411: 'Wechseln Sie direkt zu BLAKE2b und lassen Sie, was dieser Knoten auf der SHA256d-Kette hat, wo es ist.',
@@ -1432,7 +1435,6 @@ export default {
     649: 'Auch die Transaktionen wiederholen, die die Ausgaben der Schließungen ausgeben (Einsammeln, HTLC-Transaktionen). Normalerweise macht die BLAKE2b-Instanz ihre eigenen; nur verwenden, wenn sie das nicht kann, und nie nach einer außerhalb dieses Pakets gemachten Auszahlung, die nur Schließungsausgaben ausgibt: sie ist von einer Einsammeltransaktion nicht zu unterscheiden, und ihre Wiederholung würde ihr SHA256d-Ziel auf BLAKE2b bezahlen.',
     650: 'Abgelehnt: die BLAKE2b-Instanz wurde nicht gestartet. Führen Sie zuerst Wiederherstellung: Alle Kanäle schließen aus.',
     651: 'Abgelehnt: die BLAKE2b-Instanz antwortet nicht, sie würde also nicht zusehen, wenn eine wiederholte Schließung landet. Warten Sie auf die Gesundheitsprüfung „BLAKE2b-Instanz“, oder machen Sie einen Probelauf.',
-    652: 'Für regtest ist keine Aufspaltungshöhe bekannt. Legen Sie die BLAKE2b-Testaktivierungshöhe in Allgemeine Einstellungen fest, um die Aktionen der Wiederherstellung zu verwenden.',
     653: 'Ergebnis',
     654: 'Ausgaben',
     655: 'Höhe auf der SHA256d-Kette',
@@ -1934,13 +1936,15 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Odzyskiwanie',
     403: 'Sprawdzenie odzyskiwania',
     404: 'Uruchamianie',
     405: 'Na tym węźle nie ma żadnej decyzji o odzyskiwaniu do podjęcia.',
     406: 'Odzyskiwanie: Rozpocznij',
     407: 'Odbierz monety i salda kanałów, które ten węzeł ma na łańcuchu SHA256d, zanim przejdzie na BLAKE2b. Core Lightning działa wtedy na SHA256d aż do Odzyskiwanie: Zakończ i potrzebuje również usługi Bitcoin Knots (pre-RDTS).',
-    408: 'Do zakończenia odzyskiwania ten węzeł podąża za łańcuchem SHA256d i nie jest w sieci BLAKE2b. Usługi zależne od Core Lightning są na ten czas odcięte.',
+    408: 'Do zakończenia odzyskiwania ten węzeł podąża za łańcuchem SHA256d i nie jest w sieci BLAKE2b. Zatrzymaj na ten czas usługi zależne od Core Lightning: płaciłyby i wystawiały faktury na niewłaściwym łańcuchu.',
     409: 'Odzyskiwanie rozpoczęte. Zainstaluj i zsynchronizuj Bitcoin Knots (pre-RDTS), uruchom Core Lightning, a następnie uruchom Odzyskiwanie: Status.',
     410: 'Odzyskiwanie: Pomiń',
     411: 'Przejdź od razu na BLAKE2b i pozostaw to, co ten węzeł ma na łańcuchu SHA256d, tam gdzie jest.',
@@ -2198,7 +2202,6 @@ export default {
     649: 'Odtwórz także transakcje wydające wyjścia zamknięć (zbieranie, transakcje HTLC). Zwykle instancja BLAKE2b robi własne; użyj tylko wtedy, gdy nie może, i nigdy po wypłacie wykonanej poza tym pakietem, która wydaje wyłącznie wyjścia zamknięć: nie da się jej odróżnić od zbierania, a jej odtworzenie zapłaciłoby na BLAKE2b na jej adres docelowy z SHA256d.',
     650: 'Odrzucono: instancja BLAKE2b nie została uruchomiona. Najpierw uruchom Odzyskiwanie: Zamknij wszystkie kanały.',
     651: 'Odrzucono: instancja BLAKE2b nie odpowiada, więc nie obserwowałaby, gdy odtworzone zamknięcie trafi na łańcuch. Poczekaj na kontrolę stanu „Instancja BLAKE2b” albo wykonaj próbne uruchomienie.',
-    652: 'Dla regtest nie jest znana wysokość podziału. Aby korzystać z akcji Odzyskiwanie, należy ustawić Testową wysokość aktywacji BLAKE2b w sekcji Ustawienia ogólne.',
     653: 'Wynik',
     654: 'Wydania',
     655: 'Wysokość na łańcuchu SHA256d',
@@ -2700,13 +2703,15 @@ export default {
     // Recovery: the check on arrival from the stock package
 
     // Recovery: the check on arrival from the stock package
+
+    // Recovery: the check on arrival from the stock package
     402: 'Récupération',
     403: 'Vérification de récupération',
     404: 'Démarrage',
     405: "Il n'y a aucun choix de récupération à faire sur ce nœud.",
     406: 'Récupération : Démarrer',
     407: "Récupérez les pièces et les soldes de canaux que ce nœud possède sur la chaîne SHA256d avant qu'il ne passe à BLAKE2b. Core Lightning tourne alors sur SHA256d jusqu'à Récupération : Terminer, et a aussi besoin du service Bitcoin Knots (pre-RDTS).",
-    408: "Jusqu'à la fin de la récupération, ce nœud suit la chaîne SHA256d et n'est pas sur le réseau BLAKE2b. Les services qui dépendent de Core Lightning sont coupés pendant ce temps.",
+    408: "Jusqu'à la fin de la récupération, ce nœud suit la chaîne SHA256d et n'est pas sur le réseau BLAKE2b. Arrêtez pendant ce temps les services qui dépendent de Core Lightning : ils paieraient et factureraient sur la mauvaise chaîne.",
     409: 'Récupération démarrée. Installez et synchronisez Bitcoin Knots (pre-RDTS), démarrez Core Lightning, puis lancez Récupération : État.',
     410: 'Récupération : Ignorer',
     411: 'Passez directement à BLAKE2b et laissez là où il est ce que ce nœud possède sur la chaîne SHA256d.',
@@ -2964,7 +2969,6 @@ export default {
     649: "Rejouer aussi les transactions qui dépensent les sorties des fermetures (balayages, transactions HTLC). Normalement l'instance BLAKE2b fait les siennes ; n'utilisez ceci que si elle ne le peut pas, et jamais après un retrait fait hors de ce paquet qui ne dépense que des sorties de fermeture : il ne se distingue pas d'un balayage, et le rejouer paierait sa destination SHA256d sur BLAKE2b.",
     650: "Refusé : l'instance BLAKE2b n'a pas été démarrée. Lancez d'abord Récupération : Fermer tous les canaux.",
     651: "Refusé : l'instance BLAKE2b ne répond pas, elle ne surveillerait donc pas quand une fermeture rejouée arrive. Attendez le contrôle de santé « Instance BLAKE2b », ou faites un essai à blanc.",
-    652: "Aucune hauteur de scission n'est connue pour regtest. Définissez la Hauteur d'activation de test BLAKE2b dans Paramètres généraux pour utiliser les actions de Récupération.",
     653: 'Résultat',
     654: 'Dépenses',
     655: 'Hauteur sur la chaîne SHA256d',

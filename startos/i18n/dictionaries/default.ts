@@ -439,13 +439,15 @@ const dict = {
   // Recovery: the check on arrival from the stock package
 
   // Recovery: the check on arrival from the stock package
+
+  // Recovery: the check on arrival from the stock package
   Recovery: 402,
   'Recovery check': 403,
   Starting: 404,
   'There is no recovery choice to make on this node.': 405,
   'Recovery: Start': 406,
   'Claim the coins and channel balances this node has on the SHA256d chain before it moves to BLAKE2b. Core Lightning then runs on SHA256d until Recovery: Finish, and needs the Bitcoin Knots (pre-RDTS) service as well.': 407,
-  'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Services that depend on Core Lightning are cut off for that time.': 408,
+  'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Stop the services that depend on Core Lightning for that time: they would be paying and invoicing on the wrong chain.': 408,
   'Recovery started. Install and sync Bitcoin Knots (pre-RDTS), start Core Lightning, then run Recovery: Status.': 409,
   'Recovery: Skip': 410,
   'Go straight to BLAKE2b and leave whatever this node has on the SHA256d chain where it is.': 411,
@@ -703,7 +705,6 @@ const dict = {
   'Also replay the transactions that spend the outputs of the closes (sweeps, HTLC transactions). Normally the BLAKE2b instance makes its own; use this only if it cannot, and never after a withdrawal made outside this package that spends only close outputs: that cannot be told from a sweep, and replaying it would pay its SHA256d destination on BLAKE2b.': 649,
   'Refused: the BLAKE2b instance has not been started. Run Recovery: Close All Channels first.': 650,
   'Refused: the BLAKE2b instance is not answering, so it would not be watching when a replayed close lands. Wait for the "BLAKE2b Instance" health check, or do a dry run.': 651,
-  'No split height is known for regtest. Set the BLAKE2b Test Activation Height in General Settings to use the Recovery actions.': 652,
   Result: 653,
   Spends: 654,
   'Height on the SHA256d chain': 655,
