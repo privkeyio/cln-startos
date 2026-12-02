@@ -27,7 +27,7 @@ export const recoveryStart = sdk.Action.withoutInput(
       'Claim the coins and channel balances this node has on the SHA256d chain before it moves to BLAKE2b. Core Lightning then runs on SHA256d until Recovery: Finish, and needs the Bitcoin Knots (pre-RDTS) service as well.',
     ),
     warning: i18n(
-      'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Services that depend on Core Lightning are cut off for that time.',
+      'Until the recovery is finished this node follows the SHA256d chain and is not on the BLAKE2b network. Stop the services that depend on Core Lightning for that time: they would be paying and invoicing on the wrong chain.',
     ),
     allowedStatuses: 'any',
     group: i18n('Recovery'),

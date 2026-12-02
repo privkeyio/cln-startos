@@ -48,6 +48,8 @@ Two images. The node's is built here: a signed release tarball is unpacked onto 
 | Architectures | x86_64, aarch64 — both images declare `emulateMissing: true`                                                        |
 | Entrypoint    | `lightningd` with an explicit config path; the UI runs its own server                                               |
 
+The node's image carries a second Core Lightning: **upstream v26.06.9 under `/opt/cln-sha256d`**, from its signed release tarballs, complete under its own prefix. Only a node in a [recovery](#recovery-from-the-sha256d-chain) runs it. `sqlite3` is installed for the Recovery actions, which copy and query the database while `lightningd` is stopped.
+
 The final stage also installs `wireguard-tools`, `iptables` and `iproute2` for the tunnel the hidden Clearnet VPN action brings up, and the manifest sets `virtualNetworking` so the container can create its interface. One plugin is dropped into the plugin directory at build time: **sling** (rebalancing), built from the upstream commit pinned by `SLING_COMMIT` against the `cln-rpc` crate of the pinned `privkeyio/lightning` release, because the upstream binary can't parse the `unified_sigs/even` channel type BLAKE2b channels report. Nothing is fetched at runtime, so the image is self-contained.
 
 | Subcontainer          | Purpose                                                   |
@@ -105,17 +107,21 @@ Two interactions are worth knowing because they produce a state neither setting 
 
 Those two flags are deliberately **not** cleared when `main` reads them. A session where `lightningd` never comes up must not consume a request, or it vanishes silently — which is how a rescan requested during a crash loop used to be lost. A oneshot clears them only once the node answers RPC, and `main` ignores that clearing write so it does not bounce the service.
 
+A third group belongs to a [recovery](#recovery-from-the-sha256d-chain) and is inert on every other node: `recoveryCheck` (`pending` or `ask`, set by the update from the stock package), `recovery`, `offline`, `blake2b`, `blake2bRescan`, `feeEstimates`, `wipeGossip`, `finish`, `recoveryFinishedAt`, and on regtest `blake2bActivationHeight`. `recovery` and `blake2b` restart the service when they change; `finish` is written before the first file of a Finish is moved, so an interrupted move is completed at the next start.
+
 ### config.json
 
 The web UI's `config.json` carries its display preferences and its password hash.
 
 ## Dependencies
 
-One, and it is required.
+One is required. A second is optional and enabled only during a [recovery](#recovery-from-the-sha256d-chain).
 
 | Dependency | Kind      | Health checks               | Mount                     | Why                            |
 | ---------- | --------- | --------------------------- | ------------------------- | ------------------------------ |
 | Bitcoin    | `running` | `bitcoind`, `sync-progress` | `/mnt/bitcoin`, read-only | Chain data, and the RPC cookie |
+
+`knots-prerdts`, the Knots build that stays on the SHA256d chain, is declared optional and switched on only while `store.json` has `recovery` set. During a recovery it is the service mounted at `/mnt/bitcoin` and followed by the node's own data, and `bitcoind` is mounted at `/mnt/blake2b` for the BLAKE2b instance.
 
 **Only the Knots flavor satisfies it**, from `#knots:29.4.1:4` on. Knots schedules the change of proof of work, so only Knots serves the BLAKE2b headers this build needs, and a standard Bitcoin node does not satisfy the dependency.
 
@@ -231,7 +237,7 @@ The reason is that a restored node reports an **on-chain balance of zero** until
 
 ## Health Checks
 
-Three checks are always present, with three more for conditional features or recovery states.
+Three checks are always present, with three more for conditional features or restore states, and three that exist only around a [recovery](#recovery-from-the-sha256d-chain): `recovery-check` ("Recovery check", the only thing running while a node from the stock package waits for its chain to be read or for the user's choice), `lightningd-blake2b` ("BLAKE2b Instance") and `blake2b-synced` ("BLAKE2b Chain").
 
 | Check                  | Displayed                     | Method                                               | Present                                   |
 | ---------------------- | ----------------------------- | ---------------------------------------------------- | ----------------------------------------- |
@@ -252,7 +258,7 @@ Three checks are always present, with three more for conditional features or rec
 
 The `main` volume is copied wholesale — `sdk.Backups.ofVolumes('main')` — but the exclusions are the substance, because **the channel database is deliberately not backed up.**
 
-- **Excluded:** `lightningd.sqlite3` and its write-ahead sidecars, the gossip store, and the application log. The `public` volume is not backed up at all.
+- **Excluded:** `lightningd.sqlite3` and its write-ahead sidecars, the gossip store, and the application log, for every network; and under `recovery/`, every database copy and gossip store a recovery left behind. The `public` volume is not backed up at all.
 - **Included:** `hsm_secret`, `config`, `store.json`, the emergency-recovery file, the UI's settings, and any watchtower data left by an earlier version, which holds its keys.
 
 Restoring a Lightning node's channel database is dangerous — a stale copy claims a channel state the network has moved past — so this package does not restore one. What comes back is the node's identity and enough to recover funds, not a resumable node.
@@ -278,6 +284,39 @@ Four consequences worth knowing:
 - **The feature numbers are provisional.** They are not registered BOLT allocations and are expected to move. Channels opened under the current numbering may have to be closed and reopened once they are settled.
 - **Fund channels only from coins received past activation.** A channel funded from a pre-activation UTXO has a funding transaction valid under both rule sets, which reopens the exposure unified signing exists to close.
 - **Downgrading is refused.** A build without unified signing computes a different signature hash and could not close the channels this one opens, so the package declares the downgrade impossible rather than letting you strand a channel.
+
+### Recovery from the SHA256d chain
+
+A node that kept running the stock package after the split followed the SHA256d chain: its database, its channels and its coins are there. The Recovery actions bring it over. They exist only on such a node; on every other node they are hidden and refuse to run.
+
+**How a node gets in.** The update edges from the stock package take a file copy of the node under `recovery/pre-recovery` and set `recoveryCheck: pending`. Before `main` starts any daemon it reads the blocks in the database:
+
+- The database holds a block at or after the split that the BLAKE2b chain does not: the node followed SHA256d, and `recovery` is set.
+- The database stops before the split: `lightningd` is not started, and two actions appear, **Recovery: Start** and **Recovery: Skip**. Skip cannot be undone, because the fork upgrades the database at its first start and upstream can never open it again.
+- Otherwise the node starts as usual.
+
+The Bitcoin service is only asked when the database reaches the split height. If it is absent, not on the BLAKE2b chain or still syncing, nothing starts and the check runs again. A fresh install, a restore and a node already on this package are never marked. A node arriving from the `#recovery` flavor ([chrisguida/cln-startos](https://github.com/chrisguida/cln-startos)) continues where it was, or is marked finished.
+
+**What runs during a recovery.** The node's own data is run by upstream v26.06.9 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
+
+**The actions, in order.** Status says which comes next.
+
+| Action                               | What it does                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Recovery: Status                     | Reads both chains and changes nothing. Stays available after Finish.                                       |
+| Recovery: Export Diagnostics         | One text file for support. Stays available after Finish.                                                   |
+| Recovery: Snapshot                   | Timestamped copy of secrets, config, database and lists under `recovery/`.                                 |
+| Recovery: Offline Mode               | Keeps the SHA256d instance from connecting to peers.                                                       |
+| Recovery: Close All Channels         | Closes every channel on SHA256d, then asks for the BLAKE2b instance.                                       |
+| Recovery: Replay Closes              | Rebroadcasts the close transactions on BLAKE2b, where the same channels exist.                             |
+| Recovery: Repair Wallet              | Makes the BLAKE2b instance re-check its wallet's outputs.                                                  |
+| Recovery: Split Coins                | Spends coins that exist on both chains, on BLAKE2b, in a transaction SHA256d cannot accept.                |
+| Recovery: Withdraw to SHA256d Wallet | Sends the SHA256d coins out. Refuses a coin still unspent on BLAKE2b, or split fewer than 3 blocks ago.    |
+| Recovery: Finish                     | Moves the BLAKE2b data into place, archives the SHA256d data under `recovery/sha256d`, deletes the copies. |
+
+Fee rates for Close All, Split and Withdraw come from the node, from a public explorer (the default), or from a number the user enters. An estimate above 100 sat/vB stops the action; entering the rate as Custom overrides that.
+
+**Every database copy under `recovery/` carries a `DO-NOT-RESTORE.txt`.** A Lightning database older than its channels' latest state can broadcast a revoked commitment. Nothing in the package restores one, and backups leave them out.
 
 ### Running on regtest (development)
 
