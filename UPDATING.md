@@ -21,7 +21,7 @@ For each independent upstream source below: a link to its canonical repo, one co
   gpg --verify SHA256SUMS-<tag>.asc SHA256SUMS-<tag>
   ```
   Maintainer fingerprints are listed on the release page.
-- Current pin: `CLN_REPO`, `CLN_VERSION` and the per-arch `CLN_SHA256_*` args in the `lightningd-dist` stage of `Dockerfile`.
+- Current pin: `CLN_REPO`, `CLN_VERSION` and `CLN_COMMIT` at the top of `Dockerfile`, and the per-arch `CLN_SHA256_*` args in its `lightningd-dist` stage.
 
 ### bitcoin-cli
 
@@ -75,18 +75,18 @@ For each independent upstream source below: a link to its canonical repo, one co
 
 ### Sling
 
-- Upstream: [daywalker90/sling](https://github.com/daywalker90/sling) (consumed as a prebuilt release binary).
+- Upstream: [daywalker90/sling](https://github.com/daywalker90/sling), built from source against the `cln-rpc` crate of our lightningd release, because the upstream binary can't parse BLAKE2b channel types.
 - Latest release tag:
   ```sh
   gh release view -R daywalker90/sling --json tagName -q .tagName
   ```
-- Current pin: `ARG SLING_VERSION=v<version>` in the `sling` stage of `Dockerfile`.
+- Current pin: `ARG SLING_COMMIT=<commit>` in the `sling` stage of `Dockerfile`, the commit of a release tag.
 
 ## Applying the bump
 
 ### lightningd
 
-- Update `CLN_VERSION` and both `CLN_SHA256_*` args in the `lightningd-dist` stage of `Dockerfile`, taking the hashes from the GPG-verified `SHA256SUMS` for the `Ubuntu-22.04` tarballs. That build's glibc runs on the bookworm final stage, which is what every other binary in the image is compiled against — check that still holds if you move to a different tarball.
+- Update `CLN_VERSION` and `CLN_COMMIT` (the tag's commit, `git rev-parse <tag>^{commit}`) at the top of `Dockerfile`, and both `CLN_SHA256_*` args in its `lightningd-dist` stage, taking the hashes from the GPG-verified `SHA256SUMS` for the `Ubuntu-22.04` tarballs. That build's glibc runs on the bookworm final stage, which is what every other binary in the image is compiled against — check that still holds if you move to a different tarball.
 - The final stage deselects the emSign C1 and C3 roots from Debian's CA store, and the build fails if either file has gone. Once bookworm's `ca-certificates` drops them itself, remove that `RUN` step.
 
 ### bitcoin-cli
@@ -107,4 +107,4 @@ For each independent upstream source below: a link to its canonical repo, one co
 
 ### Sling
 
-- Update the `SLING_VERSION` ARG in `Dockerfile` to the new release tag (including the leading `v`).
+- Set the `SLING_COMMIT` ARG in `Dockerfile` to the new release tag's commit (`git rev-parse <tag>^{commit}`). Check that its `Cargo.toml` still takes a `cln-rpc` version our fork's crate satisfies, or the `[patch.crates-io]` override won't apply.

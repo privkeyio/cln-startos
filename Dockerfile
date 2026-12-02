@@ -1,3 +1,9 @@
+# The privkeyio/lightning release lightningd comes from.  Sling builds against
+# the cln-rpc crate of the same release. CLN_COMMIT is that tag's commit.
+ARG CLN_REPO=privkeyio/lightning
+ARG CLN_VERSION=v26.06.10-blake2b.2
+ARG CLN_COMMIT=66936757dea16af7cb53203dae4e8367b175ee59
+
 # Shared base with common dependencies
 FROM debian:bookworm-slim AS base
 RUN apt-get update -qq && \
@@ -15,12 +21,13 @@ RUN apt-get update -qq && \
 # every listpeerchannels.  Our cln-rpc is the same 0.7.0 with that variant.
 FROM rust:1.88.0-bookworm AS sling
 ARG SLING_COMMIT=1f02eb9c1aa720f92ac839a4d0f425ad82eab1e4
-ARG CLN_TAG=v26.06.10-blake2b.2
-ARG CLN_COMMIT=66936757dea16af7cb53203dae4e8367b175ee59
+ARG CLN_REPO
+ARG CLN_VERSION
+ARG CLN_COMMIT
 RUN set -eu; \
     git clone --quiet https://github.com/daywalker90/sling /src/sling; \
     git -C /src/sling checkout --quiet "$SLING_COMMIT"; \
-    git clone --quiet --depth 1 --branch "$CLN_TAG" https://github.com/privkeyio/lightning /src/lightning; \
+    git clone --quiet --depth 1 --branch "$CLN_VERSION" "https://github.com/${CLN_REPO}" /src/lightning; \
     test "$(git -C /src/lightning rev-parse HEAD)" = "$CLN_COMMIT"; \
     printf '\n[patch.crates-io]\ncln-rpc = { path = "/src/lightning/cln-rpc" }\n' >> /src/sling/Cargo.toml; \
     cd /src/sling; \
@@ -37,8 +44,8 @@ RUN set -eu; \
 # The hashes come from SHA256SUMS-v26.06.10-blake2b.2 (amd64) and SHA256SUMS-v26.06.10-blake2b.2-arm64, GPG-verified against A47D99B6DB0D715D40C59A2023AE8A8EA7E24E38.
 FROM base AS lightningd-dist
 ARG TARGETARCH
-ARG CLN_REPO=privkeyio/lightning
-ARG CLN_VERSION=v26.06.10-blake2b.2
+ARG CLN_REPO
+ARG CLN_VERSION
 ARG CLN_SHA256_AMD64=445113ffd66a38156ca303c259a97895446b5492b820cb4f26116575186b37c6
 ARG CLN_SHA256_ARM64=d55aa62f98e15a9a5535ae228426719dc2c3232dd1c96ad9566f1d279d4eeef2
 RUN apt-get update -qq && \
