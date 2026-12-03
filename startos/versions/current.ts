@@ -19,9 +19,14 @@ const removePluginsAndOldSocket = async ({
 }
 
 export const current = VersionInfo.of({
-  version: '#blake:26.6.10:3',
+  version: '#blake:26.6.10:4',
   releaseNotes: {
-    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.2, which we recommend especially if you splice.
+    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.3, which we recommend if you splice.
+
+- When a splice locks, the node now stops watching the channel's earlier funding output. A restart that locks a splice while the node is still catching up on blocks no longer stops the node, and the channel keeps the splice's short channel id.
+- The Sling rebalancing plugin works again. It is now built against this node's own RPC library, so it reads the channel type BLAKE2b channels report.
+
+If you are updating from a version before \`#blake:26.6.10:3\`, this update also brings:
 
 - After a splice changes the channel reserves, the node keeps the earlier reserves for its own payments until the peer has had a chance to switch, and accepts the peer's payments under the earlier reserves on that connection. This avoids channel failures with peers that switch at a different point, including Lightning Fork.
 - A splice that leaves the channel's opener below the reserve no longer stops the channel.
@@ -48,7 +53,8 @@ The watchtower and CLBOSS stay removed, since neither can follow BLAKE2b yet.
 
 ## Notes for operators
 
-- This update upgrades the node's database once, at its first start. Earlier versions cannot use the upgraded database, so back up before updating if you may need to go back.
+- Updating from \`#blake:26.6.10:3\` does not change the database.
+- Updating from an earlier version upgrades the node's database once, at its first start. Earlier versions cannot use the upgraded database, so back up before updating if you may need to go back.
 - If the node stops with "80-byte header", its Bitcoin service is not following BLAKE2b. Point it at one that is.
 - Channels opened with \`v26.06.7-blake2b.1\` to \`.3\` do not use unified signatures. Close them and open new ones.`,
   },
