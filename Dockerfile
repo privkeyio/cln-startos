@@ -1,8 +1,8 @@
 # The privkeyio/lightning release lightningd comes from.  Sling builds against
 # the cln-rpc crate of the same release. CLN_COMMIT is that tag's commit.
 ARG CLN_REPO=privkeyio/lightning
-ARG CLN_VERSION=v26.06.10-blake2b.2
-ARG CLN_COMMIT=66936757dea16af7cb53203dae4e8367b175ee59
+ARG CLN_VERSION=v26.06.10-blake2b.3
+ARG CLN_COMMIT=39d59707b1f202e8a523f19e66bad17c429b6d26
 
 # Shared base with common dependencies
 FROM debian:bookworm-slim AS base
@@ -48,13 +48,13 @@ RUN set -eu; \
 # BLAKE2b block header. Without it a node cannot parse the activation block and
 # dies on the first one.
 #
-# The hashes come from SHA256SUMS-v26.06.10-blake2b.2 (amd64) and SHA256SUMS-v26.06.10-blake2b.2-arm64, GPG-verified against A47D99B6DB0D715D40C59A2023AE8A8EA7E24E38.
+# The hashes come from SHA256SUMS-v26.06.10-blake2b.3 (amd64) and SHA256SUMS-v26.06.10-blake2b.3-arm64, GPG-verified against A47D99B6DB0D715D40C59A2023AE8A8EA7E24E38.
 FROM base AS lightningd-dist
 ARG TARGETARCH
 ARG CLN_REPO
 ARG CLN_VERSION
-ARG CLN_SHA256_AMD64=445113ffd66a38156ca303c259a97895446b5492b820cb4f26116575186b37c6
-ARG CLN_SHA256_ARM64=d55aa62f98e15a9a5535ae228426719dc2c3232dd1c96ad9566f1d279d4eeef2
+ARG CLN_SHA256_AMD64=1e6d62997218f30e3a0a7035db04bd4a3a93a9901a1d1a870fb3e980c3ee26ac
+ARG CLN_SHA256_ARM64=d86ca14a43386174c0fa96742f2f55a4ba3243a90bf45ab8b43b9a3f70292274
 RUN apt-get update -qq && \
     apt-get install -qq -y --no-install-recommends ca-certificates xz-utils && \
     rm -rf /var/lib/apt/lists/*
