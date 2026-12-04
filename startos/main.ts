@@ -14,7 +14,7 @@ import {
 import { setTimeout as sleep } from 'node:timers/promises'
 import { dirname } from 'node:path'
 import { literal } from './actions/payments'
-import { clnConfig } from './fileModels/config'
+import { clnConfig, normalizeNetwork } from './fileModels/config'
 import { storeJson } from './fileModels/store.json'
 import { vpnConfFile } from './fileModels/vpn.conf'
 import { i18n } from './i18n'
@@ -53,8 +53,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
    */
   console.info(i18n('Starting Core Lightning!'))
 
+  // One network, spelled one way, before anything reads it.
+  await normalizeNetwork(effects)
+
   // watch cln config for changes
   const conf = await clnConfig.read().const(effects)
+  const network = conf?.raw?.network ?? 'bitcoin'
+  // A regtest bitcoind keeps its cookie in its own network directory.
+  const bitcoinCookie =
+    network === 'regtest'
+      ? `${bitcoinDataDir}/regtest/.cookie`
+      : `${bitcoinDataDir}/.cookie`
 
   // bitcoind's RPC over the bridge, for the sync-progress bitcoin-cli below.
   const bitcoind = await bitcoindRpcBridge(effects)
@@ -138,7 +147,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   // Restart only when bitcoind writes a replacement cookie — an absent cookie
   // means bitcoind is down, and stopping lightningd then hangs its shutdown.
-  await FileHelper.string(`${await lightningSub.rootfs}/mnt/bitcoin/.cookie`)
+  await FileHelper.string(`${await lightningSub.rootfs}${bitcoinCookie}`)
     .read(
       (cookie) => cookie,
       (prev, next) => next === null || prev === next,
@@ -295,7 +304,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           for (const file of grpcCertFiles) {
             while (
               !(await access(
-                sdk.volumes.main.subpath(`./bitcoin/${file}`),
+                sdk.volumes.main.subpath(`./${network}/${file}`),
               ).then(
                 () => true,
                 () => false,
@@ -310,7 +319,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               sdk.volumes.public.subpath(`./grpc/${file}`),
               (tmp) =>
                 copyFile(
-                  sdk.volumes.main.subpath(`./bitcoin/${file}`),
+                  sdk.volumes.main.subpath(`./${network}/${file}`),
                   tmp,
                   constants.COPYFILE_EXCL,
                 ),
@@ -333,7 +342,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       exec: {
         command: ['node', '/app/apps/backend/dist/server.js'],
         env: {
-          BITCOIN_NETWORK: 'bitcoin',
+          BITCOIN_NETWORK: network,
           LIGHTNING_DATA_DIR: rootDir,
           APP_PROTOCOL: 'https',
           APP_HOST: '0.0.0.0',
@@ -417,7 +426,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               'bitcoin-cli',
               `--rpcconnect=${bitcoind.host}`,
               `--rpcport=${bitcoind.port}`,
-              '--rpccookiefile=/mnt/bitcoin/.cookie',
+              `--rpccookiefile=${bitcoinCookie}`,
               'getblockcount',
             ])
             if (bitcoinGetblockcount.exitCode !== 0) {
