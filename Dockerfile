@@ -72,6 +72,37 @@ RUN set -eu; \
     mkdir -p /dist/usr/local; \
     tar -xf "$TARBALL" -C /dist/usr/local --strip-components=2
 
+# Upstream Core Lightning, for the Recovery actions only, under its own prefix:
+# lightningd finds its subdaemons and builtin plugins relative to its own
+# binary, so each prefix is complete on its own.
+#
+# A node that kept following the SHA256d chain past the split has a database
+# on that chain. This build runs it there while its channels are closed and
+# its coins are moved, and it never opens a database the fork has upgraded.
+# No other node starts it.
+#
+# The hashes come from SHA256SUMS-v26.06.9 and SHA256SUMS-v26.06.9-arm64,
+# GPG-verified against maintainer key 4E4A142F8BD3C38A56B362ED578CAC08472545C5.
+FROM base AS lightningd-sha256d
+ARG TARGETARCH
+ARG SHA256D_CLN_VERSION=v26.06.9
+ARG SHA256D_CLN_SHA256_AMD64=da19bd04de3ebb2ae525cfc114b69bf45ce1c53fad7877d011b4fcaeacf0e45a
+ARG SHA256D_CLN_SHA256_ARM64=8bff3b55e41078fc98fb2f0bc454b975aed6fa858c4fe8d7a77e711f2a73e97e
+RUN apt-get update -qq && \
+    apt-get install -qq -y --no-install-recommends ca-certificates xz-utils && \
+    rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    case "$TARGETARCH" in \
+      amd64) SHA="$SHA256D_CLN_SHA256_AMD64" ;; \
+      arm64) SHA="$SHA256D_CLN_SHA256_ARM64" ;; \
+      *) echo "no ${SHA256D_CLN_VERSION} build for TARGETARCH ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    TARBALL="clightning-${SHA256D_CLN_VERSION}-Ubuntu-22.04-${TARGETARCH}.tar.xz"; \
+    curl -fsSLO "https://github.com/ElementsProject/lightning/releases/download/${SHA256D_CLN_VERSION}/${TARBALL}"; \
+    echo "${SHA}  ${TARBALL}" | sha256sum -c -; \
+    mkdir -p /dist/opt/cln-sha256d; \
+    tar -xf "$TARBALL" -C /dist/opt/cln-sha256d --strip-components=2
+
 # bitcoin-cli, which CLN's own plugin-bcli and our check-synced health check
 # both exec; without it lightningd dies at startup with "The Bitcoin backend
 # died". Checksums are from bitcoincore.org's SHA256SUMS.
@@ -102,11 +133,14 @@ RUN set -eu; \
 #
 # `libpq5` and `libsodium23` are lightningd's own runtime deps, previously
 # supplied by the upstream image.
+#
+# `sqlite3` is for the Recovery actions: a consistent copy of lightningd's
+# database (`.backup`) and read-only queries on it while lightningd is stopped.
 FROM debian:bookworm-slim AS final
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ca-certificates libev-dev libcurl4-gnutls-dev libsqlite3-dev libunwind-dev \
-    libpq5 libsodium23 wireguard-tools iptables iproute2 procps && \
+    libpq5 libsodium23 wireguard-tools iptables iproute2 procps sqlite3 && \
     rm -rf /var/lib/apt/lists/*
 
 # Mozilla's root store no longer includes emSign Root CA - C1 or emSign ECC Root
@@ -130,4 +164,5 @@ RUN set -eu; \
 
 COPY --from=bitcoin-cli /usr/bin/bitcoin-cli /usr/bin/bitcoin-cli
 COPY --from=lightningd-dist /dist/usr/local /usr/local
+COPY --from=lightningd-sha256d /dist/opt/cln-sha256d /opt/cln-sha256d
 COPY --from=sling /usr/local/bin/sling /usr/local/libexec/c-lightning/plugins/

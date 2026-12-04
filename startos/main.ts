@@ -1,5 +1,4 @@
 import { FileHelper } from '@start9labs/start-sdk'
-import { manifest as bitcoinManifest } from 'bitcoin-core-startos/startos/manifest'
 import { createHash } from 'node:crypto'
 import {
   access,
@@ -14,14 +13,25 @@ import {
 import { setTimeout as sleep } from 'node:timers/promises'
 import { dirname } from 'node:path'
 import { literal } from './actions/payments'
-import { clnConfig } from './fileModels/config'
+import {
+  clnConfig,
+  lightningNetwork,
+  normalizeNetwork,
+} from './fileModels/config'
 import { storeJson } from './fileModels/store.json'
 import { vpnConfFile } from './fileModels/vpn.conf'
 import { i18n } from './i18n'
+import { settleRecoveryCheck } from './recovery/detect'
+import { assertNotHalfFinished, finishIfRequested } from './recovery/finish'
+import { createBlake2bInstance } from './recovery/instance'
+import { blake2bInstance, primaryInstance } from './recovery/tools'
 import { sdk } from './sdk'
 import {
   bitcoinDataDir,
   bitcoindRpcBridge,
+  blake2bLightningDir,
+  blake2bPrefix,
+  blake2bRpcBridge,
   cliJson,
   clnrestPort,
   commandoEnv,
@@ -29,10 +39,12 @@ import {
   grpcCertFiles,
   grpcPort,
   mainMounts,
+  mountsWithBitcoin,
   paymentsRestrictions,
   paymentsRuneFile,
   paymentsRuneSource,
   rootDir,
+  sha256dPrefix,
   uiPort,
   wsPort,
 } from './utils'
@@ -53,8 +65,45 @@ export const main = sdk.setupMain(async ({ effects }) => {
    */
   console.info(i18n('Starting Core Lightning!'))
 
+  // One network, spelled one way, before anything reads it.
+  await normalizeNetwork(effects)
+
+  // A Recovery: Finish requested while the service was up: the data is moved
+  // here, before anything below reads the store or starts a daemon. A move
+  // that was interrupted is completed the same way, and a node whose SHA256d
+  // data is archived without the recovery being marked finished does not
+  // start at all.
+  await finishIfRequested(effects)
+  await assertNotHalfFinished(await lightningNetwork())
+
+  // A node that arrived from the stock package: nothing below may open its
+  // database until it is known which chain it followed, and, if it stopped
+  // before the split, until the user has chosen. The watch restarts main once
+  // that is settled; until then only this check runs.
+  await storeJson.read((s) => s.recoveryCheck ?? null).const(effects)
+  const held = await settleRecoveryCheck(effects)
+  if (held) {
+    console.info(held)
+    return sdk.Daemons.of(effects).addHealthCheck('recovery-check', {
+      ready: {
+        display: i18n('Recovery check'),
+        fn: async () => ({
+          result: 'loading',
+          message: (await settleRecoveryCheck(effects)) ?? i18n('Starting'),
+        }),
+      },
+      requires: [],
+    })
+  }
+
   // watch cln config for changes
   const conf = await clnConfig.read().const(effects)
+  const network = conf?.raw?.network ?? 'bitcoin'
+  // A regtest bitcoind keeps its cookie in its own network directory.
+  const bitcoinCookie =
+    network === 'regtest'
+      ? `${bitcoinDataDir}/regtest/.cookie`
+      : `${bitcoinDataDir}/.cookie`
 
   // bitcoind's RPC over the bridge, for the sync-progress bitcoin-cli below.
   const bitcoind = await bitcoindRpcBridge(effects)
@@ -63,6 +112,23 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const store = await storeJson.read().once()
   if (!store) {
     throw new Error('no store.json')
+  }
+  // During a recovery the node's own data is run by the SHA256d build, against
+  // the Bitcoin service that still follows that chain. The fork must not open
+  // this database until Recovery: Finish has put the BLAKE2b one in its place.
+  const prefix = store.recovery ? sha256dPrefix : blake2bPrefix
+  // A second lightningd, the fork, runs a copy of the data against the
+  // BLAKE2b service once the channels are closed (recovery/instance.ts).
+  const blake2bBridge = store.recovery ? await blake2bRpcBridge(effects) : null
+
+  // One-shot from Recovery: Finish: the gossip store gathered on the SHA256d
+  // chain is useless on BLAKE2b. The file is gone once this returns, so the
+  // flag is cleared here; the store watch below ignores this key.
+  if (store.wipeGossip) {
+    await rm(sdk.volumes.main.subpath(`./${network}/gossip_store`), {
+      force: true,
+    })
+    await storeJson.merge(effects, { wipeGossip: undefined })
   }
 
   const lightningdArgs: string[] = ['--database-upgrade=true']
@@ -87,6 +153,28 @@ export const main = sdk.setupMain(async ({ effects }) => {
     lightningdArgs.push(`--rescan=${store.rescan}`)
   }
 
+  // Unlike rescan this is a standing setting, toggled by Recovery: Offline Mode.
+  if (store.offline) {
+    lightningdArgs.push('--offline')
+  }
+
+  // Regtest after a recovery: entering one moved the test activation height
+  // from the config file to the store, because the SHA256d build refuses the
+  // option. The fork still needs it, so it goes on its command line.
+  if (
+    !store.recovery &&
+    network === 'regtest' &&
+    store.blake2bActivationHeight &&
+    !(conf?.raw as Record<string, unknown> | undefined)?.[
+      'dev-blake2b-activation-height'
+    ]
+  ) {
+    lightningdArgs.push(
+      '--developer',
+      `--dev-blake2b-activation-height=${store.blake2bActivationHeight}`,
+    )
+  }
+
   // `rescan` and `restore` are one-shot request flags (rescan set by the
   // Rescan Blockchain action, restore by the post-restore hook in backups.ts).
   // They are deliberately NOT cleared here: a session where lightningd never
@@ -109,20 +197,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const lightningSub = sdk.SubContainer.of(
     effects,
     { imageId: 'lightning' },
-    mainMounts.mountDependency<typeof bitcoinManifest>({
-      dependencyId: 'bitcoind',
-      mountpoint: bitcoinDataDir,
-      subpath: null,
-      readonly: true,
-      volumeId: 'main',
-    }),
+    mountsWithBitcoin(store.recovery),
     'lightning-sub',
   )
 
   const lightningGetinfo = async () => {
     for (let attempt = 1; ; attempt++) {
       const res = await lightningSub.exec([
-        'lightning-cli',
+        `${prefix}/bin/lightning-cli`,
         `--lightning-dir=${rootDir}`,
         'getinfo',
       ])
@@ -138,7 +220,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   // Restart only when bitcoind writes a replacement cookie — an absent cookie
   // means bitcoind is down, and stopping lightningd then hangs its shutdown.
-  await FileHelper.string(`${await lightningSub.rootfs}/mnt/bitcoin/.cookie`)
+  await FileHelper.string(`${await lightningSub.rootfs}${bitcoinCookie}`)
     .read(
       (cookie) => cookie,
       (prev, next) => next === null || prev === next,
@@ -164,7 +246,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       subcontainer: lightningSub,
       exec: {
         command: [
-          'lightningd',
+          `${prefix}/bin/lightningd`,
           `--lightning-dir=${rootDir}`,
           `--conf=${rootDir}/config`,
           ...lightningdArgs,
@@ -254,6 +336,22 @@ export const main = sdk.setupMain(async ({ effects }) => {
             await rename(tmp, dst)
           }
 
+          // During a recovery this node is on the SHA256d chain with its
+          // channels being closed: nothing is handed to dependent services,
+          // and what an earlier start handed out is taken back.
+          if (store.recovery) {
+            for (const path of [
+              sdk.volumes.public.subpath('./admin/.commando-env'),
+              paymentsRuneFile,
+              ...grpcCertFiles.map((file) =>
+                sdk.volumes.public.subpath(`./grpc/${file}`),
+              ),
+            ]) {
+              await rm(path, { force: true })
+            }
+            return null
+          }
+
           await exportFile(
             sdk.volumes.public.subpath('./admin/.commando-env'),
             (tmp) => copyFile(commandoEnv, tmp, constants.COPYFILE_EXCL),
@@ -295,7 +393,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           for (const file of grpcCertFiles) {
             while (
               !(await access(
-                sdk.volumes.main.subpath(`./bitcoin/${file}`),
+                sdk.volumes.main.subpath(`./${network}/${file}`),
               ).then(
                 () => true,
                 () => false,
@@ -310,7 +408,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               sdk.volumes.public.subpath(`./grpc/${file}`),
               (tmp) =>
                 copyFile(
-                  sdk.volumes.main.subpath(`./bitcoin/${file}`),
+                  sdk.volumes.main.subpath(`./${network}/${file}`),
                   tmp,
                   constants.COPYFILE_EXCL,
                 ),
@@ -333,7 +431,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       exec: {
         command: ['node', '/app/apps/backend/dist/server.js'],
         env: {
-          BITCOIN_NETWORK: 'bitcoin',
+          BITCOIN_NETWORK: network,
           LIGHTNING_DATA_DIR: rootDir,
           APP_PROTOCOL: 'https',
           APP_HOST: '0.0.0.0',
@@ -417,7 +515,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               'bitcoin-cli',
               `--rpcconnect=${bitcoind.host}`,
               `--rpcport=${bitcoind.port}`,
-              '--rpccookiefile=/mnt/bitcoin/.cookie',
+              `--rpccookiefile=${bitcoinCookie}`,
               'getblockcount',
             ])
             if (bitcoinGetblockcount.exitCode !== 0) {
@@ -460,14 +558,184 @@ export const main = sdk.setupMain(async ({ effects }) => {
           JSON.stringify(next?.customExternalHosts) &&
         JSON.stringify(prev?.clearnetVpn) ===
           JSON.stringify(next?.clearnetVpn) &&
+        prev?.offline === next?.offline &&
+        prev?.recovery === next?.recovery &&
+        prev?.blake2b === next?.blake2b &&
+        (next?.blake2bRescan === undefined ||
+          prev?.blake2bRescan === next?.blake2bRescan) &&
         (next?.rescan === undefined || prev?.rescan === next?.rescan) &&
         (next?.restore === undefined || prev?.restore === next?.restore),
     )
     .const(effects)
 
+  // The BLAKE2b instance of a recovery, once Close All has asked for it: the
+  // copy is made here rather than in the action, which StartOS stops after
+  // 120 s, and the daemon waits for it. Both run whenever the flag is set, so
+  // a copy that an earlier start did not finish is completed first.
+  const blake2bOn = store.recovery && store.blake2b
+  const blake2bCli = [
+    `${blake2bPrefix}/bin/lightning-cli`,
+    `--lightning-dir=${blake2bLightningDir}`,
+  ]
+  const blake2bGetinfo = () =>
+    lightningSub.exec([...blake2bCli, 'getinfo'], { timeout: 20_000 })
+
   // The restore oneshots are added conditionally via thunks so they stay in a
   // single chain with everything else.
   return baseDaemons
+    .addOneshot('blake2b-copy', () =>
+      blake2bOn
+        ? {
+            subcontainer: lightningSub,
+            exec: {
+              fn: async (subcontainer) => {
+                const primary = await primaryInstance(effects)
+                const secondary = await blake2bInstance(effects)
+                if (!secondary) return null
+                const made = await createBlake2bInstance(
+                  subcontainer,
+                  primary,
+                  secondary,
+                  {
+                    network: secondary.network,
+                    bridge: blake2bBridge,
+                    cookieDir: secondary.cookieDir,
+                    activationHeight: store.blake2bActivationHeight,
+                  },
+                )
+                console.log(
+                  made.copied
+                    ? `BLAKE2b instance: database copied to ${made.database}`
+                    : `BLAKE2b instance: database already at ${made.database}`,
+                )
+                return null
+              },
+            },
+            requires: [],
+          }
+        : null,
+    )
+    .addDaemon('lightningd-blake2b', () =>
+      blake2bOn
+        ? {
+            subcontainer: lightningSub,
+            exec: {
+              command: [
+                `${blake2bPrefix}/bin/lightningd`,
+                `--lightning-dir=${blake2bLightningDir}`,
+                `--conf=${blake2bLightningDir}/config`,
+                '--database-upgrade=true',
+                ...(store.blake2bRescan
+                  ? [`--rescan=${store.blake2bRescan}`]
+                  : []),
+              ],
+            },
+            ready: {
+              display: i18n('BLAKE2b Instance'),
+              fn: async () => {
+                const res = await blake2bGetinfo()
+                return res.exitCode === 0
+                  ? {
+                      result: 'success',
+                      message: i18n('The BLAKE2b instance answers RPC'),
+                    }
+                  : {
+                      result: 'loading',
+                      message: i18n('The BLAKE2b instance is starting'),
+                    }
+              },
+            },
+            requires: ['blake2b-copy'],
+          }
+        : null,
+    )
+    .addHealthCheck('blake2b-synced', () =>
+      blake2bOn
+        ? {
+            ready: {
+              display: i18n('BLAKE2b Chain'),
+              fn: async () => {
+                const res = await blake2bGetinfo()
+                if (res.exitCode !== 0) {
+                  return {
+                    result: 'loading',
+                    message: i18n('The BLAKE2b instance is not answering yet'),
+                  }
+                }
+                let height = 0
+                let warning = false
+                let backendBehind = false
+                try {
+                  const info = JSON.parse(res.stdout as string)
+                  height = info.blockheight
+                  warning = !!info.warning_lightningd_sync
+                  backendBehind = !!info.warning_bitcoind_sync
+                } catch {
+                  return {
+                    result: 'failure',
+                    message: `'lightning-cli getinfo' returned unparseable output: ${String(res.stdout)}`,
+                  }
+                }
+                if (backendBehind) {
+                  return {
+                    result: 'loading',
+                    message: i18n(
+                      'The BLAKE2b service (bitcoind) is not up to date with its network; the BLAKE2b instance is at height ${height} and waits for it.',
+                      { height: String(height) },
+                    ),
+                  }
+                }
+                if (!warning) {
+                  return {
+                    result: 'success',
+                    message: i18n(
+                      'The BLAKE2b instance is at the tip of the BLAKE2b chain, height ${height}',
+                      { height: String(height) },
+                    ),
+                  }
+                }
+                const tip = blake2bBridge
+                  ? await lightningSub.exec([
+                      'bitcoin-cli',
+                      `--rpcconnect=${blake2bBridge.host}`,
+                      `--rpcport=${blake2bBridge.port}`,
+                      `--rpccookiefile=${(await blake2bInstance(effects))?.cookieDir}/.cookie`,
+                      'getblockcount',
+                    ])
+                  : null
+                return {
+                  result: 'loading',
+                  message: i18n(
+                    'The BLAKE2b instance is reading the BLAKE2b chain: block ${height} of ${tip}. This takes a while after the first start.',
+                    {
+                      height: String(height),
+                      tip:
+                        tip?.exitCode === 0 ? String(tip.stdout).trim() : '?',
+                    },
+                  ),
+                }
+              },
+            },
+            requires: ['lightningd-blake2b'],
+          }
+        : null,
+    )
+    .addOneshot('blake2b-consume-rescan', () =>
+      blake2bOn && store.blake2bRescan
+        ? {
+            subcontainer: lightningSub,
+            exec: {
+              fn: async () => {
+                // The instance is up: its rescan can no longer be lost to a
+                // failed start. The store watch ignores this clear.
+                await storeJson.merge(effects, { blake2bRescan: undefined })
+                return null
+              },
+            },
+            requires: ['lightningd-blake2b'],
+          }
+        : null,
+    )
     .addOneshot('emergency-recover', () =>
       store.restore
         ? {

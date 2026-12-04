@@ -1,3 +1,4 @@
+import { readFile } from 'fs/promises'
 import { FileHelper, T, z } from '@start9labs/start-sdk'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -62,6 +63,8 @@ const iniEnum = <const T extends [string, ...string[]]>(values: T) =>
     .optional()
     .catch(undefined)
 
+export const networks = ['bitcoin', 'regtest'] as const
+
 export const funderPolicies = ['match', 'available', 'fixed'] as const
 export const clbossZerobasefees = [
   'default',
@@ -72,7 +75,26 @@ export const clbossZerobasefees = [
 
 export const shape = z.looseObject({
   // Enforced by StartOS
-  network: z.literal('bitcoin').catch('bitcoin'),
+  // Mainnet, unless the config file itself says regtest. No action offers
+  // regtest: a developer writes `network=regtest` into the file, with
+  // `developer` and `dev-blake2b-activation-height=<height>` beside it when
+  // the test chain activates BLAKE2b somewhere other than the default. Those
+  // two pass through untouched, like every key this model does not name.
+  //
+  // The last `network=` line wins, as it does for lightningd, so the package
+  // always names the network lightningd runs on.
+  network: z
+    .union([z.array(z.string()).transform((a) => a.at(-1)!), z.string()])
+    .pipe(z.enum(networks))
+    .catch('bitcoin'),
+  // lightningd also takes the network as a bare word. Those are modelled as
+  // "must be absent" and deleted on the next write, so `network=` is the only
+  // setting and the package and lightningd cannot disagree.
+  mainnet: z.undefined().catch(undefined),
+  regtest: z.undefined().catch(undefined),
+  testnet: z.undefined().catch(undefined),
+  testnet4: z.undefined().catch(undefined),
+  signet: z.undefined().catch(undefined),
   'bitcoin-rpcconnect': iniString,
   'bitcoin-rpcport': iniNumber,
   'bitcoin-retry-timeout': iniNumber,
@@ -423,7 +445,7 @@ function formToFile(
     'announce-addr': raw?.['announce-addr']?.filter((a): a is string => !!a),
 
     // Enforced
-    network: 'bitcoin' as const,
+    network: raw?.network === 'regtest' ? 'regtest' : 'bitcoin',
     // bitcoin-rpcconnect / bitcoin-rpcport come from `raw` (set to bitcoind's
     // bridge address by watchHosts), preserved across config-action writes;
     // absent until bitcoind's binding resolves.
@@ -432,6 +454,11 @@ function formToFile(
     'bitcoin-datadir': bitcoinDataDir,
     'bitcoin-rpcuser': undefined,
     'bitcoin-rpcpassword': undefined,
+    mainnet: undefined,
+    regtest: undefined,
+    testnet: undefined,
+    testnet4: undefined,
+    signet: undefined,
     'grpc-port': grpcPort,
     'grpc-host': '[::]',
     'rpc-file': rpcFile,
@@ -482,6 +509,41 @@ export const clnConfig = FileHelper.raw<FormData>(
   },
   (data) => fullConfigSpec.partialValidator.parse(data),
 )
+
+/**
+ * The network lightningd runs on, which is also the name of the subdirectory
+ * of the lightning directory that holds its wallet, database and gossip store.
+ * Pass `effects` to subscribe reactively; omit it for a one-shot read.
+ */
+export const lightningNetwork = async (effects?: T.Effects) => {
+  const network = clnConfig.read((c) => c.raw?.network)
+  return (
+    (await (effects ? network.const(effects) : network.once())) ?? 'bitcoin'
+  )
+}
+
+/**
+ * Rewrites a config file whose network lightningd and the package could read
+ * differently: more than one `network=` line, or a bare network word, which
+ * lightningd honours and this model does not carry. `main` calls it before
+ * lightningd starts, because a file edited by hand with the service stopped
+ * passes through no other write. Returns whether it rewrote the file.
+ */
+export const normalizeNetwork = async (effects: T.Effects) => {
+  const text = await readFile(
+    '/media/startos/volumes/main/config',
+    'utf-8',
+  ).catch(() => '')
+  const lines = text.split('\n').map((l) => l.trim())
+  const ambiguous =
+    lines.filter((l) => /^network\s*=/.test(l)).length > 1 ||
+    lines.some((l) => /^(mainnet|regtest|testnet|testnet4|signet)$/.test(l))
+  if (!ambiguous) return false
+  const form = await clnConfig.read().once()
+  if (!form) return false
+  await clnConfig.write(effects, form)
+  return true
+}
 
 // Every init and every update edge runs this, so a restored or updated config
 // never names a plugin that is no longer shipped.
