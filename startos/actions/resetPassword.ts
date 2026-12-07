@@ -3,7 +3,7 @@ import { configJson } from '../fileModels/config.json'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { hashUiPassword } from '../utils'
+import { dropIfNotRegular, hashUiPassword, uiConfigFile } from '../utils'
 
 export const resetPassword = sdk.Action.withoutInput(
   // id
@@ -35,6 +35,7 @@ export const resetPassword = sdk.Action.withoutInput(
       charset: 'a-z,A-Z,1-9,!,@,$,%,&,*',
       len: 22,
     })
+    await dropIfNotRegular(uiConfigFile)
     await configJson.merge(effects, {
       password: await hashUiPassword(password),
     })

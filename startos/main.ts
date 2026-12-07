@@ -24,6 +24,7 @@ import {
   adminCommandoEnv,
   adminRuneSource,
   bitcoinDataDir,
+  dropIfNotRegular,
   bitcoindRpcBridge,
   cliJson,
   clnrestPort,
@@ -280,6 +281,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           await rm(legacyCommandoEnv, { force: true })
 
           // The UI's runes. One that allows blacklistrune is the unrestricted kind: revoke it.
+          await dropIfNotRegular(commandoEnv)
           const ui = parse(await readFile(commandoEnv, 'utf-8').catch(() => ''))
           const sameNode = ui.LIGHTNING_PUBKEY === pubkey
           let uiRune = sameNode ? ui.LIGHTNING_RUNE : undefined

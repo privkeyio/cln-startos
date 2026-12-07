@@ -3,9 +3,10 @@ import { configJson } from '../fileModels/config.json'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { lockedUiPassword } from '../utils'
+import { dropIfNotRegular, lockedUiPassword, uiConfigFile } from '../utils'
 
 export const taskUiPassword = sdk.setupOnInit(async (effects) => {
+  await dropIfNotRegular(uiConfigFile)
   const isSet = await storeJson.read((s) => s.uiPasswordSet).const(effects)
   const password = await configJson.read((c) => c.password).once()
   if (password && isSet !== false) {

@@ -1,5 +1,6 @@
 import { T } from '@start9labs/start-sdk'
 import { createHash, randomBytes, scrypt } from 'node:crypto'
+import { lstat, rm } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import {
   rpcHostId as btcRpcHostId,
@@ -20,6 +21,16 @@ export const bitcoinDataDir = '/mnt/bitcoin'
 
 /** Host path of the runes the CLN Application UI authenticates with. */
 export const commandoEnv = '/media/startos/volumes/main/ui/.commando-env'
+
+/** Host path of the UI's settings, which hold its password hash. */
+export const uiConfigFile = '/media/startos/volumes/main/data/app/config.json'
+
+// The UI can write in main/ui and main/data/app. Remove a link, directory or FIFO it put at one of
+// its files, so the package never reads or writes another file through it.
+export async function dropIfNotRegular(path: string) {
+  const st = await lstat(path).catch(() => null)
+  if (st && !st.isFile()) await rm(path, { recursive: true, force: true })
+}
 
 /** Where versions before #blake:26.6.10:5 kept the UI's runes, in the volume root the UI mounted. */
 export const legacyCommandoEnv = '/media/startos/volumes/main/.commando-env'
