@@ -50,7 +50,7 @@ For each independent upstream source below: a link to its canonical repo, one co
 
 ### CLBOSS
 
-- Upstream: [chrisguida/clboss](https://github.com/chrisguida/clboss), the build that follows BLAKE2b, on top of [ksedgwic/clboss](https://github.com/ksedgwic/clboss). Its `vX.Y.Z-blake2b.N` tags are source-only; there are no GitHub releases.
+- Upstream: [chrisguida/clboss](https://github.com/chrisguida/clboss), the build that follows BLAKE2b, on top of [ksedgwic/clboss](https://github.com/ksedgwic/clboss). Its `vX.Y.Z-blake2b.N` releases are source-only, with no binaries.
 - Latest tag:
   ```sh
   gh api repos/chrisguida/clboss/tags --jq '.[0].name'
