@@ -32,12 +32,14 @@ import {
   grpcCertFiles,
   grpcPort,
   invoiceRestrictions,
+  legacyCommandoEnv,
   mainMounts,
   paymentsRestrictions,
   paymentsRuneFile,
   paymentsRuneSource,
   rootDir,
   uiPort,
+  uiMounts,
   uiRestrictions,
   wsPort,
 } from './utils'
@@ -50,9 +52,10 @@ import {
   vpnUpScript,
 } from './vpn'
 
-// The UI mounts all of main read-write, so remove whatever sits at the temporary name and create it
+// The UI can write in main/ui, so remove whatever sits at the temporary name and create it
 // exclusively rather than follow a link planted there.
 const writeExclusive = async (dst: string, data: string) => {
+  await mkdir(dirname(dst), { recursive: true })
   const tmp = `${dst}.tmp`
   await rm(tmp, { force: true })
   await writeFile(tmp, data, { flag: 'wx' })
@@ -264,9 +267,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
           }
           const { id: pubkey } = JSON.parse(getinfoRes.stdout as string)
 
-          // The UI's runes. Earlier versions gave the UI a rune restricted by a comment alone,
-          // which allows every method but createrune, and exported it in the CLNrest address and
-          // to public/admin. A rune that allows blacklistrune is that one: revoke it.
+          // Earlier versions gave the UI a rune restricted by a comment alone, which allows every
+          // method but createrune, kept it in the volume root and exported it in the CLNrest address
+          // and to public/admin. Revoke it before the file goes.
+          const legacyRune = parse(
+            await readFile(legacyCommandoEnv, 'utf-8').catch(() => ''),
+          ).LIGHTNING_RUNE
+          if (legacyRune && (await allows(legacyRune, 'getinfo'))) {
+            console.log('Commando config: revoking the earlier UI rune')
+            await blacklist(legacyRune)
+          }
+          await rm(legacyCommandoEnv, { force: true })
+
+          // The UI's runes. One that allows blacklistrune is the unrestricted kind: revoke it.
           const ui = parse(await readFile(commandoEnv, 'utf-8').catch(() => ''))
           const sameNode = ui.LIGHTNING_PUBKEY === pubkey
           let uiRune = sameNode ? ui.LIGHTNING_RUNE : undefined
@@ -409,20 +422,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
         {
           imageId: 'ui',
         },
-        mainMounts,
+        uiMounts,
         'cln-application-sub',
       ),
       exec: {
         command: ['node', '/app/apps/backend/dist/server.js'],
         env: {
           BITCOIN_NETWORK: 'bitcoin',
-          LIGHTNING_DATA_DIR: rootDir,
           APP_PROTOCOL: 'https',
           APP_HOST: '0.0.0.0',
           APP_PORT: String(uiPort),
           APP_CONFIG_FILE: `${rootDir}/data/app/config.json`,
           APP_LOG_FILE: `${rootDir}/data/app/application-cln.log`,
-          LIGHTNING_VARS_FILE: `${rootDir}/.commando-env`,
+          LIGHTNING_VARS_FILE: `${rootDir}/ui/.commando-env`,
           // Talk to lightningd over CLNrest, not commando. Commando rides the
           // Lightning peer protocol, and this build advertises a required
           // feature bit, so it refuses any peer that does not also adopt the

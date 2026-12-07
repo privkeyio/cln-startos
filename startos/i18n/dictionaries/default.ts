@@ -384,7 +384,7 @@ const dict = {
   'Create UI Password': 362,
   'Generate a new password for the CLN UI': 363,
   'Generate the password for the CLN UI': 364,
-  'Replaces the current CLN UI password. Browsers already signed in stay signed in until Core Lightning restarts.': 365,
+  'Replaces the current CLN UI password and restarts Core Lightning if it is running, which signs every browser out.': 365,
   'Your CLN UI password is below. Save it to a password manager.': 366,
   'Create a password to sign in to the CLN UI': 367,
 } as const

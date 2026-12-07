@@ -1,6 +1,6 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 import { readFile, writeFile } from 'fs/promises'
-import { commandoEnv } from '../utils'
+import { legacyCommandoEnv as commandoEnv } from '../utils'
 
 export const v_26_6_8_3 = VersionInfo.of({
   version: '26.6.8:3',

@@ -19,7 +19,10 @@ export const rootDir = '/root/.lightning'
 export const bitcoinDataDir = '/mnt/bitcoin'
 
 /** Host path of the runes the CLN Application UI authenticates with. */
-export const commandoEnv = '/media/startos/volumes/main/.commando-env'
+export const commandoEnv = '/media/startos/volumes/main/ui/.commando-env'
+
+/** Where versions before #blake:26.6.10:5 kept the UI's runes, in the volume root the UI mounted. */
+export const legacyCommandoEnv = '/media/startos/volumes/main/.commando-env'
 
 /** The unrestricted rune's own copy, kept in `main` so it is never read back from `public`. */
 export const adminRuneSource = '/media/startos/volumes/main/admin-commando-env'
@@ -30,6 +33,22 @@ export const adminCommandoEnv =
 
 export const publicMountpoint = '/mnt/public'
 export const rpcFile = `${publicMountpoint}/rpc/lightning-rpc`
+
+// The UI gets only its vars file and its own data: not hsm_secret, the RPC socket or the admin rune.
+// ui/ is read-write because the UI rewrites its vars file when it saves an invoice rune.
+export const uiMounts = sdk.Mounts.of()
+  .mountVolume({
+    volumeId: 'main',
+    subpath: 'ui',
+    mountpoint: `${rootDir}/ui`,
+    readonly: false,
+  })
+  .mountVolume({
+    volumeId: 'main',
+    subpath: 'data/app',
+    mountpoint: `${rootDir}/data/app`,
+    readonly: false,
+  })
 
 export const mainMounts = sdk.Mounts.of()
   .mountVolume({

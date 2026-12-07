@@ -50,10 +50,10 @@ Two images. The node's is built here: a signed release tarball is unpacked onto 
 
 The final stage also installs `wireguard-tools`, `iptables` and `iproute2` for the tunnel the hidden Clearnet VPN action brings up, and the manifest sets `virtualNetworking` so the container can create its interface. One plugin is dropped into the plugin directory at build time: **sling** (rebalancing), built from the upstream commit pinned by `SLING_COMMIT` against the `cln-rpc` crate of the pinned `privkeyio/lightning` release, because the upstream binary can't parse the `unified_sigs/even` channel type BLAKE2b channels report. Nothing is fetched at runtime, so the image is self-contained.
 
-| Subcontainer          | Purpose                                                   |
-| --------------------- | --------------------------------------------------------- |
-| `lightning-sub`       | `lightningd` and every oneshot, the one to `attach` to    |
-| `cln-application-sub` | The web UI, which talks to the node over its RPC and rune |
+| Subcontainer          | Purpose                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `lightning-sub`       | `lightningd` and every oneshot, the one to `attach` to                                                        |
+| `cln-application-sub` | The web UI, which talks to the node over CLNrest with its rune, and mounts only `main/ui` and `main/data/app` |
 
 ## Volume and Data Layout
 
@@ -66,12 +66,12 @@ Two volumes.
 
 **Dependents mount a tier of `public`, never `main`**, which holds `hsm_secret`. The tiers:
 
-| Tier       | Holds                                                                                                                                | Kept by                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `rpc`      | `lightning-rpc`, the node's RPC socket — full control                                                                                | `lightningd` itself: `rpc-file` is enforced to `/mnt/public/rpc/lightning-rpc`            |
-| `grpc`     | `ca.pem`, `client.pem`, `client-key.pem` — full control                                                                              | `export-credentials`, copied from the cln-grpc plugin's files in `bitcoin/` on each start |
-| `admin`    | `.commando-env` — an unrestricted rune and the node id, for use over CLNRest, since commando needs a peer that adopts the fork | `export-credentials`, copied from `main/admin-commando-env` on each start                  |
-| `payments` | `rune` — invoicing and paying only, for use over CLNRest                                                                             | `export-credentials`                                                                      |
+| Tier       | Holds                                                                                                                          | Kept by                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `rpc`      | `lightning-rpc`, the node's RPC socket — full control                                                                          | `lightningd` itself: `rpc-file` is enforced to `/mnt/public/rpc/lightning-rpc`            |
+| `grpc`     | `ca.pem`, `client.pem`, `client-key.pem` — full control                                                                        | `export-credentials`, copied from the cln-grpc plugin's files in `bitcoin/` on each start |
+| `admin`    | `.commando-env` — an unrestricted rune and the node id, for use over CLNRest, since commando needs a peer that adopts the fork | `export-credentials`, copied from `main/admin-commando-env` on each start                 |
+| `payments` | `rune` — invoicing and paying only, for use over CLNRest                                                                       | `export-credentials`                                                                      |
 
 The payments rune is restricted to `listfunds`, `invoice`, `pay`, `listinvoices`, `listpays` and `waitanyinvoice` (`paymentsRestrictions` in `startos/utils.ts`). On each start `export-credentials` keeps the existing rune if `checkrune` still accepts it and mints a new one otherwise, so after **Revoke All Runes** dependents get a fresh rune at the next start. Every copy is written to a temporary file and renamed into place, so a dependent never reads a partial file.
 
@@ -101,7 +101,7 @@ Two interactions are worth knowing because they produce a state neither setting 
 
 ### store.json
 
-`customExternalHosts` is the user-managed announced address override, `clearnetVpn` the Clearnet VPN's WireGuard configuration and companion-managed public address (kept verbatim; `vpn/wg0.conf` is generated from it on every start and never hand-edited), and `rescan` and `restore` are one-shot request flags.
+`customExternalHosts` is the user-managed announced address override, `clearnetVpn` the Clearnet VPN's WireGuard configuration and companion-managed public address (kept verbatim; `vpn/wg0.conf` is generated from it on every start and never hand-edited), `rescan` and `restore` are one-shot request flags, and `uiPasswordSet` records whether the web UI's password was generated or chosen by the owner (false while the locked placeholder is in place).
 
 Those two flags are deliberately **not** cleared when `main` reads them. A session where `lightningd` never comes up must not consume a request, or it vanishes silently — which is how a rescan requested during a crash loop used to be lost. A oneshot clears them only once the node answers RPC, and `main` ignores that clearing write so it does not bounce the service.
 
@@ -146,7 +146,7 @@ Four interfaces always, and two more depending on what is enabled.
 
 Install seeds the three models and switches CLNrest on — there is no wizard, and no credential is asked for. The service remains stopped until the user starts it; `lightningd` then creates `hsm_secret` on its first start.
 
-The one piece of setup the package performs is the runes. A oneshot keeps three, each regenerated when the node's identity changes or `checkrune` no longer accepts it: the web UI's, restricted to the methods its backend forwards (`uiRestrictions`), and its invoice rune (`invoice`, `listinvoices`) in `main/.commando-env`, and an unrestricted rune in `main/admin-commando-env` for `public/admin` and Show CLNrest Connection. A UI rune that still allows `blacklistrune` is the comment-only rune earlier versions issued and exported in the CLNrest address, and is blacklisted before a replacement is minted. A `checkrune` failure other than "not permitted", "not ours", "blacklisted" or a malformed rune stops the oneshot rather than keep that rune. The UI cannot start until it has run. At init, a node whose UI has no password gets a locked one and an important Create UI Password task.
+The one piece of setup the package performs is the runes. A oneshot keeps three, each regenerated when the node's identity changes or `checkrune` no longer accepts it: the web UI's, restricted to the methods its backend forwards (`uiRestrictions`), and its invoice rune (`invoice`, `listinvoices`) in `main/ui/.commando-env`, and an unrestricted rune in `main/admin-commando-env` for `public/admin` and Show CLNrest Connection. Earlier versions kept the UI's rune, restricted by a comment alone, in `main/.commando-env` and exported it in the CLNrest address. That rune is blacklisted and the file removed, and a UI rune that still allows `blacklistrune` is blacklisted the same way before a replacement is minted. A `checkrune` failure other than "not permitted", "not ours", "blacklisted" or a malformed rune stops the oneshot, so the UI and the exports do not start. `lightningd` and CLNrest keep running, so until a later start succeeds the old rune still works over CLNrest. The UI's Connect Wallet screen shows the UI's own rune, which cannot do everything a wallet needs. At init, a node whose UI has no password gets a locked one and an important Create UI Password task.
 
 The ordering that matters is Bitcoin's: the node starts, but `check-synced` reports Bitcoin's progress and then its own until both are caught up, which on a fresh Bitcoin node is the length of an initial block download.
 
@@ -194,7 +194,7 @@ Re-scans the chain for wallet outputs. Run it after a restore, or when an on-cha
 
 ### Create UI Password, Reset UI Password
 
-Generates a 22-character password, stores its scrypt hash in the web UI's `config.json` in cln-application's own format, and shows the password once. Named Create UI Password until one has been set. It does not touch the node, its runes, or any external application's access.
+Generates a 22-character password, stores its scrypt hash in the web UI's `config.json` in cln-application's own format, and shows the password once. Named Create UI Password until one has been set. Resetting a password that was set restarts Core Lightning when it is running, because the UI keeps sessions for a day under a key it draws at each start. It does not touch the node's runes or any external application's access.
 
 ### Show CLNrest Connection
 
@@ -224,12 +224,13 @@ Read-only, running only: the node's identity and current state.
 
 ## Tasks
 
-The package raises one task after a restore; a companion package can raise the hidden Clearnet VPN action as another.
+The package raises Create UI Password while the web UI has no password of the owner's, and Rescan Blockchain after a restore. A companion package can raise the hidden Clearnet VPN action as another.
 
-| Task              | Severity    | Raised when                                                         | Cleared when                                                         |
-| ----------------- | ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Rescan Blockchain | `important` | Immediately after a backup restore                                  | The action runs                                                      |
-| Clearnet VPN      | `important` | Only when a companion package raises it with a tunnel for this node | The stored configuration matches what the companion package proposes |
+| Task               | Severity    | Raised when                                                                  | Cleared when                                                         |
+| ------------------ | ----------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Create UI Password | `important` | At init, when the web UI has no password or still has the locked placeholder | The action runs                                                      |
+| Rescan Blockchain  | `important` | Immediately after a backup restore                                           | The action runs                                                      |
+| Clearnet VPN       | `important` | Only when a companion package raises it with a tunnel for this node          | The stored configuration matches what the companion package proposes |
 
 The reason is that a restored node reports an **on-chain balance of zero** until the chain is rescanned, and nothing else in the interface explains why. `important` rather than `critical`: the node should keep running — indeed it must, for the rescan to proceed.
 
@@ -354,6 +355,7 @@ actions:
   - receive-payment # only-running
   - clearnet-vpn # hidden; raised as a task by a companion package
 tasks:
+  - { action: reset-password, severity: important } # raised while the UI has no owner password
   - { action: rescan-blockchain, severity: important } # raised after a restore
   - { action: clearnet-vpn, severity: important } # only when a companion package raises it
 health_checks:

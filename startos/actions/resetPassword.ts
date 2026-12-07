@@ -19,7 +19,7 @@ export const resetPassword = sdk.Action.withoutInput(
         : i18n('Generate the password for the CLN UI'),
       warning: isSet
         ? i18n(
-            'Replaces the current CLN UI password. Browsers already signed in stay signed in until Core Lightning restarts.',
+            'Replaces the current CLN UI password and restarts Core Lightning if it is running, which signs every browser out.',
           )
         : null,
       allowedStatuses: 'any',
@@ -30,6 +30,7 @@ export const resetPassword = sdk.Action.withoutInput(
 
   // the execution function
   async ({ effects }) => {
+    const wasSet = await storeJson.read((s) => s.uiPasswordSet).once()
     const password = utils.getDefaultString({
       charset: 'a-z,A-Z,1-9,!,@,$,%,&,*',
       len: 22,
@@ -38,6 +39,10 @@ export const resetPassword = sdk.Action.withoutInput(
       password: await hashUiPassword(password),
     })
     await storeJson.merge(effects, { uiPasswordSet: true })
+    // The UI keeps sessions signed in for a day under a key it draws at each start, so restarting
+    // it is the only way to end the sessions the old password opened.
+    const status = await sdk.getStatus(effects).once()
+    if (wasSet && status?.desired.main === 'running') await sdk.restart(effects)
 
     return {
       version: '1',
