@@ -1,4 +1,6 @@
 import { T } from '@start9labs/start-sdk'
+import { createHash, randomBytes, scrypt } from 'node:crypto'
+import { promisify } from 'node:util'
 import {
   rpcHostId as btcRpcHostId,
   rpcPort as btcRpcPort,
@@ -16,8 +18,15 @@ export const grpcPort = 2106
 export const rootDir = '/root/.lightning'
 export const bitcoinDataDir = '/mnt/bitcoin'
 
-/** Host path of the rune the CLN Application UI authenticates with. */
+/** Host path of the runes the CLN Application UI authenticates with. */
 export const commandoEnv = '/media/startos/volumes/main/.commando-env'
+
+/** The unrestricted rune's own copy, kept in `main` so it is never read back from `public`. */
+export const adminRuneSource = '/media/startos/volumes/main/admin-commando-env'
+
+/** Host path of the unrestricted rune dependents mount as `public/admin`. */
+export const adminCommandoEnv =
+  '/media/startos/volumes/public/admin/.commando-env'
 
 export const publicMountpoint = '/mnt/public'
 export const rpcFile = `${publicMountpoint}/rpc/lightning-rpc`
@@ -44,6 +53,35 @@ export const paymentsRuneSource = '/media/startos/volumes/main/payments-rune'
 
 /** cln-grpc's mTLS files in the lightning dir, copied to `public/grpc` for dependents. */
 export const grpcCertFiles = ['ca.pem', 'client.pem', 'client-key.pem']
+
+// The methods cln-application 26.09's backend forwards (ALLOWED_METHODS in
+// apps/backend/source/controllers/lightning.ts), less createrune, which lightningd allows only an
+// unrestricted rune. Re-check this list on every cln-application bump.
+export const uiRestrictions = [
+  [
+    'getinfo',
+    'listfunds',
+    'listpeers',
+    'listpeerchannels',
+    'listnodes',
+    'sql',
+    'listsqlschemas',
+    'feerates',
+    'fundchannel',
+    'close',
+    'withdraw',
+    'newaddr',
+    'pay',
+    'keysend',
+    'invoice',
+    'offer',
+    'decode',
+    'fetchinvoice',
+  ].map((m) => `method=${m}`),
+]
+
+// What cln-application's Connect Wallet screen shows and recognizes as its invoice rune.
+export const invoiceRestrictions = [['method=invoice', 'method=listinvoices']]
 
 // Invoicing and paying only: no withdraw, close, fundchannel or connect.
 export const paymentsRestrictions = [
@@ -94,3 +132,20 @@ export const bitcoindRpcBridge = async (effects: T.Effects) => {
   const [host, port] = addr.split(':')
   return { host, port: Number(port) }
 }
+
+// cln-application's stored format (shared/utils.ts hashPassword): scrypt$N$salt$key, N=16384, keylen 64.
+const uiPasswordHash = (salt: Buffer, key: Buffer) =>
+  ['scrypt', 16384, salt.toString('hex'), key.toString('hex')].join('$')
+
+// cln-application's login page submits the password's SHA-256 hex digest.
+export async function hashUiPassword(password: string) {
+  const salt = randomBytes(16)
+  const digest = createHash('sha256').update(password).digest('hex')
+  return uiPasswordHash(
+    salt,
+    (await promisify(scrypt)(digest, salt, 64)) as Buffer,
+  )
+}
+
+export const lockedUiPassword = () =>
+  uiPasswordHash(randomBytes(16), randomBytes(64))

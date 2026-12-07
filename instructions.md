@@ -9,7 +9,7 @@
 
 - A **Core Lightning** node (`lightningd`) running mainnet, with an auto-created wallet on first start.
 - A **Web UI** (CLN Application) for managing channels, payments, and invoices, with its own password set on first access.
-- A **JSON-RPC** interface, a **gRPC** interface, and (when enabled) a **CLNrest** REST interface that publishes a URL containing a pre-generated rune for wallet apps.
+- A **JSON-RPC** interface, a **gRPC** interface, and (when enabled) a **CLNrest** REST interface for wallet apps.
 - An optional **Clams Websocket** endpoint for Clams Remote.
 - **Sling** (channel rebalancing), built into the image as a plugin.
 - No watchtower: The Eye of Satoshi's tower cannot read BLAKE2b block headers, so the watchtower returns once it supports BLAKE2b.
@@ -21,7 +21,7 @@
 1. Install and fully sync the **Knots** flavor of **Bitcoin** if you haven't already.
 2. Start Core Lightning. The wallet is created automatically on first start; no seed phrase setup is required.
 3. Open the **Web UI** interface and set the UI password on first access. Save this password — it is independent of your StartOS credentials. After 5 wrong passwords within 15 minutes, the Web UI pauses logins for everyone for 15 minutes; restart Core Lightning to clear it sooner.
-4. To connect a wallet app or other client, run the **Create Rune** action to generate a rune with only the permissions the app needs, or use the rune embedded in the **CLNrest** interface URL, which can spend your node's funds.
+4. To connect a wallet app or other client, run the **Create Rune** action to generate a rune with only the permissions the app needs, or run **Show CLNrest Connection** for the CLNrest address with an unrestricted rune, which can spend your node's funds.
 
 ## Using Core Lightning
 
@@ -31,7 +31,7 @@
 - **RPC** — JSON-RPC over HTTP for `lightning-cli` and scripts.
 - **Peer** — the Lightning peer-to-peer port; share this address with peers who want to open channels with you.
 - **grpc** — the gRPC API for apps and plugins that prefer typed RPC.
-- **CLNrest** — REST API. When enabled, the published URL contains the rune wallet apps need to authenticate. The scheme tells wallets like Zeus which protocol to use: `clnrest+http://` for plain-HTTP addresses (use this for Tor onion addresses — Tor already encrypts) and `clnrest+https://` for SSL addresses (LAN/clearnet).
+- **CLNrest** — REST API. The published URL carries no rune, since other services on the server can read it: run **Show CLNrest Connection** for the address with the rune a wallet needs. The scheme tells wallets like Zeus which protocol to use: `clnrest+http://` for plain-HTTP addresses (use this for Tor onion addresses — Tor already encrypts) and `clnrest+https://` for SSL addresses (LAN/clearnet).
 - **Clams Websocket** — websocket endpoint for Clams Remote, shown when the `clams-remote-websocket` option is on.
 
 If you publish the **Peer** interface through StartTunnel to keep your home IP private, send Core Lightning's outbound traffic through that tunnel too. Connections Core Lightning opens itself, to the peers it connects to and opens channels with, otherwise leave through your home router, so those peers see your home IP. In Tor-only mode this doesn't apply. If you use the tunnel for another reason, such as a port your router can't forward, there is nothing to change.
@@ -48,7 +48,8 @@ If you publish the **Peer** interface through StartTunnel to keep your home IP p
 - **Plugins** — enable or disable CLNrest and Sling.
 - **Experimental Features** — toggle shutdown-wrong-funding and dual funding / liquidity ads (with policy, fuzz percentage, fund probability, and merchant lease-fee settings). Dual-funding amounts are in satoshis, except Channel Fee Max Base, which is in millisatoshis.
 - **Rescan Blockchain** — rescan the blockchain from a given depth or block height. **Required after restoring from backup** — the wallet balance reads zero until a rescan completes.
-- **Reset UI Password** — clear the CLN Application UI password so you can set a new one on your next visit from its `.local`, IP, or `.onion` address. It asks you to confirm first, because the current password stops working.
+- **Show CLNrest Connection** — each CLNrest address with this node's unrestricted rune, masked, copyable and as a QR code, for a wallet such as Zeus. Anyone holding it can spend your funds.
+- **Create UI Password** / **Reset UI Password** — generate a new CLN Application UI password and show it once. A node without a UI password gets a locked one and a task to create it, so no visitor can set the first password.
 - **Delete Gossip Store** — delete a corrupted `gossip_store`; CLN will rebuild it from peers on next start, and payments may not find a route until it has. Available when the service is stopped, and asks you to confirm first.
 
 ### Paying and receiving

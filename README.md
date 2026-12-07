@@ -70,7 +70,7 @@ Two volumes.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `rpc`      | `lightning-rpc`, the node's RPC socket — full control                                                                                | `lightningd` itself: `rpc-file` is enforced to `/mnt/public/rpc/lightning-rpc`            |
 | `grpc`     | `ca.pem`, `client.pem`, `client-key.pem` — full control                                                                              | `export-credentials`, copied from the cln-grpc plugin's files in `bitcoin/` on each start |
-| `admin`    | `.commando-env` — the web UI's unrestricted rune and node id, for use over CLNRest, since commando needs a peer that adopts the fork | `export-credentials`, copied from the volume root on each start                           |
+| `admin`    | `.commando-env` — an unrestricted rune and the node id, for use over CLNRest, since commando needs a peer that adopts the fork | `export-credentials`, copied from `main/admin-commando-env` on each start                  |
 | `payments` | `rune` — invoicing and paying only, for use over CLNRest                                                                             | `export-credentials`                                                                      |
 
 The payments rune is restricted to `listfunds`, `invoice`, `pay`, `listinvoices`, `listpays` and `waitanyinvoice` (`paymentsRestrictions` in `startos/utils.ts`). On each start `export-credentials` keeps the existing rune if `checkrune` still accepts it and mints a new one otherwise, so after **Revoke All Runes** dependents get a fresh rune at the next start. Every copy is written to a temporary file and renamed into place, so a dependent never reads a partial file.
@@ -140,13 +140,13 @@ Four interfaces always, and two more depending on what is enabled.
 
 **gRPC is forwarded as a plain TCP port, with no StartOS TLS listener in front of it.** The plugin performs its own mutual TLS, and its certificate names only `cln` and `localhost`, so every client that verifies it sends `cln` as the TLS server name whatever address it dials. A terminating listener would present the device certificate and strip the client's; a passthrough listener routes by server name and refuses one that is not an address of the interface, which `cln` never is. The binding is a raw forward deliberately — either TLS arrangement would look correct and refuse every client.
 
-**CLNrest carries its own credential in the address.** The interface's URL includes the rune the package generated, and its scheme is overridden to `clnrest+https` or `clnrest+http` so that a wallet reading the scheme knows which transport to use — a bare `clnrest://` is assumed to be TLS, which would be wrong for the Tor address.
+**CLNrest carries no credential in the address.** Any installed service can read another's exported interfaces, query included, so the rune is given to the owner by the Show CLNrest Connection action instead. The interface's scheme is overridden to `clnrest+https` or `clnrest+http` so that a wallet reading the scheme knows which transport to use — a bare `clnrest://` is assumed to be TLS, which would be wrong for the Tor address.
 
 ## Installation and First-Run Flow
 
 Install seeds the three models and switches CLNrest on — there is no wizard, and no credential is asked for. The service remains stopped until the user starts it; `lightningd` then creates `hsm_secret` on its first start.
 
-The one piece of setup the package performs is the web UI's credential. A oneshot creates a rune scoped to the application and records it alongside the node's public key, regenerating it only if the node's identity changes or the rune is missing. The UI cannot start until that has happened.
+The one piece of setup the package performs is the runes. A oneshot keeps three, each regenerated when the node's identity changes or `checkrune` no longer accepts it: the web UI's, restricted to the methods its backend forwards (`uiRestrictions`), and its invoice rune (`invoice`, `listinvoices`) in `main/.commando-env`, and an unrestricted rune in `main/admin-commando-env` for `public/admin` and Show CLNrest Connection. A UI rune that still allows `blacklistrune` is the comment-only rune earlier versions issued and exported in the CLNrest address, and is blacklisted before a replacement is minted. A `checkrune` failure other than "not permitted", "not ours", "blacklisted" or a malformed rune stops the oneshot rather than keep that rune. The UI cannot start until it has run. At init, a node whose UI has no password gets a locked one and an important Create UI Password task.
 
 The ordering that matters is Bitcoin's: the node starts, but `check-synced` reports Bitcoin's progress and then its own until both are caught up, which on a fresh Bitcoin node is the length of an initial block download.
 
@@ -192,9 +192,13 @@ Re-scans the chain for wallet outputs. Run it after a restore, or when an on-cha
 - **Cost:** hours. `check-synced` stays red for the duration; leave the node and Bitcoin running.
 - **Repeat safety:** safe to re-run. Because the flag is only consumed once the node answers RPC, a request survives a failed start rather than being silently dropped.
 
-### Reset UI Password
+### Create UI Password, Reset UI Password
 
-Clears the web UI's password in its `config.json`; whoever next opens the UI sets a new one. It asks for confirmation when a password is set, and does nothing visible when none is. It does not touch the node, its runes, or any external application's access.
+Generates a 22-character password, stores its scrypt hash in the web UI's `config.json` in cln-application's own format, and shows the password once. Named Create UI Password until one has been set. It does not touch the node, its runes, or any external application's access.
+
+### Show CLNrest Connection
+
+Shows each enabled CLNrest address with the unrestricted rune from `main/admin-commando-env` appended, masked, copyable and as a QR code. Disabled while CLNrest is off.
 
 ### Delete Gossip Store
 
@@ -332,7 +336,7 @@ interfaces:
   rpc: { type: api, port: 8080 }
   peer: { type: p2p, port: 9735 }
   grpc: { type: api, port: 2106 } # raw TCP forward; the plugin's own mutual TLS
-  clnrest: { type: api, port: 3010 } # when enabled; URL carries the rune
+  clnrest: { type: api, port: 3010 } # when enabled; no rune in the URL
   websocket: { type: api, port: 7272 } # when the Clams websocket is enabled
 actions:
   - config
@@ -340,9 +344,10 @@ actions:
   - experimental
   - createrune # only-running; read-only, custom restrictions, or unrestricted
   - revoke-runes
+  - clnrest-connection # disabled while CLNrest is off
   - display-seed # hidden with no wallet; disabled on a pre-BIP-39 wallet
   - rescan-blockchain
-  - reset-password
+  - reset-password # Create UI Password until one is set
   - delete-gossip-store # only-stopped
   - node-info
   - pay-invoice # only-running; a companion service may raise it as a task

@@ -372,6 +372,21 @@ const dict = {
   'Restrictions must be a JSON array of arrays of strings, with at least one string in each, such as [["method=getinfo"]].': 351,
   'Created a read-only rune.': 352,
   'Created a rune limited to the restrictions you entered.': 353,
+  // Show CLNrest Connection and the UI password
+  'Show CLNrest Connection': 354,
+  "Show the CLNrest address with this node's unrestricted rune, for connecting a wallet such as Zeus.": 355,
+  'This connection has full control of your node, funds included. Give it only to a wallet you trust.': 356,
+  'Enable CLNrest in Plugins first.': 357,
+  'CLNrest Not Ready': 358,
+  'Start Core Lightning and wait for it to finish starting, then run this action again.': 359,
+  'CLNrest Connection': 360,
+  "Scan or paste one of these into your wallet. Each carries this node's unrestricted rune: anyone holding it can spend your funds. Use the clnrest+http address for Tor and a clnrest+https address on your LAN or a domain.": 361,
+  'Create UI Password': 362,
+  'Generate a new password for the CLN UI': 363,
+  'Generate the password for the CLN UI': 364,
+  'Replaces the current CLN UI password. Browsers already signed in stay signed in until Core Lightning restarts.': 365,
+  'Your CLN UI password is below. Save it to a password manager.': 366,
+  'Create a password to sign in to the CLN UI': 367,
 } as const
 
 /**
