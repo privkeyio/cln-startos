@@ -14,6 +14,35 @@ RUN apt-get update -qq && \
     curl && \
     rm -rf /var/lib/apt/lists/*
 
+# clboss, the build that follows BLAKE2b (chrisguida/clboss): it reads the
+# 164-byte block header and swaps through services on the BLAKE2b chain.
+# CLBOSS_COMMIT is the commit the signed tag CLBOSS_VERSION points at.
+FROM base AS clboss
+ARG CLBOSS_REPO=chrisguida/clboss
+ARG CLBOSS_VERSION=v0.17.3-blake2b.3
+ARG CLBOSS_COMMIT=324023b420633aa5efdf7ae2f681b9f803dcf575
+RUN apt-get update -qq && \
+    apt-get install -qq -y --no-install-recommends \
+    autoconf-archive \
+    automake \
+    ca-certificates \
+    libcurl4-gnutls-dev \
+    libev-dev \
+    libsqlite3-dev \
+    libtool \
+    libunwind-dev && \
+    rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    git clone --quiet --depth 1 --branch "$CLBOSS_VERSION" "https://github.com/${CLBOSS_REPO}" /src/clboss; \
+    test "$(git -C /src/clboss rev-parse HEAD)" = "$CLBOSS_COMMIT"; \
+    cd /src/clboss; \
+    autoreconf -i; \
+    ./configure; \
+    ./generate_commit_hash.sh; \
+    make -j"$(nproc)"; \
+    make install; \
+    strip /usr/local/bin/clboss
+
 # sling, built from source against our fork's cln-rpc.
 #
 # The upstream binary uses the crates.io cln-rpc, which can't parse the
@@ -130,4 +159,5 @@ RUN set -eu; \
 
 COPY --from=bitcoin-cli /usr/bin/bitcoin-cli /usr/bin/bitcoin-cli
 COPY --from=lightningd-dist /dist/usr/local /usr/local
+COPY --from=clboss /usr/local/bin/clboss /usr/local/libexec/c-lightning/plugins/
 COPY --from=sling /usr/local/bin/sling /usr/local/libexec/c-lightning/plugins/
