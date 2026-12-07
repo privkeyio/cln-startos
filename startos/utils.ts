@@ -1,4 +1,7 @@
 import { T } from '@start9labs/start-sdk'
+import { createHash, randomBytes, scrypt } from 'node:crypto'
+import { lstat, rm } from 'node:fs/promises'
+import { promisify } from 'node:util'
 import {
   rpcHostId as btcRpcHostId,
   rpcPort as btcRpcPort,
@@ -16,11 +19,47 @@ export const grpcPort = 2106
 export const rootDir = '/root/.lightning'
 export const bitcoinDataDir = '/mnt/bitcoin'
 
-/** Host path of the rune the CLN Application UI authenticates with. */
-export const commandoEnv = '/media/startos/volumes/main/.commando-env'
+/** Host path of the runes the CLN Application UI authenticates with. */
+export const commandoEnv = '/media/startos/volumes/main/ui/.commando-env'
+
+/** Host path of the UI's settings, which hold its password hash. */
+export const uiConfigFile = '/media/startos/volumes/main/data/app/config.json'
+
+// The UI can write in main/ui and main/data/app. Remove a link, directory or FIFO it put at one of
+// its files, so the package never reads or writes another file through it.
+export async function dropIfNotRegular(path: string) {
+  const st = await lstat(path).catch(() => null)
+  if (st && !st.isFile()) await rm(path, { recursive: true, force: true })
+}
+
+/** Where versions before #blake:26.6.10:5 kept the UI's runes, in the volume root the UI mounted. */
+export const legacyCommandoEnv = '/media/startos/volumes/main/.commando-env'
+
+/** The unrestricted rune's own copy, kept in `main` so it is never read back from `public`. */
+export const adminRuneSource = '/media/startos/volumes/main/admin-commando-env'
+
+/** Host path of the unrestricted rune dependents mount as `public/admin`. */
+export const adminCommandoEnv =
+  '/media/startos/volumes/public/admin/.commando-env'
 
 export const publicMountpoint = '/mnt/public'
 export const rpcFile = `${publicMountpoint}/rpc/lightning-rpc`
+
+// The UI gets only its vars file and its own data: not hsm_secret, the RPC socket or the admin rune.
+// ui/ is read-write because the UI rewrites its vars file when it saves an invoice rune.
+export const uiMounts = sdk.Mounts.of()
+  .mountVolume({
+    volumeId: 'main',
+    subpath: 'ui',
+    mountpoint: `${rootDir}/ui`,
+    readonly: false,
+  })
+  .mountVolume({
+    volumeId: 'main',
+    subpath: 'data/app',
+    mountpoint: `${rootDir}/data/app`,
+    readonly: false,
+  })
 
 export const mainMounts = sdk.Mounts.of()
   .mountVolume({
@@ -44,6 +83,35 @@ export const paymentsRuneSource = '/media/startos/volumes/main/payments-rune'
 
 /** cln-grpc's mTLS files in the lightning dir, copied to `public/grpc` for dependents. */
 export const grpcCertFiles = ['ca.pem', 'client.pem', 'client-key.pem']
+
+// The methods cln-application 26.09's backend forwards (ALLOWED_METHODS in
+// apps/backend/source/controllers/lightning.ts), less createrune, which lightningd allows only an
+// unrestricted rune. Re-check this list on every cln-application bump.
+export const uiRestrictions = [
+  [
+    'getinfo',
+    'listfunds',
+    'listpeers',
+    'listpeerchannels',
+    'listnodes',
+    'sql',
+    'listsqlschemas',
+    'feerates',
+    'fundchannel',
+    'close',
+    'withdraw',
+    'newaddr',
+    'pay',
+    'keysend',
+    'invoice',
+    'offer',
+    'decode',
+    'fetchinvoice',
+  ].map((m) => `method=${m}`),
+]
+
+// What cln-application's Connect Wallet screen shows and recognizes as its invoice rune.
+export const invoiceRestrictions = [['method=invoice', 'method=listinvoices']]
 
 // Invoicing and paying only: no withdraw, close, fundchannel or connect.
 export const paymentsRestrictions = [
@@ -94,3 +162,20 @@ export const bitcoindRpcBridge = async (effects: T.Effects) => {
   const [host, port] = addr.split(':')
   return { host, port: Number(port) }
 }
+
+// cln-application's stored format (shared/utils.ts hashPassword): scrypt$N$salt$key, N=16384, keylen 64.
+const uiPasswordHash = (salt: Buffer, key: Buffer) =>
+  ['scrypt', 16384, salt.toString('hex'), key.toString('hex')].join('$')
+
+// cln-application's login page submits the password's SHA-256 hex digest.
+export async function hashUiPassword(password: string) {
+  const salt = randomBytes(16)
+  const digest = createHash('sha256').update(password).digest('hex')
+  return uiPasswordHash(
+    salt,
+    (await promisify(scrypt)(digest, salt, 64)) as Buffer,
+  )
+}
+
+export const lockedUiPassword = () =>
+  uiPasswordHash(randomBytes(16), randomBytes(64))

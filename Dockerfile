@@ -20,7 +20,7 @@ RUN apt-get update -qq && \
 # `unified_sigs/even` channel type BLAKE2b channels report, so it fails on
 # every listpeerchannels.  Our cln-rpc is the same 0.7.0 with that variant.
 FROM rust:1.88.0-bookworm@sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0 AS sling
-ARG SLING_COMMIT=1f02eb9c1aa720f92ac839a4d0f425ad82eab1e4
+ARG SLING_COMMIT=51d0b271c5b4f80a0ef1f3d693f20196b1270a89
 ARG CLN_REPO
 ARG CLN_VERSION
 ARG CLN_COMMIT

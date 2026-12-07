@@ -1,7 +1,7 @@
 import { IMPOSSIBLE, T, VersionInfo } from '@start9labs/start-sdk'
 import { readFile, writeFile } from 'fs/promises'
 import { removeDroppedPlugins } from '../fileModels/config'
-import { commandoEnv } from '../utils'
+import { legacyCommandoEnv as commandoEnv } from '../utils'
 
 //CLBOSS and the watchtower client are no longer shipped, so a config that loaded either
 //names a binary that is not there and lightningd exits at startup. Every edge into this

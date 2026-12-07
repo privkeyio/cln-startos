@@ -1,6 +1,7 @@
 import { FileHelper } from '@start9labs/start-sdk'
 import { manifest as bitcoinManifest } from 'bitcoin-core-startos/startos/manifest'
 import { createHash } from 'node:crypto'
+import { parse } from 'dotenv'
 import {
   access,
   constants,
@@ -20,7 +21,10 @@ import { vpnConfFile } from './fileModels/vpn.conf'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import {
+  adminCommandoEnv,
+  adminRuneSource,
   bitcoinDataDir,
+  dropIfNotRegular,
   bitcoindRpcBridge,
   cliJson,
   clnrestPort,
@@ -28,12 +32,16 @@ import {
   errorMessage,
   grpcCertFiles,
   grpcPort,
+  invoiceRestrictions,
+  legacyCommandoEnv,
   mainMounts,
   paymentsRestrictions,
   paymentsRuneFile,
   paymentsRuneSource,
   rootDir,
   uiPort,
+  uiMounts,
+  uiRestrictions,
   wsPort,
 } from './utils'
 import {
@@ -44,6 +52,16 @@ import {
   vpnIface,
   vpnUpScript,
 } from './vpn'
+
+// The UI can write in main/ui, so remove whatever sits at the temporary name and create it
+// exclusively rather than follow a link planted there.
+const writeExclusive = async (dst: string, data: string) => {
+  await mkdir(dirname(dst), { recursive: true })
+  const tmp = `${dst}.tmp`
+  await rm(tmp, { force: true })
+  await writeFile(tmp, data, { flag: 'wx' })
+  await rename(tmp, dst)
+}
 
 export const main = sdk.setupMain(async ({ effects }) => {
   /**
@@ -192,46 +210,126 @@ export const main = sdk.setupMain(async ({ effects }) => {
       subcontainer: lightningSub,
       exec: {
         fn: async (subcontainer) => {
-          const commandoEnv = `${await lightningSub.rootfs}${rootDir}/.commando-env`
-          const cliBase = ['lightning-cli', `--lightning-dir=${rootDir}`]
+          const run = (args: string[]) =>
+            subcontainer.exec([
+              'lightning-cli',
+              `--lightning-dir=${rootDir}`,
+              ...args,
+            ])
+          // A rune that is malformed, not ours, not permitted or blacklisted is answered with
+          // -32602 or 1501-1503. Any other failure throws instead of reading as "not allowed", so
+          // a rune that must be revoked never survives a check that did not run.
+          const allows = async (rune: string, method: string) => {
+            const res = await run([
+              '-k',
+              'checkrune',
+              `rune=${rune}`,
+              `method=${method}`,
+            ])
+            const out = cliJson<{ valid?: boolean; code?: number }>(res.stdout)
+            if (res.exitCode === 0 && out?.valid === true) return true
+            if ([-32602, 1501, 1502, 1503].includes(out?.code as number))
+              return false
+            throw new Error(`checkrune failed: ${errorMessage(res)}`)
+          }
+          const createrune = async (restrictions?: string[][]) => {
+            const res = await run([
+              'createrune',
+              ...(restrictions ? ['null', JSON.stringify(restrictions)] : []),
+            ])
+            const rune = cliJson<{ rune?: string }>(res.stdout)?.rune
+            if (res.exitCode !== 0 || !rune) {
+              throw new Error(`createrune failed: ${errorMessage(res)}`)
+            }
+            return rune
+          }
+          const blacklist = async (rune: string) => {
+            const shown = await run(['-k', 'showrunes', `rune=${rune}`])
+            const id = cliJson<{ runes?: { unique_id: string }[] }>(
+              shown.stdout,
+            )?.runes?.[0]?.unique_id
+            if (id === undefined) {
+              throw new Error(`showrunes failed: ${errorMessage(shown)}`)
+            }
+            const res = await run([
+              '-k',
+              'blacklistrune',
+              `start=${id}`,
+              `end=${id}`,
+            ])
+            if (res.exitCode !== 0) {
+              throw new Error(`blacklistrune failed: ${errorMessage(res)}`)
+            }
+          }
 
-          // Get current pubkey
-          const getinfoRes = await subcontainer.exec([...cliBase, 'getinfo'])
+          const getinfoRes = await run(['getinfo'])
           if (getinfoRes.exitCode !== 0) {
-            throw new Error(`getinfo failed: ${String(getinfoRes.stderr)}`)
+            throw new Error(`getinfo failed: ${errorMessage(getinfoRes)}`)
           }
           const { id: pubkey } = JSON.parse(getinfoRes.stdout as string)
 
-          // Check existing config
-          const existing = await readFile(commandoEnv, 'utf-8').catch(() => '')
-          const existingPubkey = existing.match(
-            /^LIGHTNING_PUBKEY="(.+)"$/m,
-          )?.[1]
-          const existingRune = existing.match(/^LIGHTNING_RUNE="(.+)"$/m)?.[1]
+          // Earlier versions gave the UI a rune restricted by a comment alone, which allows every
+          // method but createrune, kept it in the volume root and exported it in the CLNrest address
+          // and to public/admin. Revoke it before the file goes.
+          const legacyRune = parse(
+            await readFile(legacyCommandoEnv, 'utf-8').catch(() => ''),
+          ).LIGHTNING_RUNE
+          if (legacyRune && (await allows(legacyRune, 'getinfo'))) {
+            console.log('Commando config: revoking the earlier UI rune')
+            await blacklist(legacyRune)
+          }
+          await rm(legacyCommandoEnv, { force: true })
 
-          if (existingPubkey === pubkey && existingRune) {
-            console.log('Commando config: pubkey matches, rune exists')
-            return null
+          // The UI's runes. One that allows blacklistrune is the unrestricted kind: revoke it.
+          await dropIfNotRegular(commandoEnv)
+          const ui = parse(await readFile(commandoEnv, 'utf-8').catch(() => ''))
+          const sameNode = ui.LIGHTNING_PUBKEY === pubkey
+          let uiRune = sameNode ? ui.LIGHTNING_RUNE : undefined
+          let invoiceRune = sameNode ? ui.INVOICE_RUNE : undefined
+          if (uiRune && (await allows(uiRune, 'blacklistrune'))) {
+            console.log('Commando config: revoking an unrestricted UI rune')
+            await blacklist(uiRune)
+            uiRune = undefined
+          }
+          if (!uiRune || !(await allows(uiRune, 'getinfo'))) {
+            console.log('Commando config: generating the UI rune')
+            uiRune = await createrune(uiRestrictions)
+          }
+          if (
+            !invoiceRune ||
+            !(await allows(invoiceRune, 'invoice')) ||
+            !(await allows(invoiceRune, 'listinvoices')) ||
+            (await allows(invoiceRune, 'getinfo'))
+          ) {
+            console.log('Commando config: generating the invoice rune')
+            invoiceRune = await createrune(invoiceRestrictions)
+          }
+          if (
+            !sameNode ||
+            uiRune !== ui.LIGHTNING_RUNE ||
+            invoiceRune !== ui.INVOICE_RUNE
+          ) {
+            await writeExclusive(
+              commandoEnv,
+              `LIGHTNING_PUBKEY="${pubkey}"\nLIGHTNING_RUNE="${uiRune}"\nINVOICE_RUNE="${invoiceRune}"\n`,
+            )
           }
 
-          // Generate new rune
-          console.log('Commando config: generating new rune')
-          const runeRes = await subcontainer.exec([
-            ...cliBase,
-            'createrune',
-            'null',
-            '[["For Application#"]]',
-          ])
-          if (runeRes.exitCode !== 0) {
-            throw new Error(`createrune failed: ${String(runeRes.stderr)}`)
-          }
-          const { rune } = JSON.parse(runeRes.stdout as string)
-
-          await writeFile(
-            commandoEnv,
-            `LIGHTNING_PUBKEY="${pubkey}"\nLIGHTNING_RUNE="${rune}"\n`,
+          // The unrestricted rune for public/admin and Show CLNrest Connection.
+          const admin = parse(
+            await readFile(adminRuneSource, 'utf-8').catch(() => ''),
           )
-
+          if (
+            admin.LIGHTNING_PUBKEY !== pubkey ||
+            !admin.LIGHTNING_RUNE ||
+            !(await allows(admin.LIGHTNING_RUNE, 'createrune'))
+          ) {
+            console.log('Commando config: generating the admin rune')
+            await writeExclusive(
+              adminRuneSource,
+              `LIGHTNING_PUBKEY="${pubkey}"\nLIGHTNING_RUNE="${await createrune()}"\n`,
+            )
+          }
           return null
         },
       },
@@ -254,9 +352,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
             await rename(tmp, dst)
           }
 
-          await exportFile(
-            sdk.volumes.public.subpath('./admin/.commando-env'),
-            (tmp) => copyFile(commandoEnv, tmp, constants.COPYFILE_EXCL),
+          await exportFile(adminCommandoEnv, (tmp) =>
+            copyFile(adminRuneSource, tmp, constants.COPYFILE_EXCL),
           )
 
           const cli = ['lightning-cli', `--lightning-dir=${rootDir}`]
@@ -327,20 +424,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
         {
           imageId: 'ui',
         },
-        mainMounts,
+        uiMounts,
         'cln-application-sub',
       ),
       exec: {
         command: ['node', '/app/apps/backend/dist/server.js'],
         env: {
           BITCOIN_NETWORK: 'bitcoin',
-          LIGHTNING_DATA_DIR: rootDir,
           APP_PROTOCOL: 'https',
           APP_HOST: '0.0.0.0',
           APP_PORT: String(uiPort),
           APP_CONFIG_FILE: `${rootDir}/data/app/config.json`,
           APP_LOG_FILE: `${rootDir}/data/app/application-cln.log`,
-          LIGHTNING_VARS_FILE: `${rootDir}/.commando-env`,
+          LIGHTNING_VARS_FILE: `${rootDir}/ui/.commando-env`,
           // Talk to lightningd over CLNrest, not commando. Commando rides the
           // Lightning peer protocol, and this build advertises a required
           // feature bit, so it refuses any peer that does not also adopt the
