@@ -323,7 +323,7 @@ The Bitcoin service is only asked when the database reaches the split height. If
 
 Finish carries the node's gRPC certificates over to the BLAKE2b data, so paired gRPC clients keep working. Every Recovery action needs `knots-prerdts` installed while the recovery runs, and says so when it is not.
 
-Fee rates for Close All, Split and Withdraw come from the node, from a public explorer (the default), or from a number the user enters. An estimate above 100 sat/vB stops the action; entering the rate as Custom overrides that.
+Fee rates for Close All, Split and Withdraw come from the node, from a public explorer (the default), or from a number the user enters. The explorers (mempool.space and mempool.guide) are asked through the Tor proxy lightningd uses, at their onion addresses; if the proxy does not answer, a node that is not Tor Only asks them directly and a Tor Only node goes without. Split and Withdraw ask an explorer only when it is the chosen source; Status asks both sources so they can be compared. An estimate above 100 sat/vB stops the action; entering the rate as Custom overrides that.
 
 **Every database copy under `recovery/` carries a `DO-NOT-RESTORE.txt`.** A Lightning database older than its channels' latest state can broadcast a revoked commitment. Nothing in the package restores one, and backups leave them out.
 

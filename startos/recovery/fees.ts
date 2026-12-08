@@ -1,8 +1,10 @@
 import { T } from '@start9labs/start-sdk'
+import { clnConfig } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import { backendBlock, splitHeights } from './chain'
+import { getViaSocks, parseProxy } from './socks'
 import { Tools } from './tools'
 
 const { InputSpec, Value, Variants } = sdk
@@ -69,9 +71,22 @@ export const targetName = (target: FeeTarget) =>
 /**
  * The public explorers asked for a second opinion. Which chain each follows
  * is not assumed: its block at the activation height has to be the backend's.
- * They learn only that this address asked for fees.
+ * They learn only that someone asked for fees: through Tor not even the
+ * address (see explorerRoute).
  */
 export const explorerHosts = ['https://mempool.space', 'https://mempool.guide']
+
+/**
+ * Each explorer's own onion service, as its site announces it in the
+ * Onion-Location header. Used through the Tor proxy: no exit relay is
+ * involved, and mempool.space does not answer Tor exits.
+ */
+const explorerOnions: Record<string, string> = {
+  'https://mempool.space':
+    'http://mempoolhqx4isw62xs7abwphsq7ldayuidyx2v2oethdhhj6mlo2r6ad.onion',
+  'https://mempool.guide':
+    'http://mempool5nxspkxjk3n5afqh7zswbv4i324z76ltmw3cvfmniw45mnhad.onion',
+}
 
 /** The explorer's targets, as its /api/v1/fees/recommended names them. */
 export const explorerTargets = {
@@ -181,10 +196,50 @@ export type FeeEstimates = {
 
 const hostName = (host: string) => host.replace(/^https?:\/\//, '')
 
-async function fetchText(url: string): Promise<string> {
+/**
+ * How the explorers are reached. lightningd's `proxy` is the Tor SOCKS proxy
+ * (see init/watchHosts.ts), and `always-use-proxy` is the Tor Only setting.
+ * With a proxy the request goes through it. If the proxy does not answer, a
+ * node that is not Tor-only asks directly, and a Tor-only node does not ask.
+ */
+async function explorerRoute() {
+  const conf = await clnConfig.read().once()
+  return {
+    proxy: parseProxy(conf?.raw?.proxy),
+    torOnly: conf?.raw?.['always-use-proxy'] === 'true',
+  }
+}
+
+async function fetchDirect(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return await res.text()
+}
+
+async function fetchText(
+  host: string,
+  path: string,
+  route: Awaited<ReturnType<typeof explorerRoute>>,
+): Promise<string> {
+  const url = `${host}${path}`
+  if (!route.proxy) {
+    if (route.torOnly) throw new Error('Tor Only is on and no proxy is set')
+    return fetchDirect(url)
+  }
+  try {
+    return await getViaSocks(
+      route.proxy,
+      `${explorerOnions[host] ?? host}${path}`,
+      15_000,
+    )
+  } catch (e) {
+    if (route.torOnly) {
+      throw new Error(
+        `through Tor: ${e instanceof Error ? e.message : String(e)}`,
+      )
+    }
+    return fetchDirect(url)
+  }
 }
 
 /**
@@ -202,11 +257,16 @@ async function explorerEstimate(
       tried: [i18n('no activation block to compare with')],
     }
   }
+  const route = await explorerRoute()
   const results = await Promise.all(
     explorerHosts.map(async (host) => {
       try {
         const hash = (
-          await fetchText(`${host}/api/block-height/${heights.activation}`)
+          await fetchText(
+            host,
+            `/api/block-height/${heights.activation}`,
+            route,
+          )
         )
           .trim()
           .toLowerCase()
@@ -220,10 +280,12 @@ async function explorerEstimate(
           }
         }
         const fees = JSON.parse(
-          await fetchText(`${host}/api/v1/fees/recommended`),
+          await fetchText(host, `/api/v1/fees/recommended`, route),
         ) as Record<string, number>
         const tip = Number(
-          await fetchText(`${host}/api/blocks/tip/height`).catch(() => ''),
+          await fetchText(host, `/api/blocks/tip/height`, route).catch(
+            () => '',
+          ),
         )
         const explorer: ExplorerEstimate = {
           host,
@@ -271,7 +333,10 @@ async function explorerEstimate(
  * transactions confirm to estimate, and says so), and the public explorer's
  * estimate for comparison.
  */
-export async function feeEstimates(tools: Tools): Promise<FeeEstimates | null> {
+export async function feeEstimates(
+  tools: Tools,
+  { withExplorer = true }: { withExplorer?: boolean } = {},
+): Promise<FeeEstimates | null> {
   const [rates, { explorer, tried }] = await Promise.all([
     tools
       .lightning<{
@@ -282,10 +347,14 @@ export async function feeEstimates(tools: Tools): Promise<FeeEstimates | null> {
         warning_missing_feerates?: string
       }>('feerates', { style: 'perkb' })
       .catch(() => null),
-    explorerEstimate(tools).catch((e) => ({
-      explorer: null,
-      tried: [e instanceof Error ? e.message : String(e)],
-    })),
+    // Asked only when wanted: Status compares the sources, and Split and
+    // Withdraw ask when the explorer is the chosen source.
+    withExplorer
+      ? explorerEstimate(tools).catch((e) => ({
+          explorer: null,
+          tried: [e instanceof Error ? e.message : String(e)],
+        }))
+      : { explorer: null, tried: [] as string[] },
   ])
   if (!rates) return null
   const backendErrors: string[] = []
@@ -465,7 +534,8 @@ const otherSources = (
           ),
     )
   }
-  if (used !== 'explorer') {
+  // Nothing is said about an explorer that was not asked.
+  if (used !== 'explorer' && (est.explorer || est.explorersTried.length)) {
     parts.push(
       est.explorer
         ? i18n('${host} said ${rate} sat per vbyte for the next block', {
@@ -487,7 +557,9 @@ export async function resolveFeerate(
   tools: Tools,
   choice: FeerateChoice,
 ): Promise<ResolvedFeerate> {
-  const estimates = await feeEstimates(tools)
+  const estimates = await feeEstimates(tools, {
+    withExplorer: choice.selection === 'explorer',
+  })
   if (choice.selection === 'custom') {
     const rate = choice.value.perkb ?? 0
     assertAboveFloor(rate)
