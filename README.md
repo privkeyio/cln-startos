@@ -296,7 +296,7 @@ Four consequences worth knowing:
 
 A node that kept running the stock package after the split followed the SHA256d chain: its database, its channels and its coins are there. The Recovery actions bring it over. They exist only on such a node; on every other node they are hidden and refuse to run.
 
-**How a node gets in.** The update edges from the stock package take a file copy of the node under `recovery/pre-recovery` and set `recoveryCheck: pending`. Before `main` starts any daemon it reads the blocks in the database:
+**How a node gets in.** The update edges from the stock package take a file copy of the node under `recovery/pre-recovery` and set `recoveryCheck: pending`. The copy is written to `recovery/pre-recovery.copying` and renamed when complete; if it cannot be completed the update fails, and the next try starts the copy again. Before `main` starts any daemon it reads the blocks in the database:
 
 - The first block the database holds at or after the split is not on the BLAKE2b chain: the node followed SHA256d, and `recovery` is set. Only that block decides. A differing tip on a node that follows BLAKE2b is an orphaned block, which `lightningd` reorganizes away itself.
 - The database stops before the first BLAKE2b header (961,640 on mainnet, eight blocks after the chains part): `lightningd` is not started, and two actions appear, **Recovery: Start** and **Recovery: Skip**. Skip cannot be undone, because the fork upgrades the database at its first start and upstream can never open it again.

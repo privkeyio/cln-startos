@@ -1,4 +1,13 @@
-import { chmod, copyFile, mkdir, rename, stat, writeFile } from 'fs/promises'
+import {
+  chmod,
+  copyFile,
+  mkdir,
+  open,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'fs/promises'
 import { rootDir } from '../utils'
 import { host, recoveryPath, writePrivate } from './snapshot'
 import { databasePath, Instance, makeTools } from './tools'
@@ -141,11 +150,19 @@ export const preRecoveryPath = `${recoveryPath}/pre-recovery`
  * build, with the node stopped: a plain file copy is consistent then, and a
  * migration has no subcontainer to run sqlite3 in. Never overwrites an
  * earlier one: the first is the one that matters.
+ *
+ * The files are copied into a temporary directory that is renamed into place
+ * only when all of them are complete, so a copy cut short (a full disk, a
+ * kill) is never taken for the backup: the next try removes it and starts
+ * again. A file the node does not have is left out. Any other failure
+ * throws, which fails the migration before the fork can open the database.
  */
 export async function preRecoveryBackup(network: string) {
   if (await exists(host(preRecoveryPath))) return { taken: false, files: [] }
+  const tmp = `${preRecoveryPath}.copying`
   await mkdir(host(recoveryPath), { recursive: true, mode: 0o700 })
-  await mkdir(host(preRecoveryPath), { mode: 0o700 })
+  await rm(host(tmp), { recursive: true, force: true })
+  await mkdir(host(tmp), { mode: 0o700 })
   const files: string[] = []
   for (const [from, to] of [
     [`${network}/lightningd.sqlite3`, 'lightningd.sqlite3'],
@@ -156,21 +173,36 @@ export async function preRecoveryBackup(network: string) {
     ['config', 'config'],
     ['store.json', 'store.json'],
   ]) {
-    const dest = `${preRecoveryPath}/${to}`
-    const ok = await copyFile(host(from), host(dest)).then(
-      () => true,
-      () => false,
-    )
-    if (!ok) continue
-    await chmod(host(dest), 0o600)
+    const source = await stat(host(from)).catch((e: NodeJS.ErrnoException) => {
+      if (e.code === 'ENOENT') return null
+      throw e
+    })
+    if (!source) continue
+    const dest = host(`${tmp}/${to}`)
+    await copyFile(host(from), dest)
+    await chmod(dest, 0o600)
+    const copy = await open(dest, 'r')
+    try {
+      // On the disk before the rename makes it count.
+      await copy.sync()
+      const { size } = await copy.stat()
+      if (size !== source.size) {
+        throw new Error(
+          `Safety copy of ${from} is ${size} bytes, the file is ${source.size}`,
+        )
+      }
+    } finally {
+      await copy.close()
+    }
     files.push(to)
   }
   await writePrivate(
-    `${preRecoveryPath}/DO-NOT-RESTORE.txt`,
+    `${tmp}/DO-NOT-RESTORE.txt`,
     doNotRestoreText(
       'The state of this node when the recovery build was installed, before any channel was closed',
       new Date().toISOString(),
     ),
   )
+  await rename(host(tmp), host(preRecoveryPath))
   return { taken: true, files }
 }
