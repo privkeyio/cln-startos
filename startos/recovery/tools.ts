@@ -5,6 +5,7 @@ import { sdk } from '../sdk'
 import { assertRecovery } from './phase'
 import {
   bitcoinBackend,
+  bitcoinCookieFile,
   bitcoinDataDir,
   bitcoindRpcBridge,
   blake2bBackend,
@@ -220,7 +221,7 @@ export function makeTools(sub: Sub, instance: Instance): Tools {
       'bitcoin-cli',
       `-rpcconnect=${bridge.host}`,
       `-rpcport=${bridge.port}`,
-      `-rpccookiefile=${cookieDir}/.cookie`,
+      `-rpccookiefile=${bitcoinCookieFile(cookieDir, network)}`,
     ]
   }
 

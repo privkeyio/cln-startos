@@ -30,6 +30,7 @@ import { sdk } from './sdk'
 import {
   adminCommandoEnv,
   adminRuneSource,
+  bitcoinCookieFile,
   bitcoinDataDir,
   dropIfNotRegular,
   bitcoindRpcBridge,
@@ -117,11 +118,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // watch cln config for changes
   const conf = await clnConfig.read().const(effects)
   const network = conf?.raw?.network ?? 'bitcoin'
-  // A regtest bitcoind keeps its cookie in its own network directory.
-  const bitcoinCookie =
-    network === 'regtest'
-      ? `${bitcoinDataDir}/regtest/.cookie`
-      : `${bitcoinDataDir}/.cookie`
+  const bitcoinCookie = bitcoinCookieFile(bitcoinDataDir, network)
 
   // bitcoind's RPC over the bridge, for the sync-progress bitcoin-cli below.
   const bitcoind = await bitcoindRpcBridge(effects)
@@ -795,7 +792,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                       'bitcoin-cli',
                       `--rpcconnect=${blake2bBridge.host}`,
                       `--rpcport=${blake2bBridge.port}`,
-                      `--rpccookiefile=${(await blake2bInstance(effects))?.cookieDir}/.cookie`,
+                      `--rpccookiefile=${bitcoinCookieFile((await blake2bInstance(effects))?.cookieDir ?? '', network)}`,
                       'getblockcount',
                     ])
                   : null

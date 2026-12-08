@@ -66,7 +66,6 @@ export type BitcoinBackend = typeof blake2bBackend | typeof sha256dBackend
 /** Where the BLAKE2b service's data is mounted while the primary follows SHA256d. */
 export const blake2bDataDir = '/mnt/blake2b'
 
-
 export const publicMountpoint = '/mnt/public'
 export const rpcFile = `${publicMountpoint}/rpc/lightning-rpc`
 
@@ -213,6 +212,14 @@ export const mountsWithBitcoin = (recovery: boolean) => {
         ...mount,
       })
 }
+
+/**
+ * A Bitcoin service's RPC cookie under its mounted data directory. A regtest
+ * bitcoind keeps it in its own network directory, which is also where
+ * lightningd's own bitcoin-cli looks for it.
+ */
+export const bitcoinCookieFile = (dataDir: string, network: string) =>
+  network === 'regtest' ? `${dataDir}/regtest/.cookie` : `${dataDir}/.cookie`
 
 /** Where the BLAKE2b service's RPC cookie is mounted. */
 export const blake2bCookieDir = (recovery: boolean) =>
