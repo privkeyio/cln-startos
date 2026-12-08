@@ -580,7 +580,7 @@ export default {
     // Recovery: Diagnostics
     572: 'Recuperación: Exportar diagnóstico',
     573: 'Genera un archivo con todo lo necesario para investigar un problema de recuperación: el informe de Estado, la comparación de cadenas, cada canal y sus transacciones de cierre, el monedero, el registro de recuperación y los registros de fallos. Envíelo a la persona que le ayuda con la recuperación. No cambia nada.',
-    574: 'Con los identificadores de transacción y los importes incluidos, quien lea el archivo puede ver estas monedas y su historial en la cadena. Compártalo solo con personas de confianza, o desactive esa opción. El archivo nunca contiene su semilla, hsm_secret, runas, contraseñas ni claves de VPN.',
+    574: 'Con los identificadores de transacción y los importes incluidos, quien lea el archivo puede ver estas monedas y su historial en la cadena. Compártalo solo con personas de confianza, o desactive esa opción. Las líneas del registro de fallos pueden nombrar las direcciones IP y onion de sus pares. El archivo nunca contiene su semilla, hsm_secret, runas, contraseñas ni claves de VPN.',
     575: 'Incluir identificadores de transacción e importes',
     576: 'Activado: el archivo muestra identificadores de transacción, direcciones, identificadores cortos de canal e importes, que suelen ser necesarios para encontrar la causa. Desactivado: se sustituyen por marcadores y se omiten las líneas de los registros de fallos.',
     577: 'Descargue el archivo y envíelo a la persona que le ayuda con la recuperación. Incluye identificadores de transacción, direcciones e importes.',
@@ -770,6 +770,7 @@ export default {
 
     // Recovery: review fixes
     744: 'El servicio de Bitcoin está en el bloque ${blocks}, por detrás de la base de datos de Core Lightning, que está en el bloque ${height}.',
+    745: 'Bitcoin Knots (pre-RDTS) no está instalado. Una recuperación lo necesita para la cadena SHA256d: instálelo, deje que se sincronice y vuelva a ejecutar esta acción.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1350,7 +1351,7 @@ export default {
     // Recovery: Diagnostics
     572: 'Wiederherstellung: Diagnose exportieren',
     573: 'Schreibt eine Datei mit allem, was zur Untersuchung eines Wiederherstellungsproblems nötig ist: den Statusbericht, den Kettenvergleich, jeden Kanal mit seinen Schließtransaktionen, die Wallet, das Wiederherstellungsprotokoll und die Absturzprotokolle. Senden Sie sie an die Person, die Ihnen bei der Wiederherstellung hilft. Ändert nichts.',
-    574: 'Mit Transaktions-IDs und Beträgen kann jeder, der die Datei liest, diese Coins und ihre Geschichte auf der Kette sehen. Teilen Sie sie nur mit Personen, denen Sie vertrauen, oder schalten Sie diese Option aus. Die Datei enthält nie Ihren Seed, hsm_secret, Runes, Passwörter oder VPN-Schlüssel.',
+    574: 'Mit Transaktions-IDs und Beträgen kann jeder, der die Datei liest, diese Coins und ihre Geschichte auf der Kette sehen. Teilen Sie sie nur mit Personen, denen Sie vertrauen, oder schalten Sie diese Option aus. Die Zeilen des Absturzprotokolls können die IP- und Onion-Adressen Ihrer Peers nennen. Die Datei enthält nie Ihren Seed, hsm_secret, Runes, Passwörter oder VPN-Schlüssel.',
     575: 'Transaktions-IDs und Beträge einschließen',
     576: 'An: Die Datei zeigt Transaktions-IDs, Adressen, kurze Kanal-IDs und Beträge, was meist nötig ist, um die Ursache zu finden. Aus: Sie werden durch Platzhalter ersetzt, und die Zeilen der Absturzprotokolle entfallen.',
     577: 'Laden Sie die Datei herunter und senden Sie sie an die Person, die Ihnen bei der Wiederherstellung hilft. Sie enthält Transaktions-IDs, Adressen und Beträge.',
@@ -1540,6 +1541,7 @@ export default {
 
     // Recovery: review fixes
     744: 'Der Bitcoin-Dienst steht bei Block ${blocks} und liegt damit hinter der Datenbank von Core Lightning bei Block ${height}.',
+    745: 'Bitcoin Knots (pre-RDTS) ist nicht installiert. Eine Wiederherstellung braucht es für die SHA256d-Kette: Installieren Sie es, lassen Sie es synchronisieren und führen Sie diese Aktion dann erneut aus.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -2120,7 +2122,7 @@ export default {
     // Recovery: Diagnostics
     572: 'Odzyskiwanie: Eksportuj diagnostykę',
     573: 'Zapisuje jeden plik ze wszystkim, co potrzebne do zbadania problemu z odzyskiwaniem: raport Statusu, porównanie łańcuchów, każdy kanał i jego transakcje zamknięcia, portfel, dziennik odzyskiwania i dzienniki awarii. Wyślij go osobie, która pomaga w odzyskiwaniu. Niczego nie zmienia.',
-    574: 'Gdy plik zawiera identyfikatory transakcji i kwoty, każdy, kto go przeczyta, zobaczy te monety i ich historię w łańcuchu. Udostępniaj go tylko zaufanym osobom albo wyłącz tę opcję. Plik nigdy nie zawiera Twojego seeda, hsm_secret, run, haseł ani kluczy VPN.',
+    574: 'Gdy plik zawiera identyfikatory transakcji i kwoty, każdy, kto go przeczyta, zobaczy te monety i ich historię w łańcuchu. Udostępniaj go tylko zaufanym osobom albo wyłącz tę opcję. Wiersze dziennika awarii mogą zawierać adresy IP i onion Twoich peerów. Plik nigdy nie zawiera Twojego seeda, hsm_secret, run, haseł ani kluczy VPN.',
     575: 'Dołącz identyfikatory transakcji i kwoty',
     576: 'Włączone: plik pokazuje identyfikatory transakcji, adresy, krótkie identyfikatory kanałów i kwoty, co zwykle jest potrzebne do znalezienia przyczyny. Wyłączone: zastępowane są symbolami zastępczymi, a wiersze dzienników awarii są pomijane.',
     577: 'Pobierz plik i wyślij go osobie, która pomaga w odzyskiwaniu. Zawiera identyfikatory transakcji, adresy i kwoty.',
@@ -2310,6 +2312,7 @@ export default {
 
     // Recovery: review fixes
     744: 'Usługa Bitcoin jest na bloku ${blocks}, za bazą danych Core Lightning, która jest na bloku ${height}.',
+    745: 'Bitcoin Knots (pre-RDTS) nie jest zainstalowany. Odzyskiwanie potrzebuje go dla łańcucha SHA256d: zainstaluj go, poczekaj na synchronizację, a potem uruchom tę akcję ponownie.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2890,7 +2893,7 @@ export default {
     // Recovery: Diagnostics
     572: 'Récupération : Exporter le diagnostic',
     573: "Écrit un fichier contenant tout ce qu'il faut pour examiner un problème de récupération : le rapport d'état, la comparaison des chaînes, chaque canal et ses transactions de fermeture, le portefeuille, le journal de récupération et les journaux de plantage. Envoyez-le à la personne qui vous aide pour la récupération. Ne modifie rien.",
-    574: "Avec les identifiants de transaction et les montants, quiconque lit le fichier peut voir ces pièces et leur historique sur la chaîne. Ne le partagez qu'avec des personnes de confiance, ou désactivez cette option. Le fichier ne contient jamais votre graine, hsm_secret, runes, mots de passe ni clés VPN.",
+    574: "Avec les identifiants de transaction et les montants, quiconque lit le fichier peut voir ces pièces et leur historique sur la chaîne. Ne le partagez qu'avec des personnes de confiance, ou désactivez cette option. Les lignes du journal de plantage peuvent nommer les adresses IP et onion de vos pairs. Le fichier ne contient jamais votre graine, hsm_secret, runes, mots de passe ni clés VPN.",
     575: 'Inclure les identifiants de transaction et les montants',
     576: 'Activé : le fichier montre les identifiants de transaction, les adresses, les identifiants courts de canal et les montants, ce qui est généralement nécessaire pour trouver la cause. Désactivé : ils sont remplacés par des marqueurs, et les lignes des journaux de plantage sont omises.',
     577: 'Téléchargez le fichier et envoyez-le à la personne qui vous aide pour la récupération. Il contient des identifiants de transaction, des adresses et des montants.',
@@ -3080,5 +3083,6 @@ export default {
 
     // Recovery: review fixes
     744: 'Le service Bitcoin est au bloc ${blocks}, en retard sur la base de données de Core Lightning, qui est au bloc ${height}.',
+    745: "Bitcoin Knots (pre-RDTS) n'est pas installé. Une récupération en a besoin pour la chaîne SHA256d : installez-le, laissez-le se synchroniser, puis relancez cette action.",
   },
 } satisfies Record<string, LangDict>

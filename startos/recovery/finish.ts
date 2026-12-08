@@ -1,5 +1,5 @@
 import { T } from '@start9labs/start-sdk'
-import { mkdir, readdir, rename, rm } from 'fs/promises'
+import { copyFile, mkdir, readdir, rename, rm } from 'fs/promises'
 import { clnConfig } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
@@ -14,6 +14,16 @@ import {
   writePrivate,
 } from './snapshot'
 import { Chains, withChains } from './tools'
+
+/** What cln-grpc keeps in the network directory: its CA, and the server and client pairs. */
+const grpcPemFiles = [
+  'ca.pem',
+  'ca-key.pem',
+  'server.pem',
+  'server-key.pem',
+  'client.pem',
+  'client-key.pem',
+]
 
 /** Where the SHA256d instance's data goes. */
 export const archivePath = `${recoveryPath}/sha256d`
@@ -149,6 +159,17 @@ export async function finishMove(
   // directory is absent, and the next attempt goes on from there.
   if (!l.hasArchive) await rename(l.live, host(l.archive))
   if (l.hasCopy) await rename(l.copy, l.live)
+  // The BLAKE2b copy was made from the database and the secrets alone. With
+  // none of the node's gRPC certificates, cln-grpc would mint a new CA at the
+  // next start and every paired gRPC client would stop working: the node's
+  // own set goes with it. Repeated by every attempt, like the renames.
+  for (const file of grpcPemFiles) {
+    await copyFile(host(`${l.archive}/${file}`), `${l.live}/${file}`).catch(
+      (e: NodeJS.ErrnoException) => {
+        if (e.code !== 'ENOENT') throw e
+      },
+    )
+  }
   await rename(
     host(`${recoveryPath}/blake2b/config`),
     host(`${archivePath}/blake2b-instance-config`),

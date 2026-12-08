@@ -1,6 +1,7 @@
 import { SubContainer, T } from '@start9labs/start-sdk'
 import { lightningNetwork } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
+import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import { assertRecovery } from './phase'
 import {
@@ -15,6 +16,7 @@ import {
   blake2bRpcBridge,
   mountsWithBitcoin,
   rootDir,
+  sha256dBackend,
   sha256dPrefix,
 } from '../utils'
 
@@ -387,6 +389,18 @@ export async function withChainsUnchecked<R>(
   const primary = await primaryInstance(effects)
   const secondary = await blake2bInstance(effects)
   const store = await storeJson.read().once()
+  // The mounts below include the SHA256d service's volume. Without that
+  // service the subcontainer fails on the mount, which says nothing useful.
+  if (
+    store?.recovery &&
+    !(await effects.getInstalledPackages()).includes(sha256dBackend)
+  ) {
+    throw new Error(
+      i18n(
+        'Bitcoin Knots (pre-RDTS) is not installed. A recovery needs it for the SHA256d chain: install it, let it sync, then run this action again.',
+      ),
+    )
+  }
   return sdk.SubContainer.withTemp(
     effects,
     { imageId: 'lightning' },

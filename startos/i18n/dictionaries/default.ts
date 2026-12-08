@@ -617,7 +617,7 @@ const dict = {
   // Recovery: Diagnostics
   'Recovery: Export Diagnostics': 572,
   'Writes one file with everything needed to look into a recovery problem: the Status report, the chain comparison, every channel and its close transactions, the wallet, the recovery log and the crash logs. Send it to the person helping you with the recovery. Changes nothing.': 573,
-  'With transaction ids and amounts included, whoever reads the file can see these coins and their history on the chain. Share it only with people you trust, or turn that option off. The file never contains your seed, hsm_secret, runes, passwords or VPN keys.': 574,
+  'With transaction ids and amounts included, whoever reads the file can see these coins and their history on the chain. Share it only with people you trust, or turn that option off. The crash log lines can name the IP and onion addresses of your peers. The file never contains your seed, hsm_secret, runes, passwords or VPN keys.': 574,
   'Include Transaction IDs and Amounts': 575,
   'On: the file shows transaction ids, addresses, short channel ids and amounts, which is usually what it takes to find the cause. Off: they are replaced by placeholders, and the crash log lines are left out.': 576,
   'Download the file and send it to the person helping you with the recovery. It includes transaction ids, addresses and amounts.': 577,
@@ -807,6 +807,7 @@ const dict = {
 
   // Recovery: review fixes
   "The Bitcoin service is at block ${blocks}, behind Core Lightning's database at block ${height}.": 744,
+  'Bitcoin Knots (pre-RDTS) is not installed. A recovery needs it for the SHA256d chain: install it, let it sync, then run this action again.': 745,
 } as const
 
 /**

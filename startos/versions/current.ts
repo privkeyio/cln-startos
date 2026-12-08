@@ -39,11 +39,12 @@ const arriveFromRecovery = async ({ effects }: { effects: T.Effects }) => {
   const followsSha256d = store.bitcoinBackend === 'knots-prerdts'
 
   if (store.recovery) {
-    //Here a recovery always runs its SHA256d instance on knots-prerdts. The recovery package
-    //let the user choose, and anything else was a misconfiguration its Status complained about.
+    //Here a recovery always runs its SHA256d instance on knots-prerdts: the dependency id is the
+    //constraint, not the chain the other service happens to follow. The recovery package let
+    //the user choose, and anything else was a misconfiguration its Status complained about.
     if (!followsSha256d) {
       throw new Error(
-        'This node is in a recovery but its Bitcoin Backend is not Knots (pre-RDTS). In the recovery package, set the Bitcoin Backend to Knots (pre-RDTS), check Recovery: Status, then install this package again.',
+        'This node is in a recovery but its Bitcoin Backend is not Knots (pre-RDTS). This package runs the SHA256d side of a recovery only on the service with the id knots-prerdts, whatever chain another service follows. In the recovery package, set the Bitcoin Backend to Knots (pre-RDTS), check Recovery: Status, then install this package again.',
       )
     }
   } else {

@@ -304,7 +304,7 @@ A node that kept running the stock package after the split followed the SHA256d 
 
 The Bitcoin service is only asked when the database reaches the split height. If it is absent, not on the BLAKE2b chain or still syncing, nothing starts and the check runs again. A fresh install, a restore and a node already on this package are never marked. A node arriving from the `#recovery` flavor ([chrisguida/cln-startos](https://github.com/chrisguida/cln-startos)) continues where it was, or is marked finished.
 
-**What runs during a recovery.** The node's own data is run by upstream v26.06.10 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
+**What runs during a recovery.** The node's own data is run by upstream v26.06.10 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port and without the cln-grpc and clnrest plugins. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
 
 **The actions, in order.** Status says which comes next.
 
@@ -320,6 +320,8 @@ The Bitcoin service is only asked when the database reaches the split height. If
 | Recovery: Split Coins                | Spends coins that exist on both chains, on BLAKE2b, in a transaction SHA256d cannot accept.                |
 | Recovery: Withdraw to SHA256d Wallet | Sends the SHA256d coins out. Refuses a coin still unspent on BLAKE2b, or split fewer than 3 blocks ago.    |
 | Recovery: Finish                     | Moves the BLAKE2b data into place, archives the SHA256d data under `recovery/sha256d`, deletes the copies. |
+
+Finish carries the node's gRPC certificates over to the BLAKE2b data, so paired gRPC clients keep working. Every Recovery action needs `knots-prerdts` installed while the recovery runs, and says so when it is not.
 
 Fee rates for Close All, Split and Withdraw come from the node, from a public explorer (the default), or from a number the user enters. An estimate above 100 sat/vB stops the action; entering the rate as Custom overrides that.
 

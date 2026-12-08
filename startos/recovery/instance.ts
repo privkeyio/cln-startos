@@ -76,6 +76,11 @@ export function blake2bConfigText(opts: {
     // bind the network's default port at start, even offline, and on mainnet
     // that is the primary's 9735.
     'autolisten=false',
+    // Nothing in a recovery talks to this instance over gRPC or REST, and
+    // cln-grpc would otherwise listen on 127.0.0.1:9736 and mint a second
+    // set of certificates in the copy.
+    'disable-plugin=cln-grpc',
+    'disable-plugin=clnrest',
     // dev-rescan-outputs (Recovery: Repair Wallet).
     'developer',
     ...(opts.network === 'regtest' && opts.activationHeight

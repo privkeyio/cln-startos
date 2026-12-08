@@ -18,7 +18,7 @@ export const recoveryDiagnostics = sdk.Action.withInput(
       'Writes one file with everything needed to look into a recovery problem: the Status report, the chain comparison, every channel and its close transactions, the wallet, the recovery log and the crash logs. Send it to the person helping you with the recovery. Changes nothing.',
     ),
     warning: i18n(
-      'With transaction ids and amounts included, whoever reads the file can see these coins and their history on the chain. Share it only with people you trust, or turn that option off. The file never contains your seed, hsm_secret, runes, passwords or VPN keys.',
+      'With transaction ids and amounts included, whoever reads the file can see these coins and their history on the chain. Share it only with people you trust, or turn that option off. The crash log lines can name the IP and onion addresses of your peers. The file never contains your seed, hsm_secret, runes, passwords or VPN keys.',
     ),
     allowedStatuses: 'any',
     group: i18n('Recovery'),
