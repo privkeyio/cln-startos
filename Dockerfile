@@ -81,13 +81,13 @@ RUN set -eu; \
 # its coins are moved, and it never opens a database the fork has upgraded.
 # No other node starts it.
 #
-# The hashes come from SHA256SUMS-v26.06.9 and SHA256SUMS-v26.06.9-arm64,
+# The hashes come from SHA256SUMS-v26.06.10 and SHA256SUMS-v26.06.10-arm64,
 # GPG-verified against maintainer key 4E4A142F8BD3C38A56B362ED578CAC08472545C5.
 FROM base AS lightningd-sha256d
 ARG TARGETARCH
-ARG SHA256D_CLN_VERSION=v26.06.9
-ARG SHA256D_CLN_SHA256_AMD64=da19bd04de3ebb2ae525cfc114b69bf45ce1c53fad7877d011b4fcaeacf0e45a
-ARG SHA256D_CLN_SHA256_ARM64=8bff3b55e41078fc98fb2f0bc454b975aed6fa858c4fe8d7a77e711f2a73e97e
+ARG SHA256D_CLN_VERSION=v26.06.10
+ARG SHA256D_CLN_SHA256_AMD64=e1e0a7e89b55060e2470d8568ba535a3124d6823c628def548cadeef4279c491
+ARG SHA256D_CLN_SHA256_ARM64=3b45ff376a50d111fe3dfa84d46823ae2109721be4a7fa4e174b5d603117f557
 RUN apt-get update -qq && \
     apt-get install -qq -y --no-install-recommends ca-certificates xz-utils && \
     rm -rf /var/lib/apt/lists/*

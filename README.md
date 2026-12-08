@@ -48,7 +48,7 @@ Two images. The node's is built here: a signed release tarball is unpacked onto 
 | Architectures | x86_64, aarch64 — both images declare `emulateMissing: true`                                                        |
 | Entrypoint    | `lightningd` with an explicit config path; the UI runs its own server                                               |
 
-The node's image carries a second Core Lightning: **upstream v26.06.9 under `/opt/cln-sha256d`**, from its signed release tarballs, complete under its own prefix. Only a node in a [recovery](#recovery-from-the-sha256d-chain) runs it. `sqlite3` is installed for the Recovery actions, which copy and query the database while `lightningd` is stopped.
+The node's image carries a second Core Lightning: **upstream v26.06.10 under `/opt/cln-sha256d`**, from its signed release tarballs, complete under its own prefix. Only a node in a [recovery](#recovery-from-the-sha256d-chain) runs it. `sqlite3` is installed for the Recovery actions, which copy and query the database while `lightningd` is stopped.
 
 The final stage also installs `wireguard-tools`, `iptables` and `iproute2` for the tunnel the hidden Clearnet VPN action brings up, and the manifest sets `virtualNetworking` so the container can create its interface. One plugin is dropped into the plugin directory at build time: **sling** (rebalancing), built from the upstream commit pinned by `SLING_COMMIT` against the `cln-rpc` crate of the pinned `privkeyio/lightning` release, because the upstream binary can't parse the `unified_sigs/even` channel type BLAKE2b channels report. Nothing is fetched at runtime, so the image is self-contained.
 
@@ -304,7 +304,7 @@ A node that kept running the stock package after the split followed the SHA256d 
 
 The Bitcoin service is only asked when the database reaches the split height. If it is absent, not on the BLAKE2b chain or still syncing, nothing starts and the check runs again. A fresh install, a restore and a node already on this package are never marked. A node arriving from the `#recovery` flavor ([chrisguida/cln-startos](https://github.com/chrisguida/cln-startos)) continues where it was, or is marked finished.
 
-**What runs during a recovery.** The node's own data is run by upstream v26.06.9 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
+**What runs during a recovery.** The node's own data is run by upstream v26.06.10 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
 
 **The actions, in order.** Status says which comes next.
 
