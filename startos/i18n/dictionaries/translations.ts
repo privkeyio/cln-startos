@@ -422,7 +422,7 @@ export default {
     417: 'El servicio de Bitcoin aún se está sincronizando: bloque ${blocks} de ${headers}.',
     418: 'El servicio de Bitcoin no responde: ${error}',
     419: 'El servicio de Bitcoin no está en la cadena BLAKE2b. Core Lightning necesita uno que lo esté.',
-    420: 'No iniciado. Este nodo se detuvo antes de la bifurcación de la cadena, por lo que sus monedas y canales también existen todavía en la cadena SHA256d. Ejecute «Recuperación: Iniciar» para reclamarlos allí primero, o «Recuperación: Omitir» para pasar directamente a BLAKE2b. Omitir no se puede deshacer.',
+    420: 'No iniciado. Este nodo se detuvo en la bifurcación de la cadena o antes, por lo que sus monedas y canales también existen todavía en la cadena SHA256d. Ejecute «Recuperación: Iniciar» para reclamarlos allí primero, o «Recuperación: Omitir» para pasar directamente a BLAKE2b. Omitir no se puede deshacer.',
     421: 'Aún no iniciado. ${reason}',
 
     // Recovery: Status and the libraries it reads
@@ -767,6 +767,9 @@ export default {
     741: 'Archivado',
     742: 'Copias de la base de datos borradas',
     743: 'Último Recuperación: Estado',
+
+    // Recovery: review fixes
+    744: 'El servicio de Bitcoin está en el bloque ${blocks}, por detrás de la base de datos de Core Lightning, que está en el bloque ${height}.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1189,7 +1192,7 @@ export default {
     417: 'Der Bitcoin-Dienst synchronisiert noch: Block ${blocks} von ${headers}.',
     418: 'Der Bitcoin-Dienst antwortet nicht: ${error}',
     419: 'Der Bitcoin-Dienst ist nicht auf der BLAKE2b-Kette. Core Lightning braucht einen, der es ist.',
-    420: 'Nicht gestartet. Dieser Knoten wurde vor der Aufspaltung der Kette angehalten, seine Coins und Kanäle existieren daher auch noch auf der SHA256d-Kette. Führen Sie „Wiederherstellung: Starten“ aus, um sie dort zuerst zu holen, oder „Wiederherstellung: Überspringen“, um direkt zu BLAKE2b zu wechseln. Überspringen lässt sich nicht rückgängig machen.',
+    420: 'Nicht gestartet. Dieser Knoten wurde bei oder vor der Aufspaltung der Kette angehalten, seine Coins und Kanäle existieren daher auch noch auf der SHA256d-Kette. Führen Sie „Wiederherstellung: Starten“ aus, um sie dort zuerst zu holen, oder „Wiederherstellung: Überspringen“, um direkt zu BLAKE2b zu wechseln. Überspringen lässt sich nicht rückgängig machen.',
     421: 'Noch nicht gestartet. ${reason}',
 
     // Recovery: Status and the libraries it reads
@@ -1534,6 +1537,9 @@ export default {
     741: 'Archiviert',
     742: 'Gelöschte Datenbankkopien',
     743: 'Letzter Wiederherstellung: Status',
+
+    // Recovery: review fixes
+    744: 'Der Bitcoin-Dienst steht bei Block ${blocks} und liegt damit hinter der Datenbank von Core Lightning bei Block ${height}.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -1956,7 +1962,7 @@ export default {
     417: 'Usługa Bitcoin wciąż się synchronizuje: blok ${blocks} z ${headers}.',
     418: 'Usługa Bitcoin nie odpowiada: ${error}',
     419: 'Usługa Bitcoin nie jest na łańcuchu BLAKE2b. Core Lightning potrzebuje takiej, która jest.',
-    420: 'Nie uruchomiono. Ten węzeł zatrzymał się przed rozdzieleniem łańcucha, więc jego monety i kanały nadal istnieją także na łańcuchu SHA256d. Uruchom „Odzyskiwanie: Rozpocznij”, aby najpierw je tam odebrać, albo „Odzyskiwanie: Pomiń”, aby przejść od razu na BLAKE2b. Pominięcia nie da się cofnąć.',
+    420: 'Nie uruchomiono. Ten węzeł zatrzymał się w chwili rozdzielenia łańcucha lub przed nim, więc jego monety i kanały nadal istnieją także na łańcuchu SHA256d. Uruchom „Odzyskiwanie: Rozpocznij”, aby najpierw je tam odebrać, albo „Odzyskiwanie: Pomiń”, aby przejść od razu na BLAKE2b. Pominięcia nie da się cofnąć.',
     421: 'Jeszcze nie uruchomiono. ${reason}',
 
     // Recovery: Status and the libraries it reads
@@ -2301,6 +2307,9 @@ export default {
     741: 'Zarchiwizowano',
     742: 'Usunięte kopie bazy danych',
     743: 'Ostatni Odzyskiwanie: Status',
+
+    // Recovery: review fixes
+    744: 'Usługa Bitcoin jest na bloku ${blocks}, za bazą danych Core Lightning, która jest na bloku ${height}.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -2723,7 +2732,7 @@ export default {
     417: 'Le service Bitcoin est encore en cours de synchronisation : bloc ${blocks} sur ${headers}.',
     418: 'Le service Bitcoin ne répond pas : ${error}',
     419: "Le service Bitcoin n'est pas sur la chaîne BLAKE2b. Core Lightning en a besoin d'un qui le soit.",
-    420: "Non démarré. Ce nœud s'est arrêté avant la scission de la chaîne, ses pièces et ses canaux existent donc encore sur la chaîne SHA256d aussi. Lancez « Récupération : Démarrer » pour les y récupérer d'abord, ou « Récupération : Ignorer » pour passer directement à BLAKE2b. Ignorer est irréversible.",
+    420: "Non démarré. Ce nœud s'est arrêté à la scission de la chaîne ou avant, ses pièces et ses canaux existent donc encore sur la chaîne SHA256d aussi. Lancez « Récupération : Démarrer » pour les y récupérer d'abord, ou « Récupération : Ignorer » pour passer directement à BLAKE2b. Ignorer est irréversible.",
     421: 'Pas encore démarré. ${reason}',
 
     // Recovery: Status and the libraries it reads
@@ -3068,5 +3077,8 @@ export default {
     741: 'Archivé',
     742: 'Copies de la base de données supprimées',
     743: 'Dernier Récupération : État',
+
+    // Recovery: review fixes
+    744: 'Le service Bitcoin est au bloc ${blocks}, en retard sur la base de données de Core Lightning, qui est au bloc ${height}.',
   },
 } satisfies Record<string, LangDict>

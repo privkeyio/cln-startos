@@ -459,7 +459,7 @@ const dict = {
   'The Bitcoin service is still syncing: block ${blocks} of ${headers}.': 417,
   'The Bitcoin service is not answering: ${error}': 418,
   'The Bitcoin service is not on the BLAKE2b chain. Core Lightning needs one that is.': 419,
-  'Not started. This node stopped before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.': 420,
+  'Not started. This node stopped at or before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.': 420,
   'Not started yet. ${reason}': 421,
 
   // Recovery: Status and the libraries it reads
@@ -804,6 +804,9 @@ const dict = {
   Archived: 741,
   'Database copies deleted': 742,
   'Last Recovery: Status': 743,
+
+  // Recovery: review fixes
+  "The Bitcoin service is at block ${blocks}, behind Core Lightning's database at block ${height}.": 744,
 } as const
 
 /**

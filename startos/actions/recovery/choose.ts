@@ -6,7 +6,7 @@ import { sdk } from '../../sdk'
 
 /**
  * The one-time choice of a node that arrived from the stock package with a
- * database that stops before the split. Both actions exist only while the
+ * database that stops at or before the split. Both actions exist only while the
  * question is open; main keeps lightningd stopped until one of them has run.
  */
 const asked = async (effects: Parameters<typeof storeJson.merge>[0]) =>

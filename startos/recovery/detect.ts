@@ -4,7 +4,6 @@ import { clnConfig, lightningNetwork } from '../fileModels/config'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import {
-  databaseBlocks,
   regtestActivationHeight,
   sameBlock,
   sha256dHeaderBytes,
@@ -35,7 +34,7 @@ export const markRecoveryCheck = async ({
 export type Verdict =
   /** Nothing to recover: the fork may open the database. */
   | { kind: 'normal'; reason: string }
-  /** The database stops before the split: the user decides. */
+  /** The database stops before the first BLAKE2b header, or cannot be told apart: the user decides. */
   | { kind: 'ask'; tip: number }
   /** The database followed SHA256d past the split. */
   | { kind: 'recovery'; height: number }
@@ -46,8 +45,8 @@ const wait = (message: string): Verdict => ({ kind: 'wait', message })
 
 /**
  * Reads which chain the database followed. Needs the Bitcoin service only
- * when the database reaches the split height: then its blocks are compared
- * with the BLAKE2b chain's, and a service that is absent, on the wrong chain
+ * when the database reaches the first BLAKE2b header: then its first block
+ * after the split is compared with the BLAKE2b chain's, and a service that is absent, on the wrong chain
  * or still syncing gives `wait`, never a guess.
  */
 export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
@@ -72,16 +71,23 @@ export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
 
   return withChainsUnchecked(effects, 'recovery-check', async (chains) => {
     const tools = chains.sha256d
-    let blocks: Awaited<ReturnType<typeof databaseBlocks>>
+    let blocks: { height: number; hash: string; prev: string | null }[]
     try {
       // No lightningd exists yet, so a journal left by a kill may be replayed.
-      const rows = await tools.sqlite<{ height: number; hash: string }>(
-        'SELECT height, lower(hex(hash)) AS hash FROM blocks ORDER BY height',
+      const rows = await tools.sqlite<{
+        height: number
+        hash: string
+        prev: string | null
+      }>(
+        'SELECT height, lower(hex(hash)) AS hash, lower(hex(prev_hash)) AS prev FROM blocks ORDER BY height',
         { recover: true },
       )
+      const rpcOrder = (hex: string) =>
+        (hex.match(/../g) ?? []).reverse().join('')
       blocks = rows.map((r) => ({
         height: r.height,
-        hash: (r.hash.match(/../g) ?? []).reverse().join(''),
+        hash: rpcOrder(r.hash),
+        prev: r.prev ? rpcOrder(r.prev) : null,
       }))
     } catch (e) {
       return wait(
@@ -92,7 +98,11 @@ export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
     }
     const tip = blocks.at(-1)
     if (!tip) return { kind: 'normal', reason: 'database holds no blocks' }
-    if (tip.height < heights.split) return { kind: 'ask', tip: tip.height }
+    // Below the first BLAKE2b header nothing tells the chains apart for good:
+    // between the split and that height the stock build can follow either
+    // chain's blocks, and it rewinds onto the BLAKE2b ones if the Bitcoin
+    // service was switched before this update. The user decides.
+    if (tip.height < heights.activation) return { kind: 'ask', tip: tip.height }
 
     // From here the answer depends on the BLAKE2b chain's own blocks.
     let info: { blocks: number; headers: number; initialblockdownload: boolean }
@@ -136,17 +146,34 @@ export async function recoveryVerdict(effects: T.Effects): Promise<Verdict> {
         ),
       )
     }
-    // The first block at or after the split, and the tip: on either chain
-    // every block after the split differs, so two are enough.
+    // The first block at or after the split decides: from the split on, every
+    // block differs between the chains. The tip does not: on a node that
+    // follows BLAKE2b it may be a block that was since orphaned, and
+    // lightningd reorganizes that away itself when it starts.
     const first = blocks.find((b) => b.height >= heights.split) ?? tip
+    const behind = () =>
+      wait(
+        i18n(
+          "The Bitcoin service is at block ${blocks}, behind Core Lightning's database at block ${height}.",
+          { blocks: info.blocks, height: first.height },
+        ),
+      )
     try {
-      for (const block of [first, tip]) {
-        if (block.height > info.blocks) {
-          return { kind: 'recovery', height: block.height }
+      if (first.height > info.blocks) return behind()
+      const backend = await tools.bitcoinText('getblockhash', [first.height])
+      if (!sameBlock(first.hash, backend)) {
+        if (first !== tip) return { kind: 'recovery', height: first.height }
+        // The only block after the split is the tip, so it may be an orphan
+        // of the BLAKE2b chain. Its parent tells: an orphan's is on this
+        // chain, a SHA256d block's is not.
+        if (!first.prev || first.height - 1 < heights.split) {
+          return { kind: 'ask', tip: tip.height }
         }
-        const backend = await tools.bitcoinText('getblockhash', [block.height])
-        if (!sameBlock(block.hash, backend)) {
-          return { kind: 'recovery', height: block.height }
+        const parent = await tools.bitcoinText('getblockhash', [
+          first.height - 1,
+        ])
+        if (!sameBlock(first.prev, parent)) {
+          return { kind: 'recovery', height: first.height }
         }
       }
     } catch (e) {
@@ -184,7 +211,7 @@ export async function enterRecovery(effects: T.Effects) {
 
 export const askMessage = () =>
   i18n(
-    'Not started. This node stopped before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.',
+    'Not started. This node stopped at or before the chain split, so its coins and channels still exist on the SHA256d chain too. Run "Recovery: Start" to claim them there first, or "Recovery: Skip" to go straight to BLAKE2b. Skipping cannot be undone.',
   )
 
 /**

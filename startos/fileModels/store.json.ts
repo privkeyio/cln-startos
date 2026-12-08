@@ -13,7 +13,7 @@ const shape = z.looseObject({
   recovery: z.boolean().catch(false),
   // Set by the update from the stock package, whose database the fork has not
   // opened yet. `pending`: main has still to look at which chain the database
-  // followed. `ask`: it stopped before the split, and the node stays stopped
+  // followed. `ask`: it stopped at or before the split, and the node stays stopped
   // until the user starts a recovery or skips it. Absent on every other node.
   recoveryCheck: z.enum(['pending', 'ask']).optional().catch(undefined),
   // Regtest only: the height at which the test chain activates BLAKE2b. The

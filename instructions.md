@@ -101,7 +101,7 @@ The old node must run the same Core Lightning version as this service or an olde
 If you update from the standard Core Lightning package, this service first checks which chain your node followed. It needs your Bitcoin service to be on the BLAKE2b chain and synced, and does not start Core Lightning until it knows.
 
 - **Your node followed the SHA256d chain past the split.** It goes into recovery: it keeps running on SHA256d, and a group of **Recovery** actions appears. Install the Bitcoin Knots (pre-RDTS) service as well, then run **Recovery: Status**. It tells you the one step to take next, every time: close your channels, replay the closes, split your coins, withdraw what is on SHA256d, and finish.
-- **Your node stopped before the split.** Core Lightning stays stopped and asks you to choose. **Recovery: Start** claims what the node has on the SHA256d chain first. **Recovery: Skip** goes straight to BLAKE2b and cannot be undone.
+- **Your node stopped at or before the split.** Core Lightning stays stopped and asks you to choose. **Recovery: Start** claims what the node has on the SHA256d chain first. **Recovery: Skip** goes straight to BLAKE2b and cannot be undone.
 - **Anything else.** Nothing changes, and you never see these actions.
 
 During a recovery, stop the services that depend on Core Lightning. Never restore a copy of the database from the `recovery` folder: an old channel database can cost you the channel's balance.

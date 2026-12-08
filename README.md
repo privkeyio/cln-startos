@@ -298,8 +298,8 @@ A node that kept running the stock package after the split followed the SHA256d 
 
 **How a node gets in.** The update edges from the stock package take a file copy of the node under `recovery/pre-recovery` and set `recoveryCheck: pending`. Before `main` starts any daemon it reads the blocks in the database:
 
-- The database holds a block at or after the split that the BLAKE2b chain does not: the node followed SHA256d, and `recovery` is set.
-- The database stops before the split: `lightningd` is not started, and two actions appear, **Recovery: Start** and **Recovery: Skip**. Skip cannot be undone, because the fork upgrades the database at its first start and upstream can never open it again.
+- The first block the database holds at or after the split is not on the BLAKE2b chain: the node followed SHA256d, and `recovery` is set. Only that block decides. A differing tip on a node that follows BLAKE2b is an orphaned block, which `lightningd` reorganizes away itself.
+- The database stops before the first BLAKE2b header (961,640 on mainnet, eight blocks after the chains part): `lightningd` is not started, and two actions appear, **Recovery: Start** and **Recovery: Skip**. Skip cannot be undone, because the fork upgrades the database at its first start and upstream can never open it again.
 - Otherwise the node starts as usual.
 
 The Bitcoin service is only asked when the database reaches the split height. If it is absent, not on the BLAKE2b chain or still syncing, nothing starts and the check runs again. A fresh install, a restore and a node already on this package are never marked. A node arriving from the `#recovery` flavor ([chrisguida/cln-startos](https://github.com/chrisguida/cln-startos)) continues where it was, or is marked finished.
