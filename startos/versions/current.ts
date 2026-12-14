@@ -19,9 +19,13 @@ const removePluginsAndOldSocket = async ({
 }
 
 export const current = VersionInfo.of({
-  version: '#blake:26.6.10:5',
+  version: '#blake:26.6.10:6',
   releaseNotes: {
-    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.3, unchanged from \`#blake:26.6.10:4\`. This is a security update.
+    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4.
+
+- A splice-out no longer leaves the channel advertising an \`htlc_maximum_msat\` above its new capacity. Peers rejected that \`channel_update\`, so payments could not be routed through your side of the channel until Core Lightning restarted. No funds were at risk.
+
+If you are updating from a version before \`#blake:26.6.10:5\`, this update also brings these security changes:
 
 - The CLNrest address no longer contains a rune. Earlier versions put the web UI's rune in that address, where other services installed on the same server could read it, and that rune can spend the node's funds. It is revoked during this update. Check the node for withdrawals, payments, peers or configuration changes you do not recognize.
 - Wallets set up with the CLNrest address or the web UI's Connect Wallet screen stop connecting. Reconnect them with the new **Show CLNrest Connection** action, which shows each CLNrest address with a rune for full access, or with a rune from **Create Rune**. Restart any service that connects to Core Lightning with full access so it picks up its new rune.
