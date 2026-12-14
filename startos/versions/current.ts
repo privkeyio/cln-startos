@@ -19,9 +19,22 @@ const removePluginsAndOldSocket = async ({
 }
 
 export const current = VersionInfo.of({
-  version: '#blake:26.6.10:6',
+  version: '#blake:26.6.10:7',
   releaseNotes: {
     en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4.
+
+- The web interface moves to CLN Application 26.12.2. It closes a gap in which a password that had just been replaced could still sign in, and it ships its own patched Node.js. Its transaction links still go to an explorer that follows BLAKE2b.
+- New **Decode Invoice** action. It shows an invoice's amount, destination, description, expiry and network without paying anything.
+- Pay Invoice no longer shows the invoice's own description next to the amount and destination, since the payee writes it and it could pass for payment details. Decode Invoice and the payment result still show it. Text that is not a Lightning invoice, and BOLT12 offers, are refused with a message that says so.
+- A request from another service to pay an invoice can now fill in only the invoice. The amount, fee limit and confirmation are always yours to set.
+- A payment that is still in flight when Pay Invoice stops waiting is now reported as pending, with its payment hash, instead of as failed. Do not pay a replacement invoice. Run Pay Invoice again with the same invoice to see the final result.
+- General Settings can now set how long Core Lightning keeps failed forwards, failed payments, expired invoices and network events before deleting them. If you set these ages with \`lightning-cli setconfig\`, they move from \`config.setconfig\` into the main config the next time you save General Settings, and Core Lightning restarts if it is running.
+- The Clams Remote setting is renamed **Websocket (port 7272)**, and its interface is now called **Websocket**. It is Core Lightning's general websocket listener, for any remote app that uses its websocket transport. It is still off unless you turn it on, and an existing setting is kept.
+- The RPC interface on port 8080, which nothing listened on, is removed.
+- If you are switching from Start9's own Core Lightning package with CLBOSS enabled, CLBOSS and its xrebalance plugin are removed from the plugin list, since this package does not ship them.
+- With the clearnet VPN on, gRPC clients that connect from the LAN, a .local address, a VPN or the internet now get their replies. Those replies used to leave through the tunnel and never arrive.
+
+If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
 
 - A splice-out no longer leaves the channel advertising an \`htlc_maximum_msat\` above its new capacity. Peers rejected that \`channel_update\`, so payments could not be routed through your side of the channel until Core Lightning restarted. No funds were at risk.
 
@@ -54,7 +67,7 @@ If you are updating from a version before \`#blake:26.6.10:0\`, this update also
 - Channels funded before the BLAKE2b activation are treated as private in gossip.
 - Transactions and PSBTs whose outputs exceed the maximum money supply are refused.
 - xpay holds payments until its startup requests have answered, and renepay handles failed payment routes more carefully.
-- The web interface moves to CLN Application 26.09, a security release from its developers. Its transaction links still go to an explorer that follows BLAKE2b.
+- The web interface was updated to CLN Application 26.09, a security release from its developers, since superseded by 26.12.2 above. Its transaction links still go to an explorer that follows BLAKE2b.
 - Invoice runes created from the Connect Wallet screen now work with wallets. An invoice rune created there by an earlier version is removed during this update, so create a new one from the same screen.
 - New Pay Invoice and Receive Payment actions.
 - Create Rune asks what the rune may do: read-only, limited to restrictions you enter, or unrestricted.

@@ -1,14 +1,7 @@
 import { clnConfig } from './fileModels/config'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import {
-  uiPort,
-  rpcPort,
-  peerPort,
-  clnrestPort,
-  grpcPort,
-  websocketPort,
-} from './utils'
+import { uiPort, peerPort, clnrestPort, grpcPort, websocketPort } from './utils'
 
 // Host ids (the `sdk.MultiHost.of` groups) for the hosts we look up via
 // `sdk.host.getOwn`; distinct from the interface ids exported on them.
@@ -39,25 +32,6 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   })
   const uiReceipt = await uiMultiOrigin.export([ui])
   receipts.push(uiReceipt)
-
-  // RPC
-  const rpcMulti = sdk.MultiHost.of(effects, 'rpc')
-  const rpcMultiOrigin = await rpcMulti.bindPort(rpcPort, {
-    protocol: 'http',
-  })
-  const rpc = sdk.createInterface(effects, {
-    name: i18n('RPC'),
-    id: 'rpc',
-    description: i18n('Listens for JSON-RPC commands over HTTP.'),
-    type: 'api',
-    masked: false,
-    schemeOverride: null,
-    username: null,
-    path: '',
-    query: {},
-  })
-  const rpcReceipt = await rpcMultiOrigin.export([rpc])
-  receipts.push(rpcReceipt)
 
   // Peer
   const peerMulti = sdk.MultiHost.of(effects, peerHostId)
@@ -113,15 +87,8 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const grpcReceipt = await grpcMultiOrigin.export([grpc])
   receipts.push(grpcReceipt)
 
-  const conf = await clnConfig
-    .read((c) => ({
-      clnrest: c.clnrest,
-      'clams-remote-websocket': c['clams-remote-websocket'],
-    }))
-    .const(effects)
-
   // clnrest
-  if (conf?.clnrest) {
+  if (await clnConfig.read((c) => c.clnrest).const(effects)) {
     const clnrestMulti = sdk.MultiHost.of(effects, clnrestHostId)
     // clnrest is forced to plaintext (clnrest-protocol=http in the config) so
     // that a plain-HTTP endpoint exists for Tor onion services — Tor already
@@ -156,17 +123,19 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     receipts.push(clnrestReceipt)
   }
 
-  // websocket (clams)
-  if (conf?.['clams-remote-websocket']) {
+  // websocket
+  if (await clnConfig.read((c) => c['clams-remote-websocket']).const(effects)) {
     const websocketMulti = sdk.MultiHost.of(effects, 'websocket')
     const websocketMultiOrigin = await websocketMulti.bindPort(websocketPort, {
       protocol: 'http',
       preferredExternalPort: websocketPort,
     })
     const websocket = sdk.createInterface(effects, {
-      name: i18n('Clams Websocket'),
+      name: i18n('Websocket'),
       id: 'websocket',
-      description: i18n('Websocket endpoint for Clams Remote.'),
+      description: i18n(
+        "Core Lightning's websocket endpoint, for remote apps that use its websocket transport.",
+      ),
       type: 'api',
       masked: false,
       schemeOverride: null,

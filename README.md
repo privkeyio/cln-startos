@@ -40,7 +40,7 @@ See [BLAKE2b Hard Fork Support](#blake2b-hard-fork-support) for what that change
 
 ## Image and Container Runtime
 
-Two images. The node's is built here: a signed release tarball is unpacked onto a slim Debian base and the Sling plugin is added. The web UI's is upstream's, with two changes made by `Dockerfile.ui`: its `node` binary is replaced from `node:22.23.4-bookworm-slim`, a temporary layer that comes out once upstream ships an image on Node 22.23.4 or later, and its transaction links are rewritten from blockstream.info to mempool.guide, which follows BLAKE2b. lightningd comes from the `v26.06.10-blake2b.4` release tarball of `privkeyio/lightning`, with its checksum pinned in the `lightningd-dist` stage and taken from a GPG-verified manifest. `bitcoin-cli` is pinned and checksummed the same way in the `bitcoin-cli` stage, because `plugin-bcli` and the `check-synced` health check both exec it.
+Two images. The node's is built here: a signed release tarball is unpacked onto a slim Debian base and the Sling plugin is added. The web UI's is upstream's, pinned by digest, with one change made by `Dockerfile.ui`. Its transaction links are rewritten from blockstream.info to mempool.guide, which follows BLAKE2b. lightningd comes from the `v26.06.10-blake2b.4` release tarball of `privkeyio/lightning`, with its checksum pinned in the `lightningd-dist` stage and taken from a GPG-verified manifest. `bitcoin-cli` is pinned and checksummed the same way in the `bitcoin-cli` stage, because `plugin-bcli` and the `check-synced` health check both exec it.
 
 | Property      | Value                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Three models. One is the node's own configuration, one is the web UI's, and one 
 
 Everything else — alias, color, fee policy, channel minimums, the Bitcoin retry timeout, the plugin selection, the experimental flags — is yours, through the config actions. The only override install makes is switching `clnrest` on.
 
-Two interactions are worth knowing because they produce a state neither setting explains alone. A **custom external host is dropped rather than written while Tor Only is enabled**: `always-use-proxy` disables lightningd's DNS resolution, and an `announce-addr` it cannot resolve is a fatal startup error rather than a warning — so the package omits it and raises a health check saying so. And **enabling the Clams websocket adds a second `ws::` bind address** rather than replacing the first.
+Two interactions are worth knowing because they produce a state neither setting explains alone. A **custom external host is dropped rather than written while Tor Only is enabled**: `always-use-proxy` disables lightningd's DNS resolution, and an `announce-addr` it cannot resolve is a fatal startup error rather than a warning — so the package omits it and raises a health check saying so. And **enabling the websocket on port 7272 adds a second `ws::` bind address** rather than replacing the first.
 
 ### store.json
 
@@ -127,16 +127,15 @@ The node additionally **restarts when Bitcoin writes a replacement RPC cookie**,
 
 ## Network Access and Interfaces
 
-Four interfaces always, and two more depending on what is enabled.
+Three interfaces always, and two more depending on what is enabled.
 
-| Interface       | Id          | Type | Port | Present                                     |
-| --------------- | ----------- | ---- | ---- | ------------------------------------------- |
-| Web UI          | `ui`        | ui   | 4500 | always                                      |
-| RPC             | `rpc`       | api  | 8080 | always                                      |
-| Peer            | `peer`      | p2p  | 9735 | always                                      |
-| gRPC            | `grpc`      | api  | 2106 | always                                      |
-| CLNrest         | `clnrest`   | api  | 3010 | when CLNrest is enabled (it is, at install) |
-| Clams Websocket | `websocket` | api  | 7272 | when the Clams remote websocket is enabled  |
+| Interface | Id          | Type | Port | Present                                                |
+| --------- | ----------- | ---- | ---- | ------------------------------------------------------ |
+| Web UI    | `ui`        | ui   | 4500 | always                                                 |
+| Peer      | `peer`      | p2p  | 9735 | always                                                 |
+| gRPC      | `grpc`      | api  | 2106 | always                                                 |
+| CLNrest   | `clnrest`   | api  | 3010 | when CLNrest is enabled (it is, at install)            |
+| Websocket | `websocket` | api  | 7272 | when Websocket (port 7272) is enabled (off by default) |
 
 **gRPC is forwarded as a plain TCP port, with no StartOS TLS listener in front of it.** The plugin performs its own mutual TLS, and its certificate names only `cln` and `localhost`, so every client that verifies it sends `cln` as the TLS server name whatever address it dials. A terminating listener would present the device certificate and strip the client's; a passthrough listener routes by server name and refuses one that is not an address of the interface, which `cln` never is. The binding is a raw forward deliberately — either TLS arrangement would look correct and refuse every client.
 
@@ -152,13 +151,14 @@ The ordering that matters is Bitcoin's: the node starts, but `check-synced` repo
 
 ## Actions
 
-Thirteen actions. Three configure the node, two handle payments, one is hidden and exists for a companion package, and the rest are recovery and information.
+Fifteen actions. Three configure the node, three handle payments, one is hidden and exists for a companion package, and the rest are recovery and information.
 
 ### Configuration — General Settings, Plugins, Experimental Features
 
 Three actions writing `/config`, grouped together. Each writes only the fields it presents, costs seconds plus a restart, and is safe to re-run — the forms are pre-filled from the current file.
 
-- **General Settings** carries node identity, fee policy, channel minimums, Tor Only, the custom external host, the Clams toggle, and `bitcoin-retry-timeout` — how long `plugin-bcli` retries a failing `bitcoin-cli` call before `lightningd` exits with `The Bitcoin backend died` (upstream default 60 seconds, which also raises the RPC client timeout to match). Two combinations produce a visible consequence rather than an error: Tor Only with a custom external host drops the host and raises a health check, and the Clams toggle changes the bind addresses.
+- **General Settings** carries node identity, fee policy, channel minimums, Tor Only, the custom external host, the Websocket (port 7272) toggle, and `bitcoin-retry-timeout` — how long `plugin-bcli` retries a failing `bitcoin-cli` call before `lightningd` exits with `The Bitcoin backend died` (upstream default 60 seconds, which also raises the RPC client timeout to match). Two combinations produce a visible consequence rather than an error. Tor Only with a custom external host drops the host and raises a health check, and the websocket toggle changes the bind addresses. The websocket toggle keeps the setting key `clams-remote-websocket` and the interface id `websocket` from earlier versions, so an existing setting and any domain on that host carry over.
+- **General Settings** also has an Auto-clean group. It sets, in days, the ages at which CLN's built-in `autoclean` plugin deletes failed forwards, failed payments, expired invoices and network events (`autoclean-failedforwards-age`, `-failedpays-age`, `-expiredinvoices-age`, `-networkevents-age`). An empty field leaves the key out of `config`, so upstream's default applies, which keeps everything forever except network events, kept 30 days. Succeeded forwards, succeeded payments and paid invoices are not exposed, since fee and accounting tools read that history. `lightning-cli setconfig` writes these keys to `config.setconfig`, pulled in by an `include` line it appends to `config`, and there they override `config`. So the form pre-fills from `config.setconfig`, and saving comments the keys out of it, writes them to `config` and restarts the node. The form rejects an age longer than the time since the Unix epoch, because CLN's cleanup cutoff would wrap and delete the whole category. Package updates and other actions leave the configured ages unchanged.
 - **Plugins** toggles CLNrest and selects whether the built-in Sling plugin loads.
 - **Experimental Features** exposes upstream's experimental flags, which are not standardized across implementations and may break between releases. Its dual-funding amounts are written to the `funder-*` options as bare numbers, which the funder plugin reads as satoshis; the lease's `channel-fee-max-base-msat` is the one amount in millisatoshis.
 
@@ -172,7 +172,7 @@ Three actions writing `/config`, grouped together. Each writes only the fields i
 
 Available only while running; each run produces a new rune and does not affect existing ones.
 
-**Revoke All Runes** invalidates every rune this node has issued **including the web UI's**, which is regenerated automatically on the next start. Run it when a credential may have been exposed. It is not selective — that is the point of it — so anything you have connected must be re-authorized afterwards.
+**Revoke All Runes** invalidates every rune this node has issued **including the web UI's and the `public/admin` and `public/payments` runes**, which are regenerated automatically when the action restarts the node. Run it when a credential may have been exposed. It is not selective — that is the point of it — so anything you have connected must be re-authorized afterwards.
 
 If `createrune`, `showrunes` or `blacklistrune` fails, either action shows the error output in a copyable field.
 
@@ -212,9 +212,11 @@ Deletes the network gossip database, which the node rebuilds from peers. Run it 
 
 Not user-facing, and raised as a task by a companion package with its tunnel configuration and public address filled in. Its only known uses are the TunnelSats community package and running it by hand with some other WireGuard configuration, which is unsupported. It is not how a node is made reachable or routed: inbound reachability comes from addresses on the node's StartOS interfaces, and outbound traffic leaves through the gateway StartOS selects for it. It stores the companion-managed address separately from `customExternalHosts`; `watchHosts` announces both without overwriting addresses the user configured. It also turns Tor Only off, since Tor Only would suppress the announcement and proxy the clearnet peers the tunnel exists for. Costs a restart. A new configuration replaces the tunnel; an empty one turns it off and drops only the address it had advertised. Safe to repeat.
 
-### Pay Invoice, Receive Payment
+### Decode Invoice, Pay Invoice, Receive Payment
 
-Grouped under Payments. **Pay Invoice** pays a BOLT11 invoice from the node's own funds: paste the invoice, whether its amount is stated in it or entered here — an invoice that leaves the amount open requires one, one that states it refuses one — and the most it may spend in routing fees as a percentage. Every payment requires confirmation that the amount and destination were verified. A task-prefilled invoice is decoded before the prompt opens, displays its amount, destination, and description, and cannot be edited; execution rejects an invoice that differs from the reviewed one. It then pays with a 60-second retry window and returns the amount, fee, description, destination and preimage; a failure returns lightningd's reason. Only while running. Not idempotent — running it twice pays twice if the invoice allows it, which a single-use BOLT11 does not. A companion service can raise it as a task with the invoice filled in, so a payment it needs is one reviewed prompt; the node never hands out a rune for it.
+Grouped under Payments. **Decode Invoice** runs `lightning-cli -k decode string=<invoice>` on a pasted BOLT11 invoice and pays nothing: it returns the amount (or that the invoice is amountless), payee, description (its hash when the invoice commits to one instead), creation and expiry times, network (from the invoice's currency) and payment hash, and its message says whether the invoice has expired. Text that does not begin with `ln` (after an optional `lightning:` prefix, in either case) is refused before lightningd is asked, and a BOLT12 offer or invoice is refused with a message saying so, since Pay Invoice pays only BOLT11. Only while running. Read-only and safe to repeat. Pay Invoice uses the same decode, so it refuses BOLT12 the same way.
+
+**Pay Invoice** pays a BOLT11 invoice from the node's own funds: paste the invoice, whether its amount is stated in it or entered here — an invoice that leaves the amount open requires one, one that states it refuses one — and the most it may spend in routing fees as a percentage. Every payment requires confirmation that the amount and destination were verified, and that confirmation points the user to Decode Invoice. A task may preset only the invoice: the prompt refuses to open for one whose prefill sets the amount, fee or confirmation to anything but its default (as stated in the invoice, 1 %, off). A task-prefilled invoice is decoded before the prompt opens, displays its amount and destination, and cannot be edited; execution rejects an invoice that differs from the reviewed one. It then pays with a 60-second retry window and returns the amount, fee, description, destination and preimage. Any other outcome, a timeout included, is settled by `listpays bolt11=<invoice>`: a completed payment is reported as sent; a pending one, or one whose status cannot be confirmed (the listing fails, or `pay` was cut off), returns **Payment pending** with the payment hash, since an in-flight HTLC can still settle; and only a listing with nothing complete or pending, after `pay` exited normally, returns lightningd's reason. Running it again with the same invoice is safe and reports the final result. Only while running. Not idempotent — running it twice pays twice if the invoice allows it, which a single-use BOLT11 does not. A companion service can raise it as a task with the invoice filled in, so a payment it needs is one reviewed prompt; the node never hands out a rune for it.
 
 **Receive Payment** creates a BOLT11 invoice for this node: an optional amount (none makes an amount-less invoice the payer fills in), an optional description carried in the invoice, and an expiry in hours, default 24. Runs `lightning-cli invoice` under a generated `startos-<uuid>` label; lightningd chooses the route hints. Returns the invoice as text and QR code, plus the payment hash. Only while running. Safe to repeat — each run registers a new invoice and nothing is charged.
 
@@ -232,7 +234,7 @@ The package raises Create UI Password while the web UI has no password of the ow
 | Rescan Blockchain  | `important` | Immediately after a backup restore                                           | The action runs                                                      |
 | Clearnet VPN       | `important` | Only when a companion package raises it with a tunnel for this node          | The stored configuration matches what the companion package proposes |
 
-The reason is that a restored node reports an **on-chain balance of zero** until the chain is rescanned, and nothing else in the interface explains why. `important` rather than `critical`: the node should keep running — indeed it must, for the rescan to proceed.
+Create UI Password is `important` rather than `critical` because the UI is already locked; blocking start would only take a running node offline. Rescan Blockchain is raised because a restored node reports an **on-chain balance of zero** until the chain is rescanned, and nothing else in the interface explains why. `important` rather than `critical`: the node should keep running — indeed it must, for the rescan to proceed.
 
 ## Health Checks
 
@@ -319,7 +321,6 @@ file_models:
   - /root/.lightning/vpn/wg0.conf # generated from store.json's clearnetVpn on every start
 startos_managed_env_vars:
   - BITCOIN_NETWORK # web UI
-  - LIGHTNING_DATA_DIR # web UI
   - APP_PROTOCOL # web UI
   - APP_HOST # web UI
   - APP_PORT # web UI
@@ -334,11 +335,10 @@ dependencies:
   - bitcoind # required; mounted read-only at /mnt/bitcoin
 interfaces:
   ui: { type: ui, port: 4500 }
-  rpc: { type: api, port: 8080 }
   peer: { type: p2p, port: 9735 }
   grpc: { type: api, port: 2106 } # raw TCP forward; the plugin's own mutual TLS
   clnrest: { type: api, port: 3010 } # when enabled; no rune in the URL
-  websocket: { type: api, port: 7272 } # when the Clams websocket is enabled
+  websocket: { type: api, port: 7272 } # when Websocket (port 7272) is enabled; off by default
 actions:
   - config
   - plugins
@@ -351,6 +351,7 @@ actions:
   - reset-password # Create UI Password until one is set
   - delete-gossip-store # only-stopped
   - node-info
+  - decode-invoice # only-running; read-only
   - pay-invoice # only-running; a companion service may raise it as a task
   - receive-payment # only-running
   - clearnet-vpn # hidden; raised as a task by a companion package
