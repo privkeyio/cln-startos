@@ -7,6 +7,7 @@ import {
   grpcPort,
   peerPort,
   rpcFile,
+  websocketPort,
   wsPort,
 } from '../utils'
 
@@ -217,7 +218,7 @@ export const autocleanSpec = Value.object(
       i18n(
         'Delete records of peer connections, disconnections and other network events older than this.',
       ),
-      '30 days',
+      i18n('30 days'),
     ),
   }),
 )
@@ -271,6 +272,13 @@ export const fullConfigSpec = InputSpec.of({
       'Only use tor connections.  This increases privacy, at the cost of some performance and reliability.  <b>Default: False</b>',
     ),
     footnote: `${i18n('Default')}: false`,
+  }),
+  'clams-remote-websocket': Value.toggle({
+    name: i18n('Websocket (port 7272)'),
+    default: false,
+    description: i18n(
+      'Accept incoming connections on port 7272 from remote apps that connect to Core Lightning over its websocket transport.',
+    ),
   }),
   'custom-external-host': Value.text({
     name: i18n('Custom External Host'),
@@ -425,6 +433,7 @@ export function fileToForm(
     alias,
     rgb,
     'always-use-proxy': alwaysUseProxy,
+    'bind-addr': bindAddr,
     'fee-base': feeBase,
     'fee-per-satoshi': feePerSatoshi,
     'min-capacity-sat': minCapacitySat,
@@ -440,6 +449,7 @@ export function fileToForm(
     alias,
     color: rgb,
     'tor-only': alwaysUseProxy === undefined ? null : alwaysUseProxy === 'true',
+    'clams-remote-websocket': bindAddr?.includes(`ws::${websocketPort}`),
     'fee-base': feeBase,
     'fee-rate': feePerSatoshi,
     'min-capacity': minCapacitySat,
@@ -459,6 +469,7 @@ function formToFile(
     alias,
     color,
     'tor-only': torOnly,
+    'clams-remote-websocket': clamsRemote,
     'fee-base': feeBase,
     'fee-rate': feeRate,
     'min-capacity': minCapacity,
@@ -500,7 +511,11 @@ function formToFile(
     // Network
     'always-use-proxy':
       torOnly == null ? undefined : torOnly ? 'true' : 'false',
-    'bind-addr': [`:${peerPort}`, `ws::${wsPort}`],
+    'bind-addr': [
+      `:${peerPort}`,
+      `ws::${wsPort}`,
+      ...(clamsRemote ? [`ws::${websocketPort}`] : []),
+    ],
 
     // Channels
     'fee-base': feeBase ?? undefined,
@@ -594,7 +609,7 @@ export function autocleanConfigPatch(input: AutocleanInput) {
       const key = autocleanOptions[field]
       const days = input[field]
       if (days === null) return [key, undefined]
-      if (days > maxDays)
+      if (!(days >= 0 && days <= maxDays))
         throw new Error(i18n('The auto-clean age is too large.'))
       // Zero disables cleanup; a positive age cannot round to it.
       const seconds =

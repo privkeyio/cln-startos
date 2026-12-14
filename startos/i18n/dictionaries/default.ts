@@ -411,6 +411,12 @@ const dict = {
   'Delete records of peer connections, disconnections and other network events older than this.': 394,
   'kept forever': 395,
   'The auto-clean age is too large.': 396,
+  // Websocket and the auto-clean footnote
+  'Websocket (port 7272)': 397,
+  'Accept incoming connections on port 7272 from remote apps that connect to Core Lightning over its websocket transport.': 398,
+  Websocket: 399,
+  "Core Lightning's websocket endpoint, for remote apps that use its websocket transport.": 400,
+  '30 days': 401,
 } as const
 
 /**

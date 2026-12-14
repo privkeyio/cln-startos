@@ -30,6 +30,7 @@ export const config = sdk.Action.withInput(
       alias: true,
       color: true,
       'tor-only': true,
+      'clams-remote-websocket': true,
       'custom-external-host': true,
       'fee-base': true,
       'fee-rate': true,
@@ -62,6 +63,10 @@ export const config = sdk.Action.withInput(
     // The included ages must survive a failed write to /config.
     await clnConfig.merge(effects, { ...general, raw })
     // main does not watch config.setconfig.
-    if (await releaseSetconfigAutoclean(effects)) await sdk.restart(effects)
+    if (
+      (await releaseSetconfigAutoclean(effects)) &&
+      (await sdk.getStatus(effects).once())?.desired.main === 'running'
+    )
+      await sdk.restart(effects)
   },
 )

@@ -1,7 +1,7 @@
 import { clnConfig } from './fileModels/config'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { uiPort, peerPort, clnrestPort, grpcPort } from './utils'
+import { uiPort, peerPort, clnrestPort, grpcPort, websocketPort } from './utils'
 
 // Host ids (the `sdk.MultiHost.of` groups) for the hosts we look up via
 // `sdk.host.getOwn`; distinct from the interface ids exported on them.
@@ -121,6 +121,30 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     })
     const clnrestReceipt = await clnrestMultiOrigin.export([clnrest])
     receipts.push(clnrestReceipt)
+  }
+
+  // websocket
+  if (await clnConfig.read((c) => c['clams-remote-websocket']).const(effects)) {
+    const websocketMulti = sdk.MultiHost.of(effects, 'websocket')
+    const websocketMultiOrigin = await websocketMulti.bindPort(websocketPort, {
+      protocol: 'http',
+      preferredExternalPort: websocketPort,
+    })
+    const websocket = sdk.createInterface(effects, {
+      name: i18n('Websocket'),
+      id: 'websocket',
+      description: i18n(
+        "Core Lightning's websocket endpoint, for remote apps that use its websocket transport.",
+      ),
+      type: 'api',
+      masked: false,
+      schemeOverride: null,
+      username: null,
+      path: '',
+      query: {},
+    })
+    const websocketReceipt = await websocketMultiOrigin.export([websocket])
+    receipts.push(websocketReceipt)
   }
 
   return receipts

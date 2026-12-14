@@ -97,7 +97,7 @@ Three models. One is the node's own configuration, one is the web UI's, and one 
 
 Everything else — alias, color, fee policy, channel minimums, the Bitcoin retry timeout, the plugin selection, the experimental flags — is yours, through the config actions. The only override install makes is switching `clnrest` on.
 
-One interaction is worth knowing because it produces a state neither setting explains alone: a **custom external host is dropped rather than written while Tor Only is enabled**. `always-use-proxy` disables lightningd's DNS resolution, and an `announce-addr` it cannot resolve is a fatal startup error rather than a warning — so the package omits it and raises a health check saying so.
+Two interactions are worth knowing because they produce a state neither setting explains alone. A **custom external host is dropped rather than written while Tor Only is enabled**: `always-use-proxy` disables lightningd's DNS resolution, and an `announce-addr` it cannot resolve is a fatal startup error rather than a warning — so the package omits it and raises a health check saying so. And **enabling the websocket on port 7272 adds a second `ws::` bind address** rather than replacing the first.
 
 ### store.json
 
@@ -127,14 +127,15 @@ The node additionally **restarts when Bitcoin writes a replacement RPC cookie**,
 
 ## Network Access and Interfaces
 
-Three interfaces always, and a fourth when CLNrest is enabled.
+Three interfaces always, and two more depending on what is enabled.
 
-| Interface | Id        | Type | Port | Present                                     |
-| --------- | --------- | ---- | ---- | ------------------------------------------- |
-| Web UI    | `ui`      | ui   | 4500 | always                                      |
-| Peer      | `peer`    | p2p  | 9735 | always                                      |
-| gRPC      | `grpc`    | api  | 2106 | always                                      |
-| CLNrest   | `clnrest` | api  | 3010 | when CLNrest is enabled (it is, at install) |
+| Interface | Id          | Type | Port | Present                                                |
+| --------- | ----------- | ---- | ---- | ------------------------------------------------------ |
+| Web UI    | `ui`        | ui   | 4500 | always                                                 |
+| Peer      | `peer`      | p2p  | 9735 | always                                                 |
+| gRPC      | `grpc`      | api  | 2106 | always                                                 |
+| CLNrest   | `clnrest`   | api  | 3010 | when CLNrest is enabled (it is, at install)            |
+| Websocket | `websocket` | api  | 7272 | when Websocket (port 7272) is enabled (off by default) |
 
 **gRPC is forwarded as a plain TCP port, with no StartOS TLS listener in front of it.** The plugin performs its own mutual TLS, and its certificate names only `cln` and `localhost`, so every client that verifies it sends `cln` as the TLS server name whatever address it dials. A terminating listener would present the device certificate and strip the client's; a passthrough listener routes by server name and refuses one that is not an address of the interface, which `cln` never is. The binding is a raw forward deliberately — either TLS arrangement would look correct and refuse every client.
 
@@ -150,13 +151,13 @@ The ordering that matters is Bitcoin's: the node starts, but `check-synced` repo
 
 ## Actions
 
-Fourteen actions. Three configure the node, three handle payments, one is hidden and exists for a companion package, and the rest are recovery and information.
+Fifteen actions. Three configure the node, three handle payments, one is hidden and exists for a companion package, and the rest are recovery and information.
 
 ### Configuration — General Settings, Plugins, Experimental Features
 
 Three actions writing `/config`, grouped together. Each writes only the fields it presents, costs seconds plus a restart, and is safe to re-run — the forms are pre-filled from the current file.
 
-- **General Settings** carries node identity, fee policy, channel minimums, Tor Only, the custom external host, and `bitcoin-retry-timeout` — how long `plugin-bcli` retries a failing `bitcoin-cli` call before `lightningd` exits with `The Bitcoin backend died` (upstream default 60 seconds, which also raises the RPC client timeout to match). One combination produces a visible consequence rather than an error. Tor Only with a custom external host drops the host and raises a health check.
+- **General Settings** carries node identity, fee policy, channel minimums, Tor Only, the custom external host, the Websocket (port 7272) toggle, and `bitcoin-retry-timeout` — how long `plugin-bcli` retries a failing `bitcoin-cli` call before `lightningd` exits with `The Bitcoin backend died` (upstream default 60 seconds, which also raises the RPC client timeout to match). Two combinations produce a visible consequence rather than an error. Tor Only with a custom external host drops the host and raises a health check, and the websocket toggle changes the bind addresses. The websocket toggle keeps the setting key `clams-remote-websocket` and the interface id `websocket` from earlier versions, so an existing setting and any domain on that host carry over.
 - **General Settings** also has an Auto-clean group. It sets, in days, the ages at which CLN's built-in `autoclean` plugin deletes failed forwards, failed payments, expired invoices and network events (`autoclean-failedforwards-age`, `-failedpays-age`, `-expiredinvoices-age`, `-networkevents-age`). An empty field leaves the key out of `config`, so upstream's default applies, which keeps everything forever except network events, kept 30 days. Succeeded forwards, succeeded payments and paid invoices are not exposed, since fee and accounting tools read that history. `lightning-cli setconfig` writes these keys to `config.setconfig`, pulled in by an `include` line it appends to `config`, and there they override `config`. So the form pre-fills from `config.setconfig`, and saving comments the keys out of it, writes them to `config` and restarts the node. The form rejects an age longer than the time since the Unix epoch, because CLN's cleanup cutoff would wrap and delete the whole category. Package updates and other actions leave the configured ages unchanged.
 - **Plugins** toggles CLNrest and selects whether the built-in Sling plugin loads.
 - **Experimental Features** exposes upstream's experimental flags, which are not standardized across implementations and may break between releases. Its dual-funding amounts are written to the `funder-*` options as bare numbers, which the funder plugin reads as satoshis; the lease's `channel-fee-max-base-msat` is the one amount in millisatoshis.
@@ -337,6 +338,7 @@ interfaces:
   peer: { type: p2p, port: 9735 }
   grpc: { type: api, port: 2106 } # raw TCP forward; the plugin's own mutual TLS
   clnrest: { type: api, port: 3010 } # when enabled; no rune in the URL
+  websocket: { type: api, port: 7272 } # when Websocket (port 7272) is enabled; off by default
 actions:
   - config
   - plugins
