@@ -2,51 +2,21 @@ import { T } from '@start9labs/start-sdk'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import { cliJson, errorMessage, mainMounts, rootDir } from '../utils'
-import { literal, row, sats } from './payments'
+import {
+  Decoded,
+  decodeInvoice,
+  literal,
+  multilineRow,
+  row,
+  sats,
+} from './payments'
 
 const { InputSpec, Value, Variants } = sdk
 
-const cli = ['lightning-cli', `--lightning-dir=${rootDir}`]
-
-type Decoded = {
-  type: string
-  valid: boolean
-  payee?: string
-  amount_msat?: number
-  description?: string
-}
+const defaultFeePercent = 1
 
 type ReviewedInvoice = { invoice: string; decoded: Decoded }
 const reviewedInvoices = new Map<string, ReviewedInvoice>()
-
-async function decodeInvoice(
-  effects: T.Effects,
-  invoice: string,
-): Promise<Decoded> {
-  return sdk.SubContainer.withTemp(
-    effects,
-    { imageId: 'lightning' },
-    mainMounts,
-    'decode-pay-invoice',
-    async (subc) => {
-      const decodeRes = await subc.exec([
-        ...cli,
-        'decode',
-        JSON.stringify(invoice),
-      ])
-      const decoded =
-        decodeRes.exitCode === 0 ? cliJson<Decoded>(decodeRes.stdout) : null
-      if (!decoded?.valid || decoded.type !== 'bolt11 invoice') {
-        throw new Error(
-          i18n('The invoice could not be decoded: ${error}', {
-            error: literal(errorMessage(decodeRes)),
-          }),
-        )
-      }
-      return decoded
-    },
-  )
-}
 
 const inputSpec = async ({
   effects,
@@ -55,15 +25,33 @@ const inputSpec = async ({
   effects: T.Effects
   prefill: unknown | null
 }) => {
+  // The UI merges a task's prefill over the form, so a task may set these only to their defaults.
+  const preset = prefill as {
+    invoice?: unknown
+    amount?: { selection?: unknown; value?: object }
+    'max-fee-percent'?: unknown
+    confirmed?: unknown
+  } | null
+  if (
+    (preset?.amount !== undefined &&
+      (preset.amount?.selection !== 'invoice' ||
+        Object.keys(preset.amount.value ?? {}).length)) ||
+    (preset?.['max-fee-percent'] ?? defaultFeePercent) !== defaultFeePercent ||
+    (preset?.confirmed ?? false) !== false
+  ) {
+    throw new Error(
+      i18n(
+        'This request presets the amount, fee or confirmation, which only you may set. Run Pay Invoice yourself with its invoice instead.',
+      ),
+    )
+  }
   const invoice =
-    typeof (prefill as { invoice?: unknown } | null)?.invoice === 'string'
-      ? (prefill as { invoice: string }).invoice.trim()
-      : null
+    typeof preset?.invoice === 'string' ? preset.invoice.trim() : null
   const decoded = invoice ? await decodeInvoice(effects, invoice) : null
   if (invoice && decoded && effects.eventId) {
     reviewedInvoices.set(effects.eventId, { invoice, decoded })
   }
-  const details = decoded
+  const description = decoded
     ? decoded.amount_msat === undefined
       ? i18n('Amountless invoice to ${destination}; enter the amount below.', {
           destination: decoded.payee ?? '-',
@@ -73,9 +61,6 @@ const inputSpec = async ({
           destination: decoded.payee ?? '-',
         })
     : i18n('A Lightning invoice.')
-  const description = decoded
-    ? `${details} ${i18n('Description')}: ${decoded.description || '-'}`
-    : details
 
   return InputSpec.of({
     invoice: Value.text({
@@ -120,7 +105,7 @@ const inputSpec = async ({
         'The most this node may pay in routing fees, as a percentage of the amount.',
       ),
       required: true,
-      default: 1,
+      default: defaultFeePercent,
       min: 0,
       max: 100,
       step: 0.1,
@@ -131,7 +116,7 @@ const inputSpec = async ({
     confirmed: Value.toggle({
       name: i18n('I verified the amount and destination'),
       description: i18n(
-        'Confirm these details before sending. Lightning payments cannot be reversed.',
+        'Check them first with Decode Invoice. Lightning payments cannot be reversed.',
       ),
       default: false,
     }),
@@ -145,6 +130,8 @@ type PayResult = {
   amount_msat?: number
   amount_sent_msat?: number
 }
+
+type ListedPay = Omit<PayResult, 'payment_preimage'> & { preimage?: string }
 
 export const payInvoice = sdk.Action.withInput(
   'pay-invoice',
@@ -202,7 +189,8 @@ export const payInvoice = sdk.Action.withInput(
       async (subc) => {
         const payRes = await subc.exec(
           [
-            ...cli,
+            'lightning-cli',
+            `--lightning-dir=${rootDir}`,
             '-k',
             'pay',
             `bolt11=${JSON.stringify(invoice)}`,
@@ -212,14 +200,62 @@ export const payInvoice = sdk.Action.withInput(
           ],
           { timeout: 90_000 },
         )
-        const paid =
+        let paid =
           payRes.exitCode === 0 ? cliJson<PayResult>(payRes.stdout) : null
         if (paid?.status !== 'complete') {
-          throw new Error(
-            i18n('Payment failed: ${reason}', {
-              reason: literal(errorMessage(payRes)),
-            }),
+          // Only a listing with nothing complete or pending, after a normal pay exit, is a failure.
+          const listRes = await subc.exec(
+            [
+              'lightning-cli',
+              `--lightning-dir=${rootDir}`,
+              '-k',
+              'listpays',
+              `bolt11=${invoice}`,
+            ],
+            { timeout: 15_000 },
           )
+          const pays =
+            listRes.exitCode === 0
+              ? (cliJson<{ pays?: ListedPay[] }>(listRes.stdout)?.pays ?? null)
+              : null
+          const complete = pays?.find((pay) => pay.status === 'complete')
+          if (complete) {
+            paid = { ...complete, payment_preimage: complete.preimage }
+          } else if (
+            pays === null ||
+            payRes.exitCode === null ||
+            pays.some((pay) => pay.status === 'pending')
+          ) {
+            return {
+              version: '1' as const,
+              title: i18n('Payment pending'),
+              message: i18n(
+                'The payment of ${amount} sats to ${destination} has no confirmed final result and can still complete. Do not pay a replacement invoice. Run Pay Invoice again with the same invoice to see its final result.',
+                {
+                  amount: sats(
+                    entered === null ? decoded.amount_msat : entered * 1000,
+                  ),
+                  destination: decoded.payee ?? '-',
+                },
+              ),
+              result: {
+                type: 'single' as const,
+                name: i18n('Payment hash'),
+                description: null,
+                copyable: true,
+                qr: false,
+                masked: false,
+                value: decoded.payment_hash ?? '',
+                launchable: false,
+              },
+            }
+          } else {
+            throw new Error(
+              i18n('Payment failed: ${reason}', {
+                reason: literal(errorMessage(payRes)),
+              }),
+            )
+          }
         }
         const amount = sats(paid.amount_msat)
         const fee = sats((paid.amount_sent_msat ?? 0) - (paid.amount_msat ?? 0))
@@ -236,7 +272,7 @@ export const payInvoice = sdk.Action.withInput(
             value: [
               row(i18n('Amount'), `${amount} sats`, false),
               row(i18n('Fee'), `${fee} sats`, false),
-              row(i18n('Description'), decoded.description || '-', false),
+              multilineRow(i18n('Description'), decoded.description || '-'),
               row(i18n('Destination'), destination, true),
               row(i18n('Preimage'), paid.payment_preimage ?? '', true),
             ],

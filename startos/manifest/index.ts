@@ -30,7 +30,7 @@ export const manifest = setupManifest({
           workdir: '.',
           buildArgs: {
             IMAGE:
-              'ghcr.io/elementsproject/cln-application:26.09@sha256:27684e8e495d077ce661793f74b25d50c2e40f68552cb1ba57d6750dd2585798',
+              'ghcr.io/elementsproject/cln-application:26.12.2@sha256:aa5040643972a34619e4dcc99badc313d880dda6e07949b686d41cf08ff34f69',
           },
         },
       },

@@ -10,10 +10,8 @@ import { sdk } from './sdk'
 
 export const uiPort = 4500
 export const wsPort = 4269
-export const rpcPort = 8080
 export const peerPort = 9735
 export const clnrestPort = 3010
-export const websocketPort = 7272
 export const grpcPort = 2106
 
 export const rootDir = '/root/.lightning'
@@ -84,7 +82,7 @@ export const paymentsRuneSource = '/media/startos/volumes/main/payments-rune'
 /** cln-grpc's mTLS files in the lightning dir, copied to `public/grpc` for dependents. */
 export const grpcCertFiles = ['ca.pem', 'client.pem', 'client-key.pem']
 
-// The methods cln-application 26.09's backend forwards (ALLOWED_METHODS in
+// The methods cln-application 26.12.2's backend forwards (ALLOWED_METHODS in
 // apps/backend/source/controllers/lightning.ts), less createrune, which lightningd allows only an
 // unrestricted rune. Re-check this list on every cln-application bump.
 export const uiRestrictions = [

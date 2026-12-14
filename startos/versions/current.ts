@@ -9,6 +9,8 @@ import { sdk } from '../sdk'
 //run its invoice rune removal.
 //The RPC socket now lives on the public volume, so the one an earlier version left in main is
 //removed.
+//The Clams Websocket and RPC interfaces are gone, so their hosts are retired with the domains
+//and ports attached to them. retire() returns false when there is no host, so every edge can run it.
 const removePluginsAndOldSocket = async ({
   effects,
 }: {
@@ -16,12 +18,26 @@ const removePluginsAndOldSocket = async ({
 }) => {
   await removeDroppedPlugins(effects)
   await rm(sdk.volumes.main.subpath('./bitcoin/lightning-rpc'), { force: true })
+  await sdk.MultiHost.of(effects, 'websocket').retire()
+  await sdk.MultiHost.of(effects, 'rpc').retire()
 }
 
 export const current = VersionInfo.of({
-  version: '#blake:26.6.10:6',
+  version: '#blake:26.6.10:7',
   releaseNotes: {
     en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4.
+
+- The web interface moves to CLN Application 26.12.2. It closes a gap in which a password that had just been replaced could still sign in, and it ships its own patched Node.js. Its transaction links still go to an explorer that follows BLAKE2b.
+- New **Decode Invoice** action. It shows an invoice's amount, destination, description, expiry and network without paying anything.
+- Pay Invoice no longer shows the invoice's own description next to the amount and destination, since the payee writes it and it could pass for payment details. Decode Invoice and the payment result still show it. Text that is not a Lightning invoice, and BOLT12 offers, are refused with a message that says so.
+- A request from another service to pay an invoice can now fill in only the invoice. The amount, fee limit and confirmation are always yours to set.
+- A payment that is still in flight when Pay Invoice stops waiting is now reported as pending, with its payment hash, instead of as failed. Do not pay a replacement invoice. Run Pay Invoice again with the same invoice to see the final result.
+- General Settings can now set how long Core Lightning keeps failed forwards, failed payments, expired invoices and network events before deleting them.
+- The Clams Remote setting and the Clams Websocket interface are removed, since Clams Remote is no longer maintained. Core Lightning stops listening on port 7272. The Clams Websocket host is retired, which releases its ports and removes any domain you attached to it.
+- The RPC interface on port 8080, which nothing listened on, is removed. Its host is retired in the same way, along with any domain you attached to it.
+- With the clearnet VPN on, gRPC clients that connect from the LAN, a .local address, a VPN or the internet now get their replies. Those replies used to leave through the tunnel and never arrive.
+
+If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
 
 - A splice-out no longer leaves the channel advertising an \`htlc_maximum_msat\` above its new capacity. Peers rejected that \`channel_update\`, so payments could not be routed through your side of the channel until Core Lightning restarted. No funds were at risk.
 

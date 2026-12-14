@@ -7,7 +7,6 @@ import {
   grpcPort,
   peerPort,
   rpcFile,
-  websocketPort,
   wsPort,
 } from '../utils'
 
@@ -139,10 +138,13 @@ export const clbossPlugin = '/usr/local/libexec/c-lightning/plugins/clboss'
 // CLBOSS buys inbound liquidity through a submarine swap service that has not
 // adopted BLAKE2b, and The Eye of Satoshi's tower cannot read BLAKE2b block
 // headers, so neither binary is shipped. Strip them from configs that enabled
-// them, otherwise lightningd exits on a plugin it cannot find.
+// them, otherwise lightningd exits on a plugin it cannot find. xrebalance is the
+// rebalancer Start9's package loads alongside CLBOSS.
 export const dropRemovedPlugins = (plugins: string[]) => ({
   plugin: plugins.filter(
-    (p) => p !== clbossPlugin && p.split('/').pop() !== 'watchtower-client',
+    (p) =>
+      p !== clbossPlugin &&
+      !['watchtower-client', 'xrebalance'].includes(p.split('/').pop() ?? ''),
   ),
   'clboss-min-onchain': undefined,
   'clboss-auto-close': undefined,
@@ -154,6 +156,71 @@ export const dropRemovedPlugins = (plugins: string[]) => ({
 })
 
 const { InputSpec, Value } = sdk
+const secondsPerDay = 86_400
+
+// CLN's unsigned cutoff wraps when the age exceeds Unix time.
+const maxAutocleanDays = () => Math.floor(Date.now() / 1000) / secondsPerDay
+
+const autocleanOptions = {
+  'failed-forwards': 'autoclean-failedforwards-age',
+  'failed-payments': 'autoclean-failedpays-age',
+  'expired-invoices': 'autoclean-expiredinvoices-age',
+  'network-events': 'autoclean-networkevents-age',
+} as const
+
+type AutocleanField = keyof typeof autocleanOptions
+type AutocleanInput = Record<AutocleanField, number | null>
+const autocleanFields = Object.keys(autocleanOptions) as AutocleanField[]
+const autocleanKeys = Object.values(autocleanOptions)
+
+const autocleanAge = (
+  name: string,
+  description: string,
+  defaultLabel = i18n('kept forever'),
+) =>
+  Value.dynamicNumber(() => ({
+    name,
+    description,
+    default: null,
+    required: false as const,
+    min: 0,
+    max: maxAutocleanDays(),
+    integer: false,
+    units: 'days',
+    footnote: `${i18n('Default')}: ${defaultLabel}`,
+  }))
+
+export const autocleanSpec = Value.object(
+  {
+    name: i18n('Auto-clean'),
+    description: i18n(
+      "Leave a field empty to use Core Lightning's default, or enter 0 to keep those records forever. These settings do not change retention for successful forwards, successful payments or paid invoices.",
+    ),
+  },
+  InputSpec.of({
+    'failed-forwards': autocleanAge(
+      i18n('Failed Forwards'),
+      i18n(
+        'Delete failed forwarding attempts older than this. A busy routing node can collect hundreds of thousands of them, which grows the database and slows tools that read the full forwarding history.',
+      ),
+    ),
+    'failed-payments': autocleanAge(
+      i18n('Failed Payments'),
+      i18n('Delete failed outgoing payments older than this.'),
+    ),
+    'expired-invoices': autocleanAge(
+      i18n('Expired Invoices'),
+      i18n('Delete invoices that expired unpaid longer ago than this.'),
+    ),
+    'network-events': autocleanAge(
+      i18n('Network Events'),
+      i18n(
+        'Delete records of peer connections, disconnections and other network events older than this.',
+      ),
+      '30 days',
+    ),
+  }),
+)
 
 export const fullConfigSpec = InputSpec.of({
   raw: Value.hidden(shape),
@@ -204,13 +271,6 @@ export const fullConfigSpec = InputSpec.of({
       'Only use tor connections.  This increases privacy, at the cost of some performance and reliability.  <b>Default: False</b>',
     ),
     footnote: `${i18n('Default')}: false`,
-  }),
-  'clams-remote-websocket': Value.toggle({
-    name: i18n('Clams Remote'),
-    default: false,
-    description: i18n(
-      'Accept incoming connections on port 7272, allowing Clams Remote to connect to Core Lightning.',
-    ),
   }),
   'custom-external-host': Value.text({
     name: i18n('Custom External Host'),
@@ -365,7 +425,6 @@ export function fileToForm(
     alias,
     rgb,
     'always-use-proxy': alwaysUseProxy,
-    'bind-addr': bindAddr,
     'fee-base': feeBase,
     'fee-per-satoshi': feePerSatoshi,
     'min-capacity-sat': minCapacitySat,
@@ -381,7 +440,6 @@ export function fileToForm(
     alias,
     color: rgb,
     'tor-only': alwaysUseProxy === undefined ? null : alwaysUseProxy === 'true',
-    'clams-remote-websocket': bindAddr?.includes(`ws::${websocketPort}`),
     'fee-base': feeBase,
     'fee-rate': feePerSatoshi,
     'min-capacity': minCapacitySat,
@@ -401,7 +459,6 @@ function formToFile(
     alias,
     color,
     'tor-only': torOnly,
-    'clams-remote-websocket': clamsRemote,
     'fee-base': feeBase,
     'fee-rate': feeRate,
     'min-capacity': minCapacity,
@@ -443,11 +500,7 @@ function formToFile(
     // Network
     'always-use-proxy':
       torOnly == null ? undefined : torOnly ? 'true' : 'false',
-    'bind-addr': [
-      `:${peerPort}`,
-      `ws::${wsPort}`,
-      ...(clamsRemote ? [`ws::${websocketPort}`] : []),
-    ],
+    'bind-addr': [`:${peerPort}`, `ws::${wsPort}`],
 
     // Channels
     'fee-base': feeBase ?? undefined,
@@ -493,4 +546,78 @@ export const removeDroppedPlugins = async (effects: T.Effects) => {
   await clnConfig.merge(effects, {
     raw: { ...(form?.raw ?? {}), ...dropRemovedPlugins(plugins) },
   })
+}
+
+const setconfigFilename = 'config.setconfig'
+const clnSetconfig = FileHelper.string({
+  base: sdk.volumes.main,
+  subpath: `/${setconfigFilename}`,
+})
+
+const includesSetconfig = (raw: FormData['raw']) =>
+  raw?.[`include ${setconfigFilename}`] === true
+
+const isAutocleanLine = (line: string) =>
+  autocleanKeys.some((k) => line.trim().startsWith(`${k}=`))
+
+function readAutocleanDays(value: unknown): number | null {
+  const raw = Array.isArray(value) ? value.at(-1) : value
+  if (typeof raw !== 'string') return null
+  // CLN accepts decimal, octal and hexadecimal ages.
+  const digits = raw.replace(/^\+/, '')
+  if (!/^(?:[1-9][0-9]*|0[0-7]*|0x[0-9a-f]+)$/i.test(digits)) return null
+  const seconds = /^0[0-7]+$/.test(digits)
+    ? Number.parseInt(digits, 8)
+    : Number(digits)
+  return seconds / secondsPerDay
+}
+
+export async function readAutoclean(raw: FormData['raw']) {
+  const text = includesSetconfig(raw) ? await clnSetconfig.read().once() : null
+  const effective: Record<string, unknown> = {
+    ...raw,
+    ...clnIniParse(text ?? ''),
+  }
+  return Object.fromEntries(
+    autocleanFields.map((field) => [
+      field,
+      readAutocleanDays(effective[autocleanOptions[field]]),
+    ]),
+  ) as AutocleanInput
+}
+
+// Preserve raw ages on reads and unrelated writes; validate only submitted ages.
+export function autocleanConfigPatch(input: AutocleanInput) {
+  const maxDays = maxAutocleanDays()
+  return Object.fromEntries(
+    autocleanFields.map((field) => {
+      const key = autocleanOptions[field]
+      const days = input[field]
+      if (days === null) return [key, undefined]
+      if (days > maxDays)
+        throw new Error(i18n('The auto-clean age is too large.'))
+      // Zero disables cleanup; a positive age cannot round to it.
+      const seconds =
+        days === 0 ? 0 : Math.max(1, Math.round(days * secondsPerDay))
+      return [key, seconds]
+    }),
+  )
+}
+
+// Preserve line numbers until lightningd restarts.
+export async function releaseSetconfigAutoclean(effects: T.Effects) {
+  if (!(await clnConfig.read((conf) => includesSetconfig(conf.raw)).once())) {
+    return false
+  }
+  let changed = false
+  await clnSetconfig.update(effects, (text) => {
+    if (text === null) return null
+    const next = text
+      .split('\n')
+      .map((line) => (isAutocleanLine(line) ? `# ${line}` : line))
+      .join('\n')
+    changed = next !== text
+    return changed ? next : null
+  })
+  return changed
 }
