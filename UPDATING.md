@@ -50,16 +50,12 @@ For each independent upstream source below: a link to its canonical repo, one co
 
 ### CLBOSS
 
-- Upstream: [ZmnSCPxj/clboss](https://github.com/ZmnSCPxj/clboss).
-- Latest release tag:
+- Upstream: [chrisguida/clboss](https://github.com/chrisguida/clboss), the build that follows BLAKE2b, on top of [ksedgwic/clboss](https://github.com/ksedgwic/clboss). Its `vX.Y.Z-blake2b.N` releases are source-only, with no binaries.
+- Latest tag:
   ```sh
-  gh release view -R ZmnSCPxj/clboss --json tagName -q .tagName
+  gh api repos/chrisguida/clboss/tags --jq '.[0].name'
   ```
-- If no GitHub release is published for the bump, fall back to tags:
-  ```sh
-  gh api repos/ZmnSCPxj/clboss/tags --jq '.[0].name'
-  ```
-- Current pin: commit checked out in the `clboss/` git submodule. Inspect with `git -C clboss describe --tags --always`.
+- Current pin: `CLBOSS_VERSION` and `CLBOSS_COMMIT` in the `Dockerfile` (the tag and the commit it points at; the build fails if they disagree). The `clboss/` submodule is upstream's and is not built.
 
 ### TEOS (watchtower)
 
@@ -99,7 +95,8 @@ For each independent upstream source below: a link to its canonical repo, one co
 
 ### CLBOSS
 
-- `cd clboss && git fetch --tags && git checkout <new ref> && cd .. && git add clboss`.
+- Set `CLBOSS_VERSION` and `CLBOSS_COMMIT` in the `Dockerfile` to the new tag and `git ls-remote https://github.com/chrisguida/clboss 'refs/tags/<tag>^{}'`. Check the tag's signature first (`git tag -v <tag>`).
+- If the release changes the swap services built in for the BLAKE2b chain, change `clbossBuiltinSwapProviders` in `startos/fileModels/config.ts` to match. If it changes the default of `clboss-swap-max-provider-fee-ppm` or `clboss-swap-claim-depth`, change `clbossOwnMaxProviderFeePpm` or `clbossOwnClaimDepth` in `startos/actions/config/plugins.ts`: the form shows those for a config that does not set them.
 
 ### TEOS
 
