@@ -1,27 +1,42 @@
 import { IMPOSSIBLE, T, VersionInfo } from '@start9labs/start-sdk'
 import { rm } from 'fs/promises'
-import { removeDroppedPlugins } from '../fileModels/config'
+import {
+  removeClbossOfEarlierVersion,
+  removeDroppedPlugins,
+} from '../fileModels/config'
 import { sdk } from '../sdk'
 
-//CLBOSS and the watchtower client are no longer shipped, so a config that loaded either
+//The watchtower client is no longer shipped, so a config that loaded it
 //names a binary that is not there and lightningd exits at startup. Every edge into this
 //version runs this. Versions before #blake:26.6.10:0 reach this one through it, so they also
 //run its invoice rune removal.
 //The RPC socket now lives on the public volume, so the one an earlier version left in main is
 //removed.
+//No earlier version shipped the CLBOSS this one does, so every edge into this version also
+//switches CLBOSS off: see removeClbossOfEarlierVersion. When a later version becomes current,
+//keep that step on the edges from versions before this one only, or it switches off a CLBOSS
+//the operator enabled here.
 const removePluginsAndOldSocket = async ({
   effects,
 }: {
   effects: T.Effects
 }) => {
   await removeDroppedPlugins(effects)
+  await removeClbossOfEarlierVersion(effects)
   await rm(sdk.volumes.main.subpath('./bitcoin/lightning-rpc'), { force: true })
 }
 
 export const current = VersionInfo.of({
-  version: '#blake:26.6.10:6',
+  version: '#blake:26.6.10:7',
   releaseNotes: {
-    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4.
+    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4, unchanged from \`#blake:26.6.10:6\`.
+
+- CLBOSS is back, as an unofficial build that follows BLAKE2b ([chrisguida/clboss](https://github.com/chrisguida/clboss) 0.17.3-blake2b.4). It is off unless you enable it in **Plugins**. If CLBOSS was enabled on a version that still shipped it, this update leaves it off, and you enable it again in **Plugins** if you want it.
+- CLBOSS buys inbound liquidity through swap services on the BLAKE2b chain. **Plugins** shows the services it uses, plebswap.com and lightningfork.com unless you change them. Both are independent services, run by neither the Core Lightning developers nor the maintainers of this package.
+- New CLBOSS settings in **Plugins**: the most a swap service may take for a swap (1% unless you change it), and how many confirmations a swap's funds need on your own Bitcoin node before CLBOSS claims them (6 unless you change it).
+- CLBOSS is experimental. It opens channels, moves funds and sets fees by itself, and will probably not be profitable to run.
+
+If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
 
 - A splice-out no longer leaves the channel advertising an \`htlc_maximum_msat\` above its new capacity. Peers rejected that \`channel_update\`, so payments could not be routed through your side of the channel until Core Lightning restarted. No funds were at risk.
 
@@ -61,7 +76,7 @@ If you are updating from a version before \`#blake:26.6.10:0\`, this update also
 - Certificates from the compromised eMudhra certificate authority are no longer trusted.
 - The bundled bitcoin-cli is updated to 32.1.
 
-The watchtower and CLBOSS stay removed, since neither can follow BLAKE2b yet.
+The watchtower stays removed, since it cannot follow BLAKE2b yet.
 
 ## Notes for operators
 

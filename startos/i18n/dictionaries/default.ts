@@ -156,8 +156,8 @@ const dict = {
   'Automatically rebalance multiple channels. This is a CLI-only tool.  <b>Default: Disabled</b><br><b>Source:  https://github.com/daywalker90/sling</b>': 143,
   "Distinct from the C-Lightning-REST plugin, CLNRest is a lightweight Python-based built-in Core Lightning plugin (from v23.08) that transforms RPC calls into a REST service. It also broadcasts Core Lightning notifications to listeners connected to its websocket server. By generating REST API endpoints, it enables the execution of Core Lightning's RPC methods behind the scenes and provides responses in JSON format.  <b>Default: True</b>": 144,
   'CLBOSS settings': 145,
-  'CLBOSS is an automated manager for Core Lightning forwarding nodes. Source: https://github.com/ZmnSCPxj/clboss\n- Disabled: you open channels and set fees yourself.\n- Enabled: CLBOSS opens channels, buys inbound liquidity, rebalances channels and sets forwarding fees on its own.': 146,
-  "CLBOSS automatically manages your CLN node. It is experimental software and will probably not be profitable to run. It will automatically open channels, buy incoming liquidity, rebalance channels, and set forwarding fees. If you don't want this behavior or don't understand what this means, please keep this option disabled. Source: https://github.com/ZmnSCPxj/clboss#operating": 147,
+  'CLBOSS is an automated manager for Core Lightning forwarding nodes. Source: https://github.com/chrisguida/clboss\n- Disabled: you open channels and set fees yourself.\n- Enabled: CLBOSS opens channels, buys inbound liquidity, rebalances channels and sets forwarding fees on its own.': 146,
+  "CLBOSS automatically manages your CLN node. It is experimental software and will probably not be profitable to run. It will automatically open channels, buy incoming liquidity, rebalance channels, and set forwarding fees. If you don't want this behavior or don't understand what this means, please keep this option disabled. Source: https://github.com/chrisguida/clboss#operating": 147,
   Disabled: 148,
   Enabled: 149,
   'Minimum On-Chain': 150,
@@ -387,6 +387,14 @@ const dict = {
   'Replaces the current CLN UI password and restarts Core Lightning if it is running, which signs every browser out.': 365,
   'Your CLN UI password is below. Save it to a password manager.': 366,
   'Create a password to sign in to the CLN UI': 367,
+  // CLBOSS swaps
+  'Max Swap Service Fee': 368,
+  "The most a swap service may take for a swap, in parts per million of the amount sent over Lightning: its percentage and the mining fees it charges. CLBOSS does not use a service that asks for more. The mining fee of CLBOSS's own claim transaction and the Lightning routing fee are not counted. 10000 is 1%.": 369,
+  'Swap Claim Depth': 370,
+  "How many confirmations a swap's on-chain funds must have on your own Bitcoin node before CLBOSS claims them. Claiming lets the swap service keep the Lightning payment, so the funds must be deep enough by then that a chain reorganization does not take them back. Each swap takes that many blocks longer.": 371,
+  'Swap Services': 372,
+  "The swap services CLBOSS buys inbound liquidity from, as addresses separated by commas. Each must serve the Boltz API v2 for reverse swaps on the BLAKE2b chain. CLBOSS pays a service over Lightning and the service pays your node on chain. A swap is built so that neither side can take the other's funds, but a service sets its own price and sees the amounts and addresses. The defaults, plebswap.com and lightningfork.com, are independent services, run by neither the Core Lightning developers nor the maintainers of this package.": 373,
+  'Must be one or more addresses that start with http:// or https://, separated by commas.': 374,
 } as const
 
 /**

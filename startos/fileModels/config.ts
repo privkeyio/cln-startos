@@ -132,23 +132,49 @@ export const shape = z.looseObject({
   'clboss-zerobasefee': iniEnum([...clbossZerobasefees]),
   'clboss-min-channel': iniNumber,
   'clboss-max-channel': iniNumber,
+  // Parts per million of the amount swapped; unset is CLBOSS's own default, 20000
+  'clboss-swap-max-provider-fee-ppm': iniNumber,
+  // Confirmations a swap's lockup needs before CLBOSS claims it; unset is 3
+  'clboss-swap-claim-depth': iniNumber,
+  // Comma-separated API roots; unset is the list built into CLBOSS
+  'clboss-swap-providers': iniString,
 })
 
 export const clbossPlugin = '/usr/local/libexec/c-lightning/plugins/clboss'
 
-// CLBOSS buys inbound liquidity through a submarine swap service that has not
-// adopted BLAKE2b, and The Eye of Satoshi's tower cannot read BLAKE2b block
-// headers, so neither binary is shipped. Strip them from configs that enabled
-// them, otherwise lightningd exits on a plugin it cannot find.
+// The swap services built into the CLBOSS this package ships, for a node on
+// the BLAKE2b chain. Keep in step with Boss/Mod/BoltzSwapper/Main.cpp there.
+export const clbossBuiltinSwapProviders =
+  'https://plebswap.com,https://lightningfork.com'
+
+// Every CLBOSS key the Plugins form writes, and the one name an unreleased
+// build of this package used for the fee limit.
+const clbossKeys = [
+  'clboss-min-onchain',
+  'clboss-auto-close',
+  'clboss-zerobasefee',
+  'clboss-min-channel',
+  'clboss-max-channel',
+  'clboss-swap-max-provider-fee-ppm',
+  'clboss-swap-max-fee-ppm',
+  'clboss-swap-claim-depth',
+  'clboss-swap-providers',
+] as const
+
+// CLBOSS switched off: its plugin line and its settings out of the config.
+export const dropClboss = (plugins: string[]) => ({
+  plugin: plugins.filter((p) => p !== clbossPlugin),
+  ...(Object.fromEntries(clbossKeys.map((k) => [k, undefined])) as Record<
+    (typeof clbossKeys)[number],
+    undefined
+  >),
+})
+
+// The Eye of Satoshi's tower cannot read BLAKE2b block headers, so its
+// watchtower-client plugin is not shipped. Strip it from configs that enabled
+// it, otherwise lightningd exits on a plugin it cannot find.
 export const dropRemovedPlugins = (plugins: string[]) => ({
-  plugin: plugins.filter(
-    (p) => p !== clbossPlugin && p.split('/').pop() !== 'watchtower-client',
-  ),
-  'clboss-min-onchain': undefined,
-  'clboss-auto-close': undefined,
-  'clboss-zerobasefee': undefined,
-  'clboss-min-channel': undefined,
-  'clboss-max-channel': undefined,
+  plugin: plugins.filter((p) => p.split('/').pop() !== 'watchtower-client'),
   // The Splicing toggle is gone, and lightningd drops the option in v27.04.
   'experimental-splicing': undefined,
 })
@@ -482,6 +508,21 @@ export const clnConfig = FileHelper.raw<FormData>(
   },
   (data) => fullConfigSpec.partialValidator.parse(data),
 )
+
+// An update from a version that did not ship this CLBOSS runs this. Versions
+// up to 26.x shipped upstream CLBOSS, and a node that had it on still has its
+// plugin line, unless a #blake version before :7 removed it. Left in place it
+// would switch this build on without the operator choosing it, with swap
+// services and limits they have never seen. They enable it again in Plugins.
+export const removeClbossOfEarlierVersion = async (effects: T.Effects) => {
+  const form = await clnConfig.read().once()
+  const plugins = (form?.raw?.plugin ?? []).filter(
+    (p): p is string => typeof p === 'string',
+  )
+  await clnConfig.merge(effects, {
+    raw: { ...(form?.raw ?? {}), ...dropClboss(plugins) },
+  })
+}
 
 // Every init and every update edge runs this, so a restored or updated config
 // never names a plugin that is no longer shipped.
