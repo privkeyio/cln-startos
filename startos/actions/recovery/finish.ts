@@ -141,9 +141,13 @@ export const recoveryFinish = sdk.Action.withInput(
               version: '1' as const,
               title: i18n('Finishing the recovery'),
               message: [
-                i18n(
-                  'Every check passed. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.',
-                ),
+                input.force
+                  ? i18n(
+                      'Forced: the readiness checks were skipped. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.',
+                    )
+                  : i18n(
+                      'Every check passed. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.',
+                    ),
                 ...(input.force
                   ? [i18n('A forced Finish keeps the database copies.')]
                   : []),

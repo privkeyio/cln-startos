@@ -773,6 +773,7 @@ export default {
     745: 'Bitcoin Knots (pre-RDTS) no está instalado. Una recuperación lo necesita para la cadena SHA256d: instálelo, deje que se sincronice y vuelva a ejecutar esta acción.',
     746: 'Un Finish forzado conserva las copias de la base de datos.',
     747: 'No disponible durante una recuperación. Hasta Recovery: Finish, este nodo se usa solo mediante las acciones de Recuperación, para que nada de lo que envíe pueda repetirse en la otra cadena.',
+    748: 'Forzado: se omitieron las comprobaciones de preparación. Core Lightning se está reiniciando ahora: pasa a la cadena BLAKE2b antes de volver a arrancar, y no tiene que hacer nada más. Ejecute Recuperación: Estado dentro de unos minutos; dice "Recovery is finished" cuando el cambio está hecho, e indica el motivo si no se pudo hacer.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1546,6 +1547,7 @@ export default {
     745: 'Bitcoin Knots (pre-RDTS) ist nicht installiert. Eine Wiederherstellung braucht es für die SHA256d-Kette: Installieren Sie es, lassen Sie es synchronisieren und führen Sie diese Aktion dann erneut aus.',
     746: 'Ein erzwungenes Finish behält die Datenbankkopien.',
     747: 'Während einer Wiederherstellung nicht verfügbar. Bis Recovery: Finish wird dieser Node nur über die Wiederherstellungs-Aktionen benutzt, damit nichts, was er sendet, auf der anderen Chain wiederholt werden kann.',
+    748: 'Erzwungen: Die Bereitschaftsprüfungen wurden übersprungen. Core Lightning startet jetzt neu: Es wechselt auf die BLAKE2b-Chain, bevor es wieder startet, und Sie müssen nichts weiter tun. Führen Sie in einigen Minuten Wiederherstellung: Status aus; es meldet "Recovery is finished", sobald der Wechsel erfolgt ist, und nennt den Grund, falls er nicht möglich war.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -2319,6 +2321,7 @@ export default {
     745: 'Bitcoin Knots (pre-RDTS) nie jest zainstalowany. Odzyskiwanie potrzebuje go dla łańcucha SHA256d: zainstaluj go, poczekaj na synchronizację, a potem uruchom tę akcję ponownie.',
     746: 'Wymuszone Finish zachowuje kopie bazy danych.',
     747: 'Niedostępne podczas odzyskiwania. Do Recovery: Finish ten węzeł jest używany tylko przez akcje Odzyskiwania, aby nic, co wysyła, nie mogło zostać powtórzone na drugim łańcuchu.',
+    748: 'Wymuszone: pominięto sprawdzanie gotowości. Core Lightning właśnie się restartuje: przed ponownym uruchomieniem przechodzi na łańcuch BLAKE2b i nic więcej nie trzeba robić. Za kilka minut uruchom Odzyskiwanie: Stan; po przeniesieniu pokaże "Recovery is finished", a jeśli się nie udało, poda przyczynę.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -3092,5 +3095,6 @@ export default {
     745: "Bitcoin Knots (pre-RDTS) n'est pas installé. Une récupération en a besoin pour la chaîne SHA256d : installez-le, laissez-le se synchroniser, puis relancez cette action.",
     746: 'Un Finish forcé conserve les copies de la base de données.',
     747: "Indisponible pendant une récupération. Jusqu'à Recovery: Finish, ce nœud n'est utilisé qu'au moyen des actions de Récupération, afin que rien de ce qu'il envoie ne puisse être rejoué sur l'autre chaîne.",
+    748: "Forcé : les vérifications de préparation ont été ignorées. Core Lightning redémarre maintenant : il passe sur la chaîne BLAKE2b avant de démarrer à nouveau, et vous n'avez rien d'autre à faire. Lancez Récupération : État dans quelques minutes ; il indique \"Recovery is finished\" une fois le passage effectué, et donne la raison s'il n'a pas pu se faire.",
   },
 } satisfies Record<string, LangDict>

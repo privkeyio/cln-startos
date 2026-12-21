@@ -810,6 +810,7 @@ const dict = {
   'Bitcoin Knots (pre-RDTS) is not installed. A recovery needs it for the SHA256d chain: install it, let it sync, then run this action again.': 745,
   'A forced Finish keeps the database copies.': 746,
   'Not available during a recovery. Until Recovery: Finish, this node is used only through the Recovery actions, so that nothing it sends can be replayed on the other chain.': 747,
+  'Forced: the readiness checks were skipped. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.': 748,
 } as const
 
 /**
