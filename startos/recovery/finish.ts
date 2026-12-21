@@ -38,6 +38,8 @@ export type FinishOptions = { force: boolean; keepCopies: boolean }
 export type FinishOutcome = {
   archive: string
   deleted: string[]
+  /** The database copies were left in place. */
+  kept: boolean
   /** An earlier attempt had already moved a directory. */
   resumed: boolean
 }
@@ -186,8 +188,14 @@ export async function finishMove(
     ),
   )
 
+  // A forced Finish skipped the readiness checks, and the one check left
+  // counts wallet outputs only: a channel that is still open, or a unilateral
+  // close whose delayed or HTLC outputs are not swept yet, has no such row.
+  // The SHA256d database is then the only thing that can still claim those
+  // coins or punish a revoked close, so a forced Finish never deletes it.
+  const keepCopies = options.keepCopies || options.force
   const deleted: string[] = []
-  if (!options.keepCopies) {
+  if (!keepCopies) {
     const databases = [
       `${l.archive}/lightningd.sqlite3`,
       `${l.archive}/lightningd.sqlite3-wal`,
@@ -239,8 +247,13 @@ export async function finishMove(
     wipeGossip: true,
     finish: undefined,
   })
-  await audit('finish-result', { archive: l.archive, deleted, resumed })
-  return { archive: l.archive, deleted, resumed }
+  await audit('finish-result', {
+    archive: l.archive,
+    deleted,
+    resumed,
+    kept: keepCopies,
+  })
+  return { archive: l.archive, deleted, resumed, kept: keepCopies }
 }
 
 /** How long main waits for a lightningd of the previous run to be gone. */

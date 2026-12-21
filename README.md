@@ -321,6 +321,8 @@ The Bitcoin service is only asked when the database reaches the split height. If
 | Recovery: Withdraw to SHA256d Wallet | Sends the SHA256d coins out. Refuses a coin still unspent on BLAKE2b, or split fewer than 3 blocks ago.    |
 | Recovery: Finish                     | Moves the BLAKE2b data into place, archives the SHA256d data under `recovery/sha256d`, deletes the copies. |
 
+Finish deletes the database copies only when every check passed. With **Finish Although Not Ready** it keeps them all, as with **Keep the Database Copies**: a forced Finish cannot know that no channel is still open or still settling, and the SHA256d database is then the only thing that can claim those coins.
+
 Finish carries the node's gRPC certificates over to the BLAKE2b data, so paired gRPC clients keep working. Every Recovery action needs `knots-prerdts` installed while the recovery runs, and says so when it is not.
 
 Fee rates for Close All, Split and Withdraw come from the node, from a public explorer (the default), or from a number the user enters. The explorers (mempool.space and mempool.guide) are asked through the Tor proxy lightningd uses, at their onion addresses; if the proxy does not answer, a node that is not Tor Only asks them directly and a Tor Only node goes without. Split and Withdraw ask an explorer only when it is the chosen source; Status asks both sources so they can be compared. An estimate above 100 sat/vB stops the action; entering the rate as Custom overrides that.

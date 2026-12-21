@@ -51,9 +51,9 @@ export const recoveryFinish = sdk.Action.withInput(
   InputSpec.of({
     force: Value.toggle({
       name: i18n('Finish Although Not Ready'),
-      description: i18n(
+      description: `${i18n(
         'Finish even though the last Recovery: Status did not find every step done, or is older than six hours. The SHA256d wallet must still be empty.',
-      ),
+      )} ${i18n('A forced Finish keeps the database copies.')}`,
       default: false,
     }),
     'keep-copies': Value.toggle({
@@ -140,9 +140,14 @@ export const recoveryFinish = sdk.Action.withInput(
             return {
               version: '1' as const,
               title: i18n('Finishing the recovery'),
-              message: i18n(
-                'Every check passed. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.',
-              ),
+              message: [
+                i18n(
+                  'Every check passed. Core Lightning is restarting now: it moves to the BLAKE2b chain before it starts again, and nothing else is needed from you. Run Recovery: Status in a few minutes; it says "Recovery is finished" once the move is done, and names the reason if it could not be done.',
+                ),
+                ...(input.force
+                  ? [i18n('A forced Finish keeps the database copies.')]
+                  : []),
+              ].join(' '),
               result: {
                 type: 'group' as const,
                 value: [row(i18n('Readiness checked'), checked)],
@@ -171,7 +176,9 @@ export const recoveryFinish = sdk.Action.withInput(
                 row(i18n('Archived'), done.archive),
                 row(
                   i18n('Database copies deleted'),
-                  done.deleted.join(', ') || '-',
+                  done.kept && input.force
+                    ? i18n('A forced Finish keeps the database copies.')
+                    : done.deleted.join(', ') || '-',
                 ),
                 row(i18n('Last Recovery: Status'), checked),
               ],

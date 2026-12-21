@@ -771,6 +771,7 @@ export default {
     // Recovery: review fixes
     744: 'El servicio de Bitcoin está en el bloque ${blocks}, por detrás de la base de datos de Core Lightning, que está en el bloque ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) no está instalado. Una recuperación lo necesita para la cadena SHA256d: instálelo, deje que se sincronice y vuelva a ejecutar esta acción.',
+    746: 'Un Finish forzado conserva las copias de la base de datos.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1542,6 +1543,7 @@ export default {
     // Recovery: review fixes
     744: 'Der Bitcoin-Dienst steht bei Block ${blocks} und liegt damit hinter der Datenbank von Core Lightning bei Block ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) ist nicht installiert. Eine Wiederherstellung braucht es für die SHA256d-Kette: Installieren Sie es, lassen Sie es synchronisieren und führen Sie diese Aktion dann erneut aus.',
+    746: 'Ein erzwungenes Finish behält die Datenbankkopien.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -2313,6 +2315,7 @@ export default {
     // Recovery: review fixes
     744: 'Usługa Bitcoin jest na bloku ${blocks}, za bazą danych Core Lightning, która jest na bloku ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) nie jest zainstalowany. Odzyskiwanie potrzebuje go dla łańcucha SHA256d: zainstaluj go, poczekaj na synchronizację, a potem uruchom tę akcję ponownie.',
+    746: 'Wymuszone Finish zachowuje kopie bazy danych.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -3084,5 +3087,6 @@ export default {
     // Recovery: review fixes
     744: 'Le service Bitcoin est au bloc ${blocks}, en retard sur la base de données de Core Lightning, qui est au bloc ${height}.',
     745: "Bitcoin Knots (pre-RDTS) n'est pas installé. Une récupération en a besoin pour la chaîne SHA256d : installez-le, laissez-le se synchroniser, puis relancez cette action.",
+    746: 'Un Finish forcé conserve les copies de la base de données.',
   },
 } satisfies Record<string, LangDict>
