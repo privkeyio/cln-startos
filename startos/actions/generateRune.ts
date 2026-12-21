@@ -1,5 +1,6 @@
 import { z } from '@start9labs/start-sdk'
 import { i18n } from '../i18n'
+import { assertNoRecovery, offDuringRecovery } from '../recovery/phase'
 import { sdk } from '../sdk'
 import { errorMessage, mainMounts, rootDir } from '../utils'
 
@@ -33,7 +34,7 @@ export const createRune = sdk.Action.withInput(
     ),
     allowedStatuses: 'only-running',
     group: null,
-    visibility: 'enabled',
+    visibility: await offDuringRecovery(effects),
   }),
 
   InputSpec.of({
@@ -67,6 +68,7 @@ export const createRune = sdk.Action.withInput(
   async () => ({}),
 
   async ({ effects, input: { permissions } }) => {
+    await assertNoRecovery()
     const restrictions =
       permissions.selection === 'readonly'
         ? ['null', 'readonly']

@@ -104,7 +104,7 @@ If you update from the standard Core Lightning package, this service first check
 - **Your node stopped at or before the split.** Core Lightning stays stopped and asks you to choose. **Recovery: Start** claims what the node has on the SHA256d chain first. **Recovery: Skip** goes straight to BLAKE2b and cannot be undone.
 - **Anything else.** Nothing changes, and you never see these actions.
 
-During a recovery, stop the services that depend on Core Lightning. Never restore a copy of the database from the `recovery` folder: an old channel database can cost you the channel's balance.
+During a recovery, stop the services that depend on Core Lightning. The web UI, Pay Invoice, Receive Payment and Create Rune are off until **Recovery: Finish**, and every rune is revoked, so apps paired with a rune need a new one afterwards. Never restore a copy of the database from the `recovery` folder: an old channel database can cost you the channel's balance.
 
 ## Limitations
 

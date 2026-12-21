@@ -809,6 +809,7 @@ const dict = {
   "The Bitcoin service is at block ${blocks}, behind Core Lightning's database at block ${height}.": 744,
   'Bitcoin Knots (pre-RDTS) is not installed. A recovery needs it for the SHA256d chain: install it, let it sync, then run this action again.': 745,
   'A forced Finish keeps the database copies.': 746,
+  'Not available during a recovery. Until Recovery: Finish, this node is used only through the Recovery actions, so that nothing it sends can be replayed on the other chain.': 747,
 } as const
 
 /**

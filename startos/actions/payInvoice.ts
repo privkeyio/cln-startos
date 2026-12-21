@@ -1,5 +1,6 @@
 import { T } from '@start9labs/start-sdk'
 import { i18n } from '../i18n'
+import { assertNoRecovery, offDuringRecovery } from '../recovery/phase'
 import { sdk } from '../sdk'
 import { cliJson, errorMessage, mainMounts, rootDir } from '../utils'
 import {
@@ -141,11 +142,12 @@ export const payInvoice = sdk.Action.withInput(
     warning: null,
     allowedStatuses: 'only-running',
     group: i18n('Payments'),
-    visibility: 'enabled',
+    visibility: await offDuringRecovery(effects),
   }),
   inputSpec,
   async ({ effects }) => ({}),
   async ({ effects, input }): Promise<T.ActionResult & { version: '1' }> => {
+    await assertNoRecovery()
     if (!input.confirmed) {
       throw new Error(
         i18n(

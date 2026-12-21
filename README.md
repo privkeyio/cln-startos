@@ -306,6 +306,8 @@ The Bitcoin service is only asked when the database reaches the split height. If
 
 **What runs during a recovery.** The node's own data is run by upstream v26.06.10 from `/opt/cln-sha256d`, following `knots-prerdts`. Once every channel close is broadcast, a second `lightningd`, the fork, runs a copy of the database under `recovery/blake2b/` against `bitcoind`: offline, with no listening port and without the cln-grpc and clnrest plugins. Nothing is handed to dependent services (admin rune, payments rune, gRPC certificates) and the copies handed out earlier are removed; the RPC socket stays on the `public` volume, so stop dependent services for the length of a recovery.
 
+**What is off during a recovery.** Only Withdraw checks a spend against the BLAKE2b chain, so every other way to send, receive or open a channel is closed until Finish. The web UI is not started. Pay Invoice, Receive Payment and Create Rune are disabled and refuse. cln-grpc and clnrest listen on the container's loopback address only, where no interface and no other service reaches them. Every rune the node has issued is revoked at each start, since commando accepts a rune from any peer; the first start after Finish issues the web UI's and the exported runes again, and runes made with Create Rune have to be made again.
+
 **The actions, in order.** Status says which comes next.
 
 | Action                               | What it does                                                                                               |

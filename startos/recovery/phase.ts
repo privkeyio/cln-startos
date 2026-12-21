@@ -37,6 +37,31 @@ export async function recoveryVisibility(
     : 'hidden'
 }
 
+/** Why an action that sends, receives or hands out access is off in a recovery. */
+const offInRecovery = () =>
+  i18n(
+    'Not available during a recovery. Until Recovery: Finish, this node is used only through the Recovery actions, so that nothing it sends can be replayed on the other chain.',
+  )
+
+/**
+ * The visibility of an action that must not run while a recovery does: Pay
+ * Invoice, Receive Payment and Create Rune. Only Recovery: Withdraw holds
+ * back coins that also exist on the BLAKE2b chain; a payment or a channel
+ * made around it could be replayed there.
+ */
+export async function offDuringRecovery(
+  effects: T.Effects,
+): Promise<'enabled' | { disabled: string }> {
+  return (await recoveryPhase(effects)) === 'running'
+    ? { disabled: offInRecovery() }
+    : 'enabled'
+}
+
+/** A disabled action can still be called by its id: these refuse here too. */
+export async function assertNoRecovery() {
+  if ((await recoveryPhase()) === 'running') throw new Error(offInRecovery())
+}
+
 /**
  * A hidden action can still be called by its id, so every Recovery action
  * also refuses here on a node that has no recovery. `running` is for the

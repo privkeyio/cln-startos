@@ -772,6 +772,7 @@ export default {
     744: 'El servicio de Bitcoin está en el bloque ${blocks}, por detrás de la base de datos de Core Lightning, que está en el bloque ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) no está instalado. Una recuperación lo necesita para la cadena SHA256d: instálelo, deje que se sincronice y vuelva a ejecutar esta acción.',
     746: 'Un Finish forzado conserva las copias de la base de datos.',
+    747: 'No disponible durante una recuperación. Hasta Recovery: Finish, este nodo se usa solo mediante las acciones de Recuperación, para que nada de lo que envíe pueda repetirse en la otra cadena.',
   },
   de_DE: {
     0: 'Core Lightning wird gestartet!',
@@ -1544,6 +1545,7 @@ export default {
     744: 'Der Bitcoin-Dienst steht bei Block ${blocks} und liegt damit hinter der Datenbank von Core Lightning bei Block ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) ist nicht installiert. Eine Wiederherstellung braucht es für die SHA256d-Kette: Installieren Sie es, lassen Sie es synchronisieren und führen Sie diese Aktion dann erneut aus.',
     746: 'Ein erzwungenes Finish behält die Datenbankkopien.',
+    747: 'Während einer Wiederherstellung nicht verfügbar. Bis Recovery: Finish wird dieser Node nur über die Wiederherstellungs-Aktionen benutzt, damit nichts, was er sendet, auf der anderen Chain wiederholt werden kann.',
   },
   pl_PL: {
     0: 'Uruchamianie Core Lightning!',
@@ -2316,6 +2318,7 @@ export default {
     744: 'Usługa Bitcoin jest na bloku ${blocks}, za bazą danych Core Lightning, która jest na bloku ${height}.',
     745: 'Bitcoin Knots (pre-RDTS) nie jest zainstalowany. Odzyskiwanie potrzebuje go dla łańcucha SHA256d: zainstaluj go, poczekaj na synchronizację, a potem uruchom tę akcję ponownie.',
     746: 'Wymuszone Finish zachowuje kopie bazy danych.',
+    747: 'Niedostępne podczas odzyskiwania. Do Recovery: Finish ten węzeł jest używany tylko przez akcje Odzyskiwania, aby nic, co wysyła, nie mogło zostać powtórzone na drugim łańcuchu.',
   },
   fr_FR: {
     0: 'Démarrage de Core Lightning !',
@@ -3088,5 +3091,6 @@ export default {
     744: 'Le service Bitcoin est au bloc ${blocks}, en retard sur la base de données de Core Lightning, qui est au bloc ${height}.',
     745: "Bitcoin Knots (pre-RDTS) n'est pas installé. Une récupération en a besoin pour la chaîne SHA256d : installez-le, laissez-le se synchroniser, puis relancez cette action.",
     746: 'Un Finish forcé conserve les copies de la base de données.',
+    747: "Indisponible pendant une récupération. Jusqu'à Recovery: Finish, ce nœud n'est utilisé qu'au moyen des actions de Récupération, afin que rien de ce qu'il envoie ne puisse être rejoué sur l'autre chaîne.",
   },
 } satisfies Record<string, LangDict>

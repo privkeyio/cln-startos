@@ -168,6 +168,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
     lightningdArgs.push(`--rescan=${store.rescan}`)
   }
 
+  // During a recovery nothing may reach this node's RPC but the Recovery
+  // actions, which use the socket: a send or a channel made around them could
+  // be replayed on the BLAKE2b chain. cln-grpc and clnrest are given the
+  // loopback address, which no interface of the service and no other service
+  // reaches. The command line wins over the config file, and the options stay
+  // known, which disabling the plugins would not allow: the config names them.
+  if (store.recovery) {
+    lightningdArgs.push('--grpc-host=127.0.0.1', '--clnrest-host=127.0.0.1')
+  }
+
   // Unlike rescan this is a standing setting, toggled by Recovery: Offline Mode.
   if (store.offline) {
     lightningdArgs.push('--offline')
@@ -295,6 +305,37 @@ export const main = sdk.setupMain(async ({ effects }) => {
               `--lightning-dir=${rootDir}`,
               ...args,
             ])
+
+          // During a recovery no rune is made, and every rune this node ever
+          // issued is revoked: commando accepts a rune from any peer, so one
+          // held by an app could still send from the SHA256d wallet. The copy
+          // the BLAKE2b instance is made from carries the blacklist, and the
+          // first start after Recovery: Finish issues the UI's runes anew
+          // (below). The last id is read from the database: showrunes can
+          // crash lightningd on a rune with an empty restriction.
+          if (store.recovery) {
+            const last = await subcontainer.exec([
+              'sqlite3',
+              '-readonly',
+              '-cmd',
+              '.timeout 10000',
+              `${rootDir}/${network}/lightningd.sqlite3`,
+              'SELECT max(id) FROM runes',
+            ])
+            if (last.exitCode !== 0) {
+              throw new Error(`reading the runes failed: ${errorMessage(last)}`)
+            }
+            const id = String(last.stdout).trim()
+            if (/^\d+$/.test(id)) {
+              const res = await run(['blacklistrune', '0', id])
+              if (res.exitCode !== 0) {
+                throw new Error(`blacklistrune failed: ${errorMessage(res)}`)
+              }
+              console.log(`Recovery: runes 0 to ${id} are revoked`)
+            }
+            return null
+          }
+
           // A rune that is malformed, not ours, not permitted or blacklisted is answered with
           // -32602 or 1501-1503. Any other failure throws instead of reading as "not allowed", so
           // a rune that must be revoked never survives a check that did not run.
@@ -513,48 +554,54 @@ export const main = sdk.setupMain(async ({ effects }) => {
       },
       requires: ['lightningd', 'commando-config'],
     })
-    .addDaemon('cln-application', {
-      subcontainer: sdk.SubContainer.of(
-        effects,
-        {
-          imageId: 'ui',
-        },
-        uiMounts,
-        'cln-application-sub',
-      ),
-      exec: {
-        command: ['node', '/app/apps/backend/dist/server.js'],
-        env: {
-          BITCOIN_NETWORK: network,
-          APP_PROTOCOL: 'https',
-          APP_HOST: '0.0.0.0',
-          APP_PORT: String(uiPort),
-          APP_CONFIG_FILE: `${rootDir}/data/app/config.json`,
-          APP_LOG_FILE: `${rootDir}/data/app/application-cln.log`,
-          LIGHTNING_VARS_FILE: `${rootDir}/ui/.commando-env`,
-          // Talk to lightningd over CLNrest, not commando. Commando rides the
-          // Lightning peer protocol, and this build advertises a required
-          // feature bit, so it refuses any peer that does not also adopt the
-          // fork. The UI is not such a peer and would be disconnected.
-          APP_CONNECT: 'REST',
-          LIGHTNING_WS_PORT: String(wsPort),
-          LIGHTNING_REST_PORT: String(clnrestPort),
-          // clnrest runs plaintext (clnrest-protocol=http); the app defaults
-          // this to https and would otherwise look for TLS certs.
-          LIGHTNING_REST_PROTOCOL: 'http',
-          LIGHTNING_GRPC_PORT: String(grpcPort),
-        },
-      },
-      ready: {
-        display: i18n('Web Interface'),
-        fn: () =>
-          sdk.healthCheck.checkPortListening(effects, uiPort, {
-            successMessage: i18n('The Web Interface is ready'),
-            errorMessage: i18n('The Web Interface is not ready'),
-          }),
-      },
-      requires: ['lightningd', 'commando-config'],
-    })
+    // Not in a recovery: the web UI can send and open channels, and none of
+    // that goes through the replay check of the Recovery actions.
+    .addDaemon('cln-application', () =>
+      store.recovery
+        ? null
+        : {
+            subcontainer: sdk.SubContainer.of(
+              effects,
+              {
+                imageId: 'ui',
+              },
+              uiMounts,
+              'cln-application-sub',
+            ),
+            exec: {
+              command: ['node', '/app/apps/backend/dist/server.js'],
+              env: {
+                BITCOIN_NETWORK: network,
+                APP_PROTOCOL: 'https',
+                APP_HOST: '0.0.0.0',
+                APP_PORT: String(uiPort),
+                APP_CONFIG_FILE: `${rootDir}/data/app/config.json`,
+                APP_LOG_FILE: `${rootDir}/data/app/application-cln.log`,
+                LIGHTNING_VARS_FILE: `${rootDir}/ui/.commando-env`,
+                // Talk to lightningd over CLNrest, not commando. Commando rides the
+                // Lightning peer protocol, and this build advertises a required
+                // feature bit, so it refuses any peer that does not also adopt the
+                // fork. The UI is not such a peer and would be disconnected.
+                APP_CONNECT: 'REST',
+                LIGHTNING_WS_PORT: String(wsPort),
+                LIGHTNING_REST_PORT: String(clnrestPort),
+                // clnrest runs plaintext (clnrest-protocol=http); the app defaults
+                // this to https and would otherwise look for TLS certs.
+                LIGHTNING_REST_PROTOCOL: 'http',
+                LIGHTNING_GRPC_PORT: String(grpcPort),
+              },
+            },
+            ready: {
+              display: i18n('Web Interface'),
+              fn: () =>
+                sdk.healthCheck.checkPortListening(effects, uiPort, {
+                  successMessage: i18n('The Web Interface is ready'),
+                  errorMessage: i18n('The Web Interface is not ready'),
+                }),
+            },
+            requires: ['lightningd', 'commando-config'],
+          },
+    )
     .addHealthCheck('check-synced', {
       ready: {
         display: i18n('Synced'),
