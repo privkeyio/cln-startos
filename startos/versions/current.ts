@@ -21,8 +21,14 @@ const removePluginsAndOldSocket = async ({
 export const current = VersionInfo.of({
   version: '#blake:26.6.10:7',
   releaseNotes: {
-    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.4.
+    en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.5.
 
+- Splice commands no longer wait forever when the peer disconnects or never sends its signatures. Error 364 means the splice may still confirm, or already has, so look for its \`txid\` before splicing again.
+- A \`close\` requested during a splice negotiation no longer stalls until the peer disconnects.
+- A splice over several channels no longer closes a channel whose peer dropped before its \`splice_signed\`, and \`announcement_signatures\` arriving during a splice no longer fail it or close the channel.
+- A channel whose splice confirmed instead of its mutual close no longer goes back to negotiating the close when the peer reconnects.
+- Two crashes are fixed when a reorg follows a unilateral close.
+- The bundled bitcoin-cli is updated to 32.2.
 - The web interface moves to CLN Application 26.12.2. It closes a gap in which a password that had just been replaced could still sign in, and it ships its own patched Node.js. Its transaction links still go to an explorer that follows BLAKE2b.
 - New **Decode Invoice** action. It shows an invoice's amount, destination, description, expiry and network without paying anything.
 - Pay Invoice no longer shows the invoice's own description next to the amount and destination, since the payee writes it and it could pass for payment details. Decode Invoice and the payment result still show it. Text that is not a Lightning invoice, and BOLT12 offers, are refused with a message that says so.
@@ -33,6 +39,8 @@ export const current = VersionInfo.of({
 - The RPC interface on port 8080, which nothing listened on, is removed.
 - If you are switching from Start9's own Core Lightning package with CLBOSS enabled, CLBOSS and its xrebalance plugin are removed from the plugin list, since this package does not ship them.
 - With the clearnet VPN on, gRPC clients that connect from the LAN, a .local address, a VPN or the internet now get their replies. Those replies used to leave through the tunnel and never arrive.
+- Known issue: wait until a splice has locked in, with the channel back in \`CHANNELD_NORMAL\`, before closing that channel.
+- Known issue: if the connection drops or the node restarts between \`splice_update\` and \`splice_signed\`, the channel can force-close. Sign promptly, and don't restart in between.
 
 If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
 
@@ -72,7 +80,6 @@ If you are updating from a version before \`#blake:26.6.10:0\`, this update also
 - New Pay Invoice and Receive Payment actions.
 - Create Rune asks what the rune may do: read-only, limited to restrictions you enter, or unrestricted.
 - Certificates from the compromised eMudhra certificate authority are no longer trusted.
-- The bundled bitcoin-cli is updated to 32.1.
 
 The watchtower and CLBOSS stay removed, since neither can follow BLAKE2b yet.
 

@@ -40,7 +40,7 @@ See [BLAKE2b Hard Fork Support](#blake2b-hard-fork-support) for what that change
 
 ## Image and Container Runtime
 
-Two images. The node's is built here: a signed release tarball is unpacked onto a slim Debian base and the Sling plugin is added. The web UI's is upstream's, pinned by digest, with one change made by `Dockerfile.ui`. Its transaction links are rewritten from blockstream.info to mempool.guide, which follows BLAKE2b. lightningd comes from the `v26.06.10-blake2b.4` release tarball of `privkeyio/lightning`, with its checksum pinned in the `lightningd-dist` stage and taken from a GPG-verified manifest. `bitcoin-cli` is pinned and checksummed the same way in the `bitcoin-cli` stage, because `plugin-bcli` and the `check-synced` health check both exec it.
+Two images. The node's is built here: a signed release tarball is unpacked onto a slim Debian base and the Sling plugin is added. The web UI's is upstream's, pinned by digest, with one change made by `Dockerfile.ui`. Its transaction links are rewritten from blockstream.info to mempool.guide, which follows BLAKE2b. lightningd comes from the `v26.06.10-blake2b.5` release tarball of `privkeyio/lightning`, with its checksum pinned in the `lightningd-dist` stage and taken from a GPG-verified manifest. `bitcoin-cli` is pinned and checksummed the same way in the `bitcoin-cli` stage, because `plugin-bcli` and the `check-synced` health check both exec it.
 
 | Property      | Value                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |

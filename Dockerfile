@@ -1,8 +1,8 @@
 # The privkeyio/lightning release lightningd comes from.  Sling builds against
 # the cln-rpc crate of the same release. CLN_COMMIT is that tag's commit.
 ARG CLN_REPO=privkeyio/lightning
-ARG CLN_VERSION=v26.06.10-blake2b.4
-ARG CLN_COMMIT=2edb6ce2667825f3dd9d7b598ed853bbc7df910b
+ARG CLN_VERSION=v26.06.10-blake2b.5
+ARG CLN_COMMIT=57db8afc8f1722927b730dd58997c01cfba48f72
 
 # Shared base with common dependencies
 FROM debian:bookworm-slim AS base
@@ -48,13 +48,13 @@ RUN set -eu; \
 # BLAKE2b block header. Without it a node cannot parse the activation block and
 # dies on the first one.
 #
-# The hashes come from SHA256SUMS-v26.06.10-blake2b.4 (amd64) and SHA256SUMS-v26.06.10-blake2b.4-arm64, GPG-verified against A47D99B6DB0D715D40C59A2023AE8A8EA7E24E38.
+# The hashes come from SHA256SUMS-v26.06.10-blake2b.5 (amd64) and SHA256SUMS-v26.06.10-blake2b.5-arm64, GPG-verified against A47D99B6DB0D715D40C59A2023AE8A8EA7E24E38.
 FROM base AS lightningd-dist
 ARG TARGETARCH
 ARG CLN_REPO
 ARG CLN_VERSION
-ARG CLN_SHA256_AMD64=7aadb8d8de1262191c1568d98a60ec00f5b33ade1e464f8422110d16bad1fb9e
-ARG CLN_SHA256_ARM64=b4dc097c06045596d311eefd9801d56a90477a86eca06ac2a4eeef9bd74ebb43
+ARG CLN_SHA256_AMD64=b8d97073e111ea4549d90472aa2dfc2d432fb435072b83bd482792fb8c902be2
+ARG CLN_SHA256_ARM64=44e08c8666ffe4de2ba1af77b3429599c9a356995e2d52bcb4796d774d8b2537
 RUN apt-get update -qq && \
     apt-get install -qq -y --no-install-recommends ca-certificates xz-utils && \
     rm -rf /var/lib/apt/lists/*
@@ -77,9 +77,9 @@ RUN set -eu; \
 # died". Checksums are from bitcoincore.org's SHA256SUMS.
 FROM base AS bitcoin-cli
 ARG TARGETARCH
-ARG BITCOIN_VERSION=32.1
-ARG BITCOIN_SHA256_AMD64=61545c17c3120fb7412f896d248b11993af04ec8817aad3649c55b2afb044963
-ARG BITCOIN_SHA256_ARM64=7ed37c7373eb6aa3e3f72842596a1afeba1b223717033cade9842b25773e1922
+ARG BITCOIN_VERSION=32.2
+ARG BITCOIN_SHA256_AMD64=e0e6c28d2e692fc1ba9f8c2878bf34af58fbbef675c6b5f5eec144ff6b3a1294
+ARG BITCOIN_SHA256_ARM64=970ec1079446ff20273ec4bca4c9faa13bf40ce1eff4ffb65b60e8216ac8b7f1
 RUN apt-get update -qq && \
     apt-get install -qq -y --no-install-recommends ca-certificates && \
     rm -rf /var/lib/apt/lists/*
