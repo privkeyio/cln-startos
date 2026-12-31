@@ -41,7 +41,7 @@ export const current = VersionInfo.of({
 - The RPC interface on port 8080, which nothing listened on, is removed.
 - If you are switching from Start9's own Core Lightning package with CLBOSS enabled, CLBOSS and its xrebalance plugin are removed from the plugin list, since this package does not ship them.
 - With the clearnet VPN on, gRPC clients that connect from the LAN, a .local address, a VPN or the internet now get their replies. Those replies used to leave through the tunnel and never arrive.
-- Known issue: wait until a splice has locked in, with the channel back in \`CHANNELD_NORMAL\`, before closing that channel, and ask your peer to do the same. If the splice is mined first, the channel can stay in \`CLOSINGD_COMPLETE\`. Restart Core Lightning within about 14 blocks of that. Later than that, run **Rescan Blockchain** with more blocks than have passed since the splice was mined.
+- Known issue: wait until a splice has locked in, with the channel back in \`CHANNELD_NORMAL\`, before closing that channel, and ask your peer to do the same. If the splice is mined first, the channel can stay in \`CLOSINGD_COMPLETE\`. Restart Core Lightning within about 14 blocks of that. Later than that, run **Rescan Blockchain** with more blocks than have passed since the splice was mined. The same rescan is needed for a channel that was already stuck this way before this update and is not closed when Core Lightning starts.
 - Known issue: if the connection drops or the node restarts between \`splice_update\` and \`splice_signed\`, the channel can force-close. Sign promptly, and don't restart in between.
 
 If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
