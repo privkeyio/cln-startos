@@ -72,10 +72,11 @@ export const watchHosts = sdk.setupOnInit(async (effects, _) => {
   // A tunnel endpoint stands in for this server's own address, so it replaces
   // the detected public IPs rather than joining them — announcing both hands
   // peers the home IP the tunnel exists to hide. A tunnel without an endpoint
-  // to announce still hides the home IP, leaving only the onions.
+  // to announce still hides the home IP, leaving only the onions. Tor Only does
+  // too: `always-use-proxy` does not stop lightningd announcing these IPs.
   const announceAddr = [
     ...peerAddresses.onions,
-    ...(externalHosts.length || storedHosts?.tunneled
+    ...(torOnly || externalHosts.length || storedHosts?.tunneled
       ? externalHosts
       : peerAddresses.ips),
   ]

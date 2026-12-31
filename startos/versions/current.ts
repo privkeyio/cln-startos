@@ -23,10 +23,12 @@ export const current = VersionInfo.of({
   releaseNotes: {
     en_US: `Requires StartOS 0.4.1 or later. Core Lightning v26.06.10-blake2b.5.
 
-- Splice commands no longer wait forever when the peer disconnects or never sends its signatures. Error 364 means the splice may still confirm, or already has, so look for its \`txid\` before splicing again.
+- With Tor Only on, the node no longer announces a public IP address enabled on the Peer interface. Only its Tor address is announced. An address that was already announced can stay in other nodes' records.
+- Splice commands no longer wait forever when the peer disconnects or never sends its signatures. \`splice_signed\` waits 60 seconds by default, and the new \`splice-sigs-wait\` option changes that. It now fails with error 364 instead of 350 when the broadcast fails. Error 364 means the splice may still confirm, or already has, so look for its \`txid\` before splicing again.
 - A \`close\` requested during a splice negotiation no longer stalls until the peer disconnects.
 - A splice over several channels no longer closes a channel whose peer dropped before its \`splice_signed\`, and \`announcement_signatures\` arriving during a splice no longer fail it or close the channel.
-- A channel whose splice confirmed instead of its mutual close no longer goes back to negotiating the close when the peer reconnects.
+- A channel whose splice confirmed instead of its mutual close no longer goes back to negotiating the close when the peer reconnects. A channel that an earlier version left in \`CLOSINGD_COMPLETE\` this way is closed unilaterally when Core Lightning first starts after this update.
+- Dual-funded opens and RBFs that aren't finished yet are handled correctly after a restart, when they are mined and during a \`close\`.
 - Two crashes are fixed when a reorg follows a unilateral close.
 - The bundled bitcoin-cli is updated to 32.2.
 - The web interface moves to CLN Application 26.12.2. It closes a gap in which a password that had just been replaced could still sign in, and it ships its own patched Node.js. Its transaction links still go to an explorer that follows BLAKE2b.
@@ -39,7 +41,7 @@ export const current = VersionInfo.of({
 - The RPC interface on port 8080, which nothing listened on, is removed.
 - If you are switching from Start9's own Core Lightning package with CLBOSS enabled, CLBOSS and its xrebalance plugin are removed from the plugin list, since this package does not ship them.
 - With the clearnet VPN on, gRPC clients that connect from the LAN, a .local address, a VPN or the internet now get their replies. Those replies used to leave through the tunnel and never arrive.
-- Known issue: wait until a splice has locked in, with the channel back in \`CHANNELD_NORMAL\`, before closing that channel.
+- Known issue: wait until a splice has locked in, with the channel back in \`CHANNELD_NORMAL\`, before closing that channel, and ask your peer to do the same. If the splice is mined first, the channel can stay in \`CLOSINGD_COMPLETE\`. Restart Core Lightning within about 14 blocks of that. Later than that, run **Rescan Blockchain** with more blocks than have passed since the splice was mined.
 - Known issue: if the connection drops or the node restarts between \`splice_update\` and \`splice_signed\`, the channel can force-close. Sign promptly, and don't restart in between.
 
 If you are updating from a version before \`#blake:26.6.10:6\`, this update also brings:
