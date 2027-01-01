@@ -31,3 +31,16 @@ export const depBitcoindDescription = {
   pl_PL: 'Używany do subskrybowania wydarzeń nowych bloków.',
   fr_FR: "Utilisé pour s'abonner aux événements de nouveaux blocs.",
 }
+
+export const depKnotsPrerdtsDescription = {
+  en_US:
+    'Only during a recovery: the Bitcoin service that still follows the SHA256d chain.',
+  es_ES:
+    'Solo durante una recuperación: el servicio de Bitcoin que aún sigue la cadena SHA256d.',
+  de_DE:
+    'Nur während einer Wiederherstellung: der Bitcoin-Dienst, der noch der SHA256d-Kette folgt.',
+  pl_PL:
+    'Tylko podczas odzyskiwania: usługa Bitcoin, która nadal podąża za łańcuchem SHA256d.',
+  fr_FR:
+    'Uniquement pendant une récupération : le service Bitcoin qui suit encore la chaîne SHA256d.',
+}

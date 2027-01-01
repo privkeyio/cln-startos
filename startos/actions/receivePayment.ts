@@ -1,6 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { randomUUID } from 'crypto'
 import { i18n } from '../i18n'
+import { assertNoRecovery, offDuringRecovery } from '../recovery/phase'
 import { sdk } from '../sdk'
 import { cliJson, errorMessage, mainMounts, rootDir } from '../utils'
 import { literal, row } from './payments'
@@ -45,11 +46,12 @@ export const receivePayment = sdk.Action.withInput(
     warning: null,
     allowedStatuses: 'only-running',
     group: i18n('Payments'),
-    visibility: 'enabled',
+    visibility: await offDuringRecovery(effects),
   }),
   inputSpec,
   async ({ effects }) => ({}),
   async ({ effects, input }): Promise<T.ActionResult & { version: '1' }> => {
+    await assertNoRecovery()
     const res = await sdk.SubContainer.withTemp(
       effects,
       { imageId: 'lightning' },
